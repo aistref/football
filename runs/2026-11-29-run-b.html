@@ -1,0 +1,742 @@
+<title>Run B — zondag 29 november 2026</title>
+<style>
+:root{
+  --ground:#EBEEF2; --surface:#FFFFFF; --surface-2:#F4F6F9;
+  --ink:#141A21; --ink-2:#3D4854; --muted:#68737F; --line:#D3DAE2; --line-soft:#E3E8EE;
+  --accent:#96620F; --accent-ink:#7A4F0B; --accent-wash:#F6EDDC;
+  --pos:#256B4E; --pos-wash:#E2EFE8;
+  --neg:#9E3B33; --neg-wash:#F6E5E3;
+  --hold:#5C6672; --hold-wash:#E7EBEF;
+  --shadow:0 1px 2px rgba(20,26,33,.06), 0 8px 24px -12px rgba(20,26,33,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+    --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+    --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+    --pos:#5FB48C; --pos-wash:#16281F;
+    --neg:#D77A70; --neg-wash:#2B1917;
+    --hold:#8B98A6; --hold-wash:#1D252E;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+  --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+  --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+  --pos:#5FB48C; --pos-wash:#16281F;
+  --neg:#D77A70; --neg-wash:#2B1917;
+  --hold:#8B98A6; --hold-wash:#1D252E;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.prose{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif; font-size:1.02rem; line-height:1.62; color:var(--ink-2)}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+.wrap{max-width:920px; margin:0 auto; padding:0 20px 80px}
+section{margin-top:56px}
+h1,h2,h3{text-wrap:balance; margin:0}
+h2{font-size:1.5rem; font-weight:750; letter-spacing:-.018em}
+p{margin:0}
+.stack{display:flex; flex-direction:column}
+.g16{gap:16px}
+.measure{max-width:64ch}
+
+.eyebrow{font-size:.7rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent)}
+.sectionhead{display:flex; flex-direction:column; gap:6px; padding-bottom:16px; border-bottom:2px solid var(--ink); margin-bottom:24px}
+
+header{padding:44px 0 0}
+.masthead{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; padding-bottom:20px; border-bottom:1px solid var(--line)}
+.masthead h1{font-size:clamp(1.9rem,5vw,2.6rem); font-weight:800; letter-spacing:-.032em; line-height:1.05}
+.masthead .date{font-size:.95rem; color:var(--muted); font-weight:500}
+.verdict{margin-top:22px; font-size:clamp(1.15rem,2.9vw,1.42rem); line-height:1.42; font-weight:600; letter-spacing:-.014em; max-width:34ch}
+.verdict b{color:var(--accent-ink); font-weight:800}
+/* 18 nov 2026: `verdict` en de voorbeschouwingen gaan door `prose_blocks`, dus een witregel in de
+   prose is nu echt een alinea. Daarvoor liep alles in één <p> en stond er dus één lap tekst. */
+.verdict p{margin:0 0 .5em; font-size:inherit; line-height:inherit; font-weight:inherit; max-width:none}
+.verdict p:last-child{margin-bottom:0}
+.verdict strong{color:var(--accent-ink); font-weight:800}
+.verdict h3{margin:.7em 0 .3em; font-size:.8em; letter-spacing:-.01em}
+/* De kopjes in een voorbeschouwing (§6c, besluit gebruiker 18 nov 2026: kopjes in plaats van een
+   lap tekst). Ze staan in de tekst zelf en zijn iets anders dan de twee kopjes die `bet_data`
+   boven de gegevensblokken zet. */
+.why .prose-kop{margin:14px 0 -2px; font-size:.95rem; font-weight:700; letter-spacing:-.01em;
+  text-transform:none; color:var(--ink)}
+.why .prose-kop:first-child{margin-top:0}
+.why p.slot{color:var(--muted); font-size:.92rem}
+
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; margin-top:30px}
+.fact{background:var(--surface); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.fact .v{font-size:1.5rem; font-weight:780; letter-spacing:-.03em}
+.fact .l{font-size:.74rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.fact .s{font-size:.66rem; color:var(--muted); font-weight:500}
+
+.bet{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+.bet + .bet{margin-top:20px}
+.bet-top{padding:20px 22px 18px; display:flex; flex-wrap:wrap; gap:14px 20px; align-items:flex-start; justify-content:space-between}
+.bet-id{display:flex; flex-direction:column; gap:5px; min-width:min(100%,260px)}
+.bet-meta{font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.03em; text-transform:uppercase}
+.bet-match{font-size:1.22rem; font-weight:760; letter-spacing:-.02em; line-height:1.25}
+.bet-pick{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:4px;
+  background:var(--accent-wash); color:var(--accent-ink); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:5px 11px; border-radius:6px; font-size:.9rem; font-weight:700}
+.price{text-align:right; display:flex; flex-direction:column; gap:2px; margin-left:auto}
+.price .odds{font-size:2.1rem; font-weight:800; letter-spacing:-.04em; line-height:1}
+.price .book{font-size:.8rem; color:var(--muted); font-weight:600}
+/* 28 nov 2026 — de bruto koers bij een beurskoers (§5 eist beide getallen). Zie exchange_note. */
+.price .book.exchange{font-weight:500; max-width:17rem; line-height:1.25; text-wrap:balance}
+
+.probrow{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft)}
+.prob{background:var(--surface-2); padding:13px 16px; display:flex; flex-direction:column; gap:2px}
+.prob .l{font-size:.72rem; color:var(--muted); font-weight:650; letter-spacing:.02em}
+.prob .v{font-size:1.28rem; font-weight:750; letter-spacing:-.025em}
+.prob.hl .v{color:var(--accent-ink)}
+
+.why{padding:18px 22px 22px; display:flex; flex-direction:column; gap:12px}
+.why h4{margin:0; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.ctx{margin:0; display:grid; gap:6px; font-size:.86rem}
+.ctx-row{display:grid; grid-template-columns:minmax(90px,max-content) 1fr; gap:10px}
+.ctx dt{font-weight:650; color:var(--ink-2)}
+.ctx dd{margin:0; color:var(--ink-2); overflow-wrap:anywhere}
+@media (max-width:520px){.ctx-row{grid-template-columns:1fr; gap:0}}
+/* De voetnoot onder de marktvorm-telling (17 okt 2026): kleiner dan de telling zelf, want ze
+   zegt wat de cijfers NIET zijn en hoort de telling niet te overschreeuwen. */
+.prose.micro{font-size:.78rem; color:var(--muted); margin:2px 0 0}
+.risk{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:650; color:var(--ink-2)}
+.dot{width:8px; height:8px; border-radius:50%; flex:none}
+.dot.med{background:var(--accent)} .dot.high{background:var(--neg)}
+
+.chip{display:inline-block; padding:3px 9px; border-radius:5px; font-size:.73rem; font-weight:700; white-space:nowrap}
+.chip.ok{background:var(--pos-wash); color:var(--pos)}
+/* De groene markering van §5: deze wedstrijd haalde alle poorten en zijn drempel, en alleen de
+   lengte van de lijst hield hem tegen (besluit van de gebruiker, 18 nov 2026). */
+tr.qualified{background:var(--pos-wash)}
+tr.qualified td{border-top-color:var(--pos)}
+tr.qualified .sl-match{color:var(--pos)}
+.chip.none{background:var(--hold-wash); color:var(--hold)}
+.chip.gap{background:var(--neg-wash); color:var(--neg)}
+.chip.low{background:var(--pos-wash); color:var(--pos)}
+.chip.med{background:var(--accent-wash); color:var(--accent-ink)}
+.chip.high{background:var(--neg-wash); color:var(--neg)}
+/* een getal onder de drempel: de reden dat de bet er niet is, dus visueel te vinden */
+.num.below{color:var(--neg); font-weight:600}
+
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.9rem; min-width:520px}
+th{text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700;
+   padding:11px 16px; background:var(--surface-2); border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:11px 16px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.comp{font-weight:640; white-space:nowrap}
+td.note{color:var(--ink-2); font-size:.86rem}
+
+/* Topselectie: de rangschikking van §5, zodat "welke zou ik spelen" een antwoord krijgt. */
+table.shortlist{min-width:640px}
+table.shortlist td{vertical-align:middle}
+td.rank{font-size:1.05rem; font-weight:700; color:var(--accent-ink); width:1%}
+.sl-match{display:block; font-weight:660; letter-spacing:-.01em}
+.sl-pick{display:block; font-size:.82rem; color:var(--muted); margin-top:3px}
+.wrap-callout{max-width:var(--measure, 68ch); margin:24px auto 0}
+
+.todo{display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.task{background:var(--surface); padding:16px 18px; display:flex; gap:14px; align-items:flex-start}
+.tick{width:22px; height:22px; border-radius:5px; border:2px solid var(--line); flex:none; margin-top:1px; display:grid; place-items:center; color:var(--muted); font-size:.72rem; font-weight:800}
+.tick.done{background:var(--pos-wash); border-color:var(--pos); color:var(--pos)}
+.task .body{display:flex; flex-direction:column; gap:4px}
+.task .t{font-weight:680; letter-spacing:-.008em}
+.task .d{font-size:.88rem; color:var(--ink-2)}
+.when{font-size:.74rem; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); padding:2px 8px; border-radius:4px; align-self:flex-start; margin-top:2px}
+.act{font-size:.87rem; margin-top:8px; padding:9px 12px; border-radius:7px; border-left:3px solid var(--line); background:var(--surface-2); color:var(--ink)}
+.act strong{font-weight:800}
+.act.you{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.you strong{color:var(--accent-ink)}
+.act.decide{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.me{border-left-color:var(--line); background:var(--surface-2); color:var(--muted)}
+.act.act-missing{border-left-color:var(--neg); background:var(--neg-wash); color:var(--neg)}
+
+.gloss{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.term{background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:6px}
+.term dt{font-weight:720; font-size:.95rem; letter-spacing:-.01em}
+.term dd{margin:0; font-size:.88rem; color:var(--ink-2); line-height:1.55}
+.term dd em{color:var(--muted); font-style:normal}
+
+.callout{border-left:3px solid var(--accent); background:var(--surface); padding:18px 20px; border-radius:0 10px 10px 0; display:flex; flex-direction:column; gap:10px}
+.callout.warn{border-left-color:var(--neg)}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+footer .disc{font-size:.92rem; color:var(--ink-2); font-style:italic; max-width:62ch}
+footer .meta{font-size:.78rem; color:var(--muted)}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="masthead">
+    <h1>Run B</h1>
+    <span class="date">zondag 29 november 2026 · gedraaid om 04:10 CET (zondag) — looptijd gemeten door progress.py, zie het runrapport. Geen onderbreking en geen hervatting: één sessie van begin tot eind.</span>
+  </div>
+
+  <div class="verdict"><p class="prose">Veertien van mijn zeventien competities spelen vandaag, met eenenvijftig wedstrijden in het venster waarin u kunt inzetten. Op zondag kan ik er vijfenvijftig doorrekenen, dus alles paste en er is niets afgevallen. De drie stille competities zijn de twee lagere Engelse divisies en de MLS; die spelen vandaag simpelweg niet, en ik heb dat langs drie onafhankelijke wegen nagekeken.</p>
+      <p class="prose">Er staan vier weddenschappen op de lijst, en op zondag is vier ook het maximum. Drie ervan komen boven mijn eigen eis uit: Malmö FF tegen Brommapojkarna op weinig doelpunten, Sion dat niet verliest van Young Boys, en Modena tegen Padova waarin niet beide ploegen scoren. De vierde, Cádiz tegen Córdoba op weinig doelpunten, staat er omdat hij de vierde sterkste wedstrijd van vandaag was en niet omdat ik een aangetoond voordeel heb gevonden. Dat onderscheid staat per regel in de tabel en u kunt het dus zelf nalezen.</p>
+      <p class="prose">Twee van de vier gaan over weinig doelpunten, en dat is de kant waar ik het hardste bewijs tegen mezelf heb. Ik heb nu honderdzevenenvijftig van dit soort weddenschappen afgerekend; ze staan samen op zestien procent verlies, en dat is de enige reeks in mijn hele logboek die statistisch niet meer als toeval te lezen is. Mijn eigen meting van vandaag zegt waaróm: in de wedstrijden waarin ik op weinig doelpunten speelde vielen er gemiddeld twee derde van een doelpunt méér dan ik had voorgerekend, terwijl mijn rekenwerk over alle zesentwintighonderd doorgerekende wedstrijden samen wél klopt. Het zit dus in mijn keuze van de wedstrijden en niet in de rekensom.</p>
+      <p class="prose">Vandaag komt daar een onafhankelijke toets bij die dezelfde kant op wijst. Pinnacle is de scherpste aanbieder van de markt en zijn prijzen zijn het beste publieke oordeel dat vrij te krijgen is. Op de wedstrijd in Malmö zit ik veertien procentpunt boven zijn kans op weinig doelpunten; dat is de grootste afstand van alle zesendertig vergelijkingen die ik vandaag heb gemaakt. Bij Cádiz is het zeven. Ik haal de twee regels niet weg, want alle controles staan open en mijn rangorde wijst ze aan, en ik verzet op één dag geen enkele instelling. Maar lees ze met die wetenschap, en als u er één van de vier zou overslaan, dan zou ik die in Malmö nemen.</p></div>
+
+  <div class="facts">
+    <div class="fact"><span class="v num">4</span><span class="l">bets gepubliceerd</span></div>
+    <div class="fact"><span class="v num">51</span><span class="l">wedstrijden bekeken</span></div>
+    <div class="fact"><span class="v num">14</span><span class="l">competities actief</span></div>
+    <div class="fact"><span class="v num">0</span><span class="l">wedstrijden afgekapt</span></div>
+    <div class="fact"><span class="v num">258 / 294 / 66</span><span class="l">record tot nu toe</span><span class="s">(winst / verlies / inzet terug)</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Het antwoord</span>
+    <h2>De 4 bets</h2>
+  </div>
+  <div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Allsvenskan · aftrap 15:00</span>
+        <span class="bet-match">Malmö FF – Brommapojkarna</span>
+        <span class="bet-pick">Under 3.5</span>
+      </div>
+      <div class="price">
+        <span class="odds num">1.67</span>
+        <span class="book">bij The Odds API</span>
+        <span class="book exchange">Matchbook, beurs: 1.68 bruto / 1.6664 na 2% commissie</span>
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">60,0%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">74,4%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+14,3</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Een seizoen dat vandaag om drie uur in één keer eindigt</h5>
+      <p class="prose">Alle acht wedstrijden van de laatste Zweedse speelronde beginnen gelijk, om drie uur onze tijd, en in Malmö staat het dan één graad boven nul met een stevige wind uit het zuidzuidoosten. Negenentwintig speelronden liggen achter de rug, deze is de dertigste en laatste. Malmö FF heeft een seizoen gedraaid dat met geen enkele maat als goed te verkopen is: vijf wedstrijden zonder overwinning, drie keer gelijk, twee keer verloren. Brommapojkarna komt uit een 0-3 nederlaag thuis tegen Halmstads BK van een week geleden en heeft in de laatste vijf geen enkele keer gewonnen.</p>
+      <h5 class="prose-kop">Twee ploegen die het scoren zijn verleerd</h5>
+      <p class="prose">Hier zit de kern van de weddenschap. Over de laatste vijf wedstrijden valt er bij Malmö gemiddeld anderhalf doelpunt per duel en bij Brommapojkarna nog iets minder; in die tien wedstrijden samen kwam er niet één keer meer dan drie doelpunten op het bord. Bij Brommapojkarna scoorden in die vijf wedstrijden zelfs nooit beide ploegen. Dat is een ander beeld dan dat van het hele seizoen, en het is precies het beeld waarop deze weddenschap rust.</p>
+      <h5 class="prose-kop">En nu het cijfer dat het tegenspreekt</h5>
+      <p class="prose">Wie verder terugkijkt dan vijf wedstrijden, vindt een compleet ander verhaal, en dat moet u weten. Malmö heeft thuis dit seizoen in veertien wedstrijden gemiddeld drie en een half doelpunt zien vallen; in zeven van die veertien vielen er vier of meer. Brommapojkarna op vreemd veld: veertien wedstrijden, bijna vier doelpunten gemiddeld, ook zeven keer vier of meer. Die twee reeksen zeggen fiftyfifty waar ik op driekwart zit. En de onderlinge duels zijn evenmin een pleidooi voor stilte: zes ontmoetingen sinds oktober 2023, drieënhalf doelpunt per duel gemiddeld, en in alle zes scoorden beide ploegen. Vier van die zes bleven wel op of onder drie doelpunten, dus de grens van vandaag was er vier van de zes keer gehaald.</p>
+      <h5 class="prose-kop">Wat er mis kan gaan</h5>
+      <p class="prose">Het voor de hand liggende gevaar is de laatste speeldag zelf. Ploegen die niets meer te verdedigen hebben spelen soms een wedstrijd die in oktober nooit zou zijn gebeurd, en achter in een seizoen hangen er spelers rond die zich voor volgend jaar nog willen laten zien. Daarbij telt dat Brommapojkarna acht van zijn laatste tien thuis- en uitwedstrijden in totaal boven de anderhalf doelpunt uitkwam; dat ze de laatste vijf keer laag bleven is een korte reeks en geen eigenschap.</p>
+      <p class="prose slot"><em>Deze staat bovenaan van de vier omdat mijn rekenwerk hem de grootste afstand tot de koers geeft van alles wat ik vandaag heb bekeken. Pinnacle is het hier het sterkst met mij oneens van alle zesendertig wedstrijden die ik tegen hem heb gelegd, en bij een markt waar mijn eigen logboek zestien procent verlies laat zien, is dat een reden om er niet meer op te zetten dan u gewend bent.</em></p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>zondag 2 augustus 2026</dt><dd>Brommapojkarna <strong>1–2</strong> Malmö FF · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zaterdag 26 juli 2025</dt><dd>Brommapojkarna <strong>2–3</strong> Malmö FF · 5 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>maandag 5 mei 2025</dt><dd>Malmö FF <strong>1–2</strong> Brommapojkarna · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 10 november 2024</dt><dd>Malmö FF <strong>2–1</strong> Brommapojkarna · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zaterdag 1 juni 2024</dt><dd>Brommapojkarna <strong>2–2</strong> Malmö FF · 4 doelp. · beide scoorden</dd></div></dl>
+      <p class="prose micro">Over deze 6 duels: gemiddeld 3,5 doelpunten, en in 6 van de 6 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Malmö FF</dt><dd>laatste 5: onder 3,5 in 5/5, gem. 1,60 · dit seizoen: onder 3,5 in 19/29, gem. 2,76 · thuis dit seizoen: onder 3,5 in 7/14, gem. 3,50 · vorig seizoen: onder 3,5 in 20/30, gem. 2,63</dd></div><div class="ctx-row"><dt>Brommapojkarna</dt><dd>laatste 5: onder 3,5 in 5/5, gem. 1,40 · dit seizoen: onder 3,5 in 20/29, gem. 2,97 · uit dit seizoen: onder 3,5 in 7/14, gem. 3,79 · vorig seizoen: onder 3,5 in 21/30, gem. 2,90</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Brommapojkarna</dt><dd>zondag 22 november thuis tegen Halmstads BK (0–3) — Allsvenskan</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Malmö FF</dt><dd>selectiewaarde € 13,5 mln · mist 7 (€ 7,9 mln, 36,9% van de waarde): Andrej Djuric (schorsing, terug Late November 2026); Stian Gregersen (schorsing, terug Late November 2026); Adrian Skogmar (schorsing, terug Late November 2026); Kenan Busuladžić (blessure, terug Out for season); Warren Kamanzi (blessure, terug Out for season); Oscar Sjöstrand (blessure, terug Out for season); Pontus Jansson (blessure, terug Out for season) · vorm DWLDD (6 pt uit 5) · 8,0 dagen rust</dd></div><div class="ctx-row"><dt>Brommapojkarna</dt><dd>selectiewaarde € 5,1 mln · geen uitvallers bekend · vorm DLDDL (3 pt uit 5) · 6,9 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>Eleda Stadion — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen kant om te benadelen</dd></div></dl>
+      <span class="risk"><span class="dot high"></span>Beide ploegen hebben dit seizoen op deze velden gemiddeld ruim drie en een half doelpunt per wedstrijd zien vallen, en in alle zes onderlinge duels sinds 2023 scoorden beide ploegen. Op de laatste speeldag van een seizoen kan een ploeg zonder belang ook gewoon de rem eraf gooien.</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Swiss Super League · aftrap 16:30</span>
+        <span class="bet-match">Sion – Young Boys</span>
+        <span class="bet-pick">DNB — FC Sion</span>
+      </div>
+      <div class="price">
+        <span class="odds num">1.86</span>
+        <span class="book">bij The Odds API</span>
+        <span class="book exchange">Matchbook, beurs: 1.88 bruto / 1.8624 na 2% commissie</span>
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">53,7%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">66,2%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+12,5</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Vijf wedstrijden zonder nederlaag tegen de ploeg met de meeste doelpunten</h5>
+      <p class="prose">Half vijf in het Stade de Tourbillon, negen graden, bewolkt en vrijwel windstil. Sion is in vorm zoals het dat dit seizoen nog niet was: vier overwinningen en een gelijkspel in de laatste vijf, tien doelpunten gemaakt, en volgens de cijfers van de competitie houdt geen ploeg zo vaak de nul als Sion. Vijf keer dit seizoen bleef er aan de overkant niets op het bord staan, en dat is het hoogste aantal van alle twaalf clubs.</p>
+      <p class="prose">Young Boys komt met een heel ander soort reeks: vier overwinningen en één nederlaag, en zestien doelpunten in die vijf wedstrijden. Dat is drie per keer. Samuel Essende staat op zestien treffers en voert de topschutterslijst aan. Op vreemd veld is Young Boys volgens dezelfde cijfers de tweede ploeg van het land.</p>
+      <h5 class="prose-kop">Waar deze inzet niet om gaat</h5>
+      <p class="prose">De weddenschap is dat Sion niet verliest, met teruggave van de inzet bij een gelijkspel. Dat is bewust niet een gewone overwinningsweddenschap: de zwakste plek in mijn rekenwerk zit precies op de grens tussen winst en gelijkspel, en een vorm waarin het gelijkspel geen verlies oplevert is daar ongevoelig voor. In Sion is dat extra relevant, omdat de twee ploegen in hun laatste vier onderlinge duels geen enkele keer gelijkspeelden.</p>
+      <h5 class="prose-kop">Thuis tegen Young Boys gaat Sion het best af</h5>
+      <p class="prose">De onderlinge geschiedenis van de laatste twee jaar is opmerkelijk eenzijdig verdeeld naar speelveld. In Bern verloor Sion met 4-2 en 5-1 en speelde het 3-3 en 0-0; in Sion won het met 3-1 en 2-0. Twee thuisoverwinningen op rij tegen deze tegenstander, waarvan de laatste zonder doelpunt tegen.</p>
+      <h5 class="prose-kop">Wat deze avond kan kantelen</h5>
+      <p class="prose">Twee dingen. Het eerste is het aantal doelpunten dat Young Boys op het veld brengt: in veertien competitiewedstrijden vielen er in hun duels gemiddeld vijf, en in twaalf van die veertien meer dan drie en een half. Een ploeg die zo veel wedstrijden open trekt, krijgt vrijwel altijd zijn kansen. Het tweede is het programma: Sion speelt woensdag bij Stade Lausanne-Ouchy en zondag bij Lausanne, en een ploeg die drie wedstrijden in acht dagen voor de boeg heeft, deelt zijn krachten soms anders in dan de stand suggereert. Sion kreeg dit seizoen ook de meeste strafschoppen tegen van de hele competitie, vier, en dat is bij een tegenstander met deze aanval geen prettig detail.</p>
+      <p class="prose slot"><em>Deze staat tweede van de vier. Mijn twee rekenmethodes zijn het hier ongewoon eens over wie er beter is, en de vorm waarin deze weddenschap staat vangt het gelijkspel op in plaats van het als verlies te boeken.</em></p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>zondag 26 juli 2026</dt><dd>Young Boys <strong>4–2</strong> Sion · 6 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 17 mei 2026</dt><dd>Young Boys <strong>3–3</strong> Sion · 6 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 22 februari 2026</dt><dd>Sion <strong>3–1</strong> Young Boys · 4 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 7 december 2025</dt><dd>Sion <strong>2–0</strong> Young Boys · 2 doelp.</dd></div><div class="ctx-row"><dt>zondag 10 augustus 2025</dt><dd>Young Boys <strong>0–0</strong> Sion · 0 doelp.</dd></div></dl>
+      <p class="prose micro">Over deze 6 duels: gemiddeld 4,0 doelpunten, en in 4 van de 6 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Sion</dt><dd>laatste 5: beide scoorden 1/5, gem. 2,40 · dit seizoen: beide scoorden 8/14, gem. 3,50 · thuis dit seizoen: beide scoorden 4/7, gem. 3,00 · vorig seizoen: beide scoorden 19/38, gem. 2,71</dd></div><div class="ctx-row"><dt>Young Boys</dt><dd>laatste 5: beide scoorden 3/5, gem. 4,40 · dit seizoen: beide scoorden 11/14, gem. 5,07 · uit dit seizoen: beide scoorden 4/6, gem. 4,50 · vorig seizoen: beide scoorden 26/38, gem. 3,92</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Sion</dt><dd>dan woensdag 2 december uit tegen FC Stade Lausanne-Ouchy — Cup · dan zondag 6 december uit tegen Lausanne — Super League</dd></div><div class="ctx-row"><dt>Young Boys</dt><dd>dan woensdag 2 december thuis tegen Basel — Cup · dan zaterdag 5 december uit tegen FC Vaduz — Super League</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Sion</dt><dd>selectiewaarde € 12,4 mln · mist 1 (€ 1,0 mln, 7,5% van de waarde): Lorenzo Villa (blessure, terug Unknown) · vorm WWDWW (13 pt uit 5) · 7,8 dagen rust</dd></div><div class="ctx-row"><dt>Young Boys</dt><dd>selectiewaarde € 47,7 mln · mist 3 (€ 12,2 mln, 20,3% van de waarde): Armin Gigović (schorsing, terug Late November 2026); Bahereba Guirassy (blessure, terug Doubtful); Loris Benito (blessure, terug Unknown) · vorm WWLWW (12 pt uit 5) · 7,9 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>Stade de Tourbillon — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen materieel nadeel gemeten</dd></div></dl>
+      <span class="risk"><span class="dot med"></span>Young Boys scoorde zestien keer in de laatste vijf wedstrijden en heeft met Samuel Essende de topschutter van de competitie in de gelederen. Een inzet waarbij een gelijkspel de inzet teruggeeft dekt het gelijkspel af, maar niet een avond waarop die aanval losbarst.</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Serie B · aftrap 15:00</span>
+        <span class="bet-match">Modena – Padova</span>
+        <span class="bet-pick">Beide ploegen scoren — nee</span>
+      </div>
+      <div class="price">
+        <span class="odds num">2.00</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">50,0%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">59,9%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+9,9</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Twee ploegen die elkaar al vijf jaar dichthouden</h5>
+      <p class="prose">Drie uur in het Stadio Alberto Braglia, negen graden en bewolkt. Vijf onderlinge duels sinds januari 2020, en samen leverden die tien doelpunten op: 1-2, 2-0, 3-0, 0-1, 0-1. Twee doelpunten per wedstrijd, en in precies één van de vijf scoorden beide ploegen. In de laatste twee duels won Padova, en de keeper die daar steeds bij stond doet het ook dit seizoen: Alessandro Sorrentino heeft de meeste reddingen per wedstrijd van de hele competitie, ruim vier.</p>
+      <h5 class="prose-kop">Het seizoenscijfer zegt het omgekeerde</h5>
+      <p class="prose">Dit hoort vooraan en niet in een voetnoot. Bij Modena scoorden dit seizoen in acht van de dertien wedstrijden beide ploegen; bij Padova precies hetzelfde, acht van de dertien. Dat is tweeënzestig procent, en ik zet erop dat het vandaag niet gebeurt. Bij Padova geldt dat zelfs voor vier van de laatste vijf. De onderlinge reeks en het seizoenscijfer zijn hier dus met elkaar in gevecht, en ik heb voor de eerste gekozen omdat de wedstrijd zelf het ondersteunt: Modena speelt met veel balbezit en weinig risico, en Padova komt gemiddeld niet aan twee en een half doelpunt per wedstrijd.</p>
+      <h5 class="prose-kop">Een derde wedstrijd in acht dagen voor beide</h5>
+      <p class="prose">Dit is voor Modena en Padova de derde wedstrijd binnen acht dagen. Modena speelde woensdag 1-1 bij Pisa, Padova verloor woensdag thuis met 1-2 van Sampdoria en speelde zondag ervoor 1-1 bij Arezzo. Beide ploegen hebben dus vier dagen rust gehad en spelen vrijdag weer. Op dat soort momenten worden wedstrijden zelden opener; ze worden meestal taaier, en bij deze twee is taai het normale programma. Modena is in de laatste vijf ongeslagen met drie overwinningen en twee gelijke spelen, Padova verloor er één en speelde drie keer gelijk.</p>
+      <h5 class="prose-kop">Wat deze weddenschap breekt</h5>
+      <p class="prose">Eén vroeg doelpunt aan de verkeerde kant en de hele inzet hangt aan het antwoord. Giuseppe Ambrosino staat bij Modena derde in de competitie op het aanleggen van grote kansen en de thuisploeg maakte negen doelpunten in vijf wedstrijden; dat Modena scoort is dus niet het risico. Het risico is dat Padova ergens in de tweede helft één keer de rug recht, en in deze Serie B kost een gelijkmaker in de tachtigste minuut niemand moeite om voor te stellen. De koers van twee tegen één zegt dat de markt dit ongeveer op munt tossen zet.</p>
+      <p class="prose slot"><em>Deze staat derde van de vier. Bij deze markt reken ik met iets meer ruimte dan bij de rest, en mijn eigen logboek staat hier met drieëntwintig afgerekende gevallen aan de goede kant van de nul — te weinig om iets van te vinden, maar het is het eerlijke cijfer.</em></p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>zaterdag 28 februari 2026</dt><dd>Modena <strong>1–2</strong> Padova · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 11 januari 2026</dt><dd>Padova <strong>2–0</strong> Modena · 2 doelp.</dd></div><div class="ctx-row"><dt>zondag 18 april 2021</dt><dd>Modena <strong>3–0</strong> Padova · 3 doelp.</dd></div><div class="ctx-row"><dt>woensdag 23 december 2020</dt><dd>Padova <strong>0–1</strong> Modena · 1 doelp.</dd></div><div class="ctx-row"><dt>zondag 19 januari 2020</dt><dd>Padova <strong>0–1</strong> Modena · 1 doelp.</dd></div></dl>
+      <p class="prose micro">Over deze 5 duels: gemiddeld 2,0 doelpunten, en in 1 van de 5 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Modena</dt><dd>laatste 5: beide scoorden 3/5, gem. 2,20 · dit seizoen: beide scoorden 8/13, gem. 2,62 · thuis dit seizoen: beide scoorden 3/6, gem. 2,67 · vorig seizoen: beide scoorden 19/39, gem. 2,21</dd></div><div class="ctx-row"><dt>Padova</dt><dd>laatste 5: beide scoorden 4/5, gem. 2,60 · dit seizoen: beide scoorden 8/13, gem. 2,31 · uit dit seizoen: beide scoorden 4/6, gem. 2,17 · vorig seizoen: beide scoorden 19/38, gem. 2,32</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Modena</dt><dd>woensdag 25 november uit tegen Pisa (1–1) — Serie B · dan zaterdag 5 december thuis tegen Arezzo — Serie B</dd></div><div class="ctx-row"><dt>Padova</dt><dd>zondag 22 november uit tegen Arezzo (1–1) — Serie B · woensdag 25 november thuis tegen Sampdoria (1–2) — Serie B · dan zaterdag 5 december thuis tegen Vicenza — Serie B</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Modena</dt><dd>selectiewaarde € 17,2 mln · mist 6 (€ 8,1 mln, 32,1% van de waarde): Francesco Zampano (blessure, terug Day to day); Daniel Tonoli (blessure, terug Day to day); Giuseppe Caso (blessure, terug Day to day); Stênio (blessure, terug Day to day); Joris Manquant (blessure, terug Day to day); Alessandro Sersanti (blessure, terug Day to day) · vorm WDWWD (11 pt uit 5) · 3,8 dagen rust</dd></div><div class="ctx-row"><dt>Padova</dt><dd>selectiewaarde € 8,6 mln · mist 6 (€ 4,0 mln, 31,6% van de waarde): Pietro Fusi (schorsing, terug Late November 2026); Nicolas Galazzi (blessure, terug Late January 2027); Gabriele Artistico (blessure, terug Mid December 2026); Kevin Lasagna (blessure, terug Day to day); Gianluca Caprari (blessure, terug Day to day); Cristian Buonaiuto (blessure, terug Day to day) · vorm WDDDL (6 pt uit 5) · 3,8 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>Stadio Alberto Braglia — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen kant om te benadelen</dd></div></dl>
+      <span class="risk"><span class="dot med"></span>Zowel bij Modena als bij Padova scoorden dit seizoen in acht van de dertien wedstrijden beide ploegen, en dat is bijna tweederde. De onderlinge geschiedenis wijst de andere kant op, maar die geschiedenis is voor de helft vijf jaar oud.</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Segunda División · aftrap 18:30</span>
+        <span class="bet-match">Cádiz – Córdoba</span>
+        <span class="bet-pick">Under 3.5</span>
+      </div>
+      <div class="price">
+        <span class="odds num">1.69</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">59,2%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">67,0%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+7,8</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Een Andalusische avond met twee ploegen die blijven scoren</h5>
+      <p class="prose">Half zeven in Cádiz, zeventien graden en halfbewolkt, de aangenaamste avond van alle vier de wedstrijden op deze lijst. Cádiz staat in de middenmoot van de Spaanse tweede divisie en maakte negen doelpunten in de laatste vijf wedstrijden. Córdoba komt uit een 3-0 overwinning thuis op Real Oviedo van een week geleden en maakte er elf in vijf. Víctor Sánchez heeft bij de bezoekers de meeste schoten op doel per wedstrijd.</p>
+      <h5 class="prose-kop">De cijfers die tegen deze inzet pleiten</h5>
+      <p class="prose">Beginnen bij het ongemakkelijke deel. Córdoba heeft in acht uitwedstrijden dit seizoen gemiddeld bijna vier doelpunten per duel zien vallen en kwam in vijf van die acht boven drieënhalf uit; in zeven van de acht scoorden beide ploegen. Over de laatste vijf wedstrijden zit Córdoba op drie komma zes doelpunten per keer. En Cádiz hield in zeven opeenvolgende wedstrijden de nul niet. Drie cijfers, alle drie tegen een weddenschap op weinig doelpunten.</p>
+      <p class="prose">Wat er wél voor is: Cádiz zelf is thuis juist een van de rustigste ploegen van de competitie. Acht thuiswedstrijden, gemiddeld twee en een kwart doelpunt, en in slechts twee van die acht vielen er vier of meer. Over het hele vorige seizoen kwam Cádiz in drieëndertig van zijn tweeënveertig wedstrijden op of onder drie doelpunten uit. In dit stadion gaan de wedstrijden langzaam.</p>
+      <h5 class="prose-kop">Een onderlinge reeks die geen kant kiest</h5>
+      <p class="prose">Vijf ontmoetingen, met als uitslagen 1-3, 1-2, 4-2, 2-0 en 1-1. Drie van de vijf bleven op of onder drie doelpunten, twee niet, en de 4-2 van mei 2025 laat zien hoe het kan ontsporen. Opvallend genoeg eindigde geen van de laatste vier onderlinge duels in een gelijkspel, wat voor deze weddenschap verder niets uitmaakt maar wel zegt dat deze twee elkaar niet dichthouden.</p>
+      <h5 class="prose-kop">Eén blinde vlek die ik moet melden</h5>
+      <p class="prose">Bij deze wedstrijd is iets niet in orde met de gegevens, en u hoort dat te weten. Van de vermoedelijke opstelling van Cádiz krijg ik geen enkele spelerswaarde terug, terwijl Javi Castro en Iuri Tabatadze beiden als onzeker of onbekend te boek staan. Ik kan dus niet uitrekenen hoe zwaar hun afwezigheid weegt, en dit is de enige van de eenenvijftig wedstrijden van vandaag waar dat zo is. Mijn controle op uitvallers laat een wedstrijd met ontbrekende gegevens altijd door, want een meting die er niet is bewijst geen probleem. Bij Córdoba ligt het wel vast: Cristian Carracedo is geschorst, Jacobo Marti ligt er tot mei uit en Adilson is twijfelachtig, samen zeventien procent van de waarde van hun elftal.</p>
+      <p class="prose slot"><em>Deze staat als vierde op de lijst en komt er niet omdat ik een aangetoond voordeel heb gevonden, maar omdat hij de vierde sterkste wedstrijd van vandaag was en er vier plekken zijn. Op de kant waar hij staat verlies ik over honderdzevenenvijftig afgerekende gevallen zestien procent, en Pinnacle zit hier zeven punten onder mijn kans.</em></p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>zaterdag 4 april 2026</dt><dd>Cádiz <strong>1–3</strong> Córdoba · 4 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 30 november 2025</dt><dd>Córdoba <strong>1–2</strong> Cádiz · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>vrijdag 2 mei 2025</dt><dd>Córdoba <strong>4–2</strong> Cádiz · 6 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zondag 17 november 2024</dt><dd>Cádiz <strong>2–0</strong> Córdoba · 2 doelp.</dd></div><div class="ctx-row"><dt>zondag 24 maart 2019</dt><dd>Cádiz <strong>1–1</strong> Córdoba · 2 doelp. · beide scoorden</dd></div></dl>
+      <p class="prose micro">Over deze 5 duels: gemiddeld 3,4 doelpunten, en in 4 van de 5 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Cádiz</dt><dd>laatste 5: onder 3,5 in 4/5, gem. 3,00 · dit seizoen: onder 3,5 in 11/15, gem. 2,60 · thuis dit seizoen: onder 3,5 in 6/8, gem. 2,25 · vorig seizoen: onder 3,5 in 33/42, gem. 2,43</dd></div><div class="ctx-row"><dt>Córdoba</dt><dd>laatste 5: onder 3,5 in 3/5, gem. 3,60 · dit seizoen: onder 3,5 in 8/15, gem. 3,53 · uit dit seizoen: onder 3,5 in 3/8, gem. 3,88 · vorig seizoen: onder 3,5 in 28/42, gem. 2,81</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Cádiz</dt><dd>dan woensdag 2 december uit tegen AD Ceuta FC — Copa del Rey - 2nd Round</dd></div><div class="ctx-row"><dt>Córdoba</dt><dd>zondag 22 november thuis tegen Real Oviedo (3–0) — LaLiga2</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Cádiz</dt><dd>mist 2 (€ 2,3 mln): Javi Castro (blessure, terug Doubtful); Iuri Tabatadze (blessure, terug Unknown) · vorm WLLDW (7 pt uit 5) · 8,1 dagen rust</dd></div><div class="ctx-row"><dt>Córdoba</dt><dd>selectiewaarde € 6,4 mln · mist 3 (€ 1,3 mln, 17,3% van de waarde): Cristian Carracedo (schorsing, terug Late November 2026); Jacobo Marti (blessure, terug Early May 2027); Adilson (blessure, terug Doubtful) · vorm LDWDW (8 pt uit 5) · 7,2 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>JP Financial Estadio — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen kant om te benadelen</dd></div></dl>
+      <span class="risk"><span class="dot high"></span>Córdoba zit dit seizoen op vreemd veld op bijna vier doelpunten per wedstrijd, en in vijf van de acht uitwedstrijden vielen er vier of meer. Cádiz hield in zeven wedstrijden niet één keer de nul. Dat zijn de twee cijfers die het hardst tegen deze weddenschap pleiten.</span>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Topselectie</span>
+    <h2>De beste 4 als u er maar een paar speelt</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Op vrijdag t/m zondag houd ik maximaal
+  <strong>4</strong> bets in de topselectie. De volgorde is die van de score hieronder: het
+  voordeel in procentpunten maal de kans dat het lukt, en gehalveerd als de cijfers zwakker zijn.
+  Dat weegt een hogere trefkans dus zwaarder dan een paar procentpunt extra voordeel.
+  <strong>De score rangschikt, het risico waarschuwt</strong> — een bet kan bovenaan staan én hoog
+  risico zijn.</p>
+
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Bet</th><th class="num">Koers</th>
+        <th class="num">Mijn kans</th><th class="num">Voordeel</th>
+        <th class="num">Score</th><th>Risico</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Malmö FF – Brommapojkarna</span>
+            <span class="sl-pick">Under 3.5 · Allsvenskan · aftrap 15:00</span>
+          </td>
+          <td class="num">1.67</td>
+          <td class="num">74,4%</td>
+          <td class="num">+14.3</td>
+          <td class="num">10.66</td>
+          <td><span class="chip high">hoog</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Sion – Young Boys</span>
+            <span class="sl-pick">DNB — FC Sion · Swiss Super League · aftrap 16:30</span>
+          </td>
+          <td class="num">1.86</td>
+          <td class="num">66,2%</td>
+          <td class="num">+12.5</td>
+          <td class="num">8.28</td>
+          <td><span class="chip med">gemiddeld</span></td>
+        </tr><tr>
+          <td class="num rank">3</td>
+          <td>
+            <span class="sl-match">Modena – Padova</span>
+            <span class="sl-pick">Beide ploegen scoren — nee · Serie B · aftrap 15:00</span>
+          </td>
+          <td class="num">2.00</td>
+          <td class="num">59,9%</td>
+          <td class="num">+9.9</td>
+          <td class="num">5.94</td>
+          <td><span class="chip med">gemiddeld</span></td>
+        </tr><tr>
+          <td class="num rank">4</td>
+          <td>
+            <span class="sl-match">Cádiz – Córdoba</span>
+            <span class="sl-pick">Under 3.5 · Segunda División · aftrap 18:30</span>
+          </td>
+          <td class="num">1.69</td>
+          <td class="num">67,0%</td>
+          <td class="num">+7.8</td>
+          <td class="num">5.24</td>
+          <td><span class="chip high">hoog</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De dagelijkse top 4</span>
+    <h2>Mijn 4 beste, op twee manieren gerekend</h2>
+  </div>
+  <p class="prose measure" style="margin-bottom:22px">Op vrijdag t/m zondag laat ik er 4 zien. De eerste
+  lijst is hoe ik het nu doe: ik trek van elke kansschatting af hoeveel ik er de afgelopen maand
+  structureel naast bleek te zitten. De tweede lijst is dezelfde dag zonder die aftrek — wat ik
+  vóór 5 september zou hebben gezien. <strong>De tweede lijst is geen advies.</strong> Ik houd hem
+  bij omdat ik wil kunnen nagaan of die aftrek klopt: alles wat er alleen daardoor uit valt, boek
+  ik mee in mijn logboek en reken ik af alsof ik het had gespeeld. Over een paar weken zeggen de
+  cijfers wie er gelijk had.</p>
+
+  <h3 class="prose" style="margin:0 0 10px">Zoals ik het nu doe — hier komen de weddenschappen uit</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Wedstrijd en selectie</th><th class="num">Koers</th>
+      <th class="num">Mijn kans</th><th class="num">Voordeel</th><th>Status</th></tr></thead>
+      <tbody><tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Malmö FF – Brommapojkarna</span>
+            <span class="sl-pick">Over/Under — Under 3.5 · Allsvenskan · aftrap 15:00</span>
+          </td>
+          <td class="num">1.67</td>
+          <td class="num">74.4%</td>
+          <td class="num">+14.3</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET — en haalt ook de lat van 8.0 pp</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Sion – Young Boys</span>
+            <span class="sl-pick">Draw No Bet — DNB — FC Sion · Swiss Super League · aftrap 16:30</span>
+          </td>
+          <td class="num">1.86</td>
+          <td class="num">66.2%</td>
+          <td class="num">+12.5</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET — en haalt ook de lat van 8.0 pp</span></td>
+        </tr><tr>
+          <td class="num rank">3</td>
+          <td>
+            <span class="sl-match">Modena – Padova</span>
+            <span class="sl-pick">BTTS — Beide ploegen scoren — nee · Serie B · aftrap 15:00</span>
+          </td>
+          <td class="num">2.00</td>
+          <td class="num">59.9%</td>
+          <td class="num">+9.9</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET — en haalt ook de lat van 8.0 pp</span></td>
+        </tr><tr>
+          <td class="num rank">4</td>
+          <td>
+            <span class="sl-match">Cádiz – Córdoba</span>
+            <span class="sl-pick">Over/Under — Under 3.5 · Segunda División · aftrap 18:30</span>
+          </td>
+          <td class="num">1.69</td>
+          <td class="num">67.0%</td>
+          <td class="num">+7.8</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET op rangorde — onder de lat van 8.0 pp (§5b)</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <h3 class="prose" style="margin:26px 0 10px">Zonder de correctie — puur ter vergelijking</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Wedstrijd en selectie</th><th class="num">Koers</th>
+      <th class="num">Mijn kans</th><th class="num">Voordeel</th><th>Status</th></tr></thead>
+      <tbody><tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Malmö FF – Brommapojkarna</span>
+            <span class="sl-pick">Asian Handicap — IF Brommapojkarna +1 · Allsvenskan · aftrap 15:00</span>
+          </td>
+          <td class="num">1.94</td>
+          <td class="num">68.5%</td>
+          <td class="num">+17.0</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">underdog-kant onder de ondergrens (poort 8)</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">IFK Göteborg – Sirius</span>
+            <span class="sl-pick">Asian Handicap — IFK Goteborg +0.75 · Allsvenskan · aftrap 15:00</span>
+          </td>
+          <td class="num">1.96</td>
+          <td class="num">63.5%</td>
+          <td class="num">+12.5</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">context spreekt de bet tegen (poort 7)</span></td>
+        </tr><tr>
+          <td class="num rank">3</td>
+          <td>
+            <span class="sl-match">Sion – Young Boys</span>
+            <span class="sl-pick">Draw No Bet — DNB — FC Sion · Swiss Super League · aftrap 16:30</span>
+          </td>
+          <td class="num">1.86</td>
+          <td class="num">65.4%</td>
+          <td class="num">+11.7</td>
+          <td><span class="chip gap">nu tegengehouden</span><br><span class="sl-pick">BET</span></td>
+        </tr><tr>
+          <td class="num rank">4</td>
+          <td>
+            <span class="sl-match">Elfsborg – GAIS</span>
+            <span class="sl-pick">Double Chance — Double Chance — GAIS of gelijk (AH +0.5 @ 2.06) · Allsvenskan · aftrap 15:00</span>
+          </td>
+          <td class="num">2.04</td>
+          <td class="num">60.4%</td>
+          <td class="num">+11.3</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">context spreekt de bet tegen (poort 7)</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:14px">Hiervan zou er <strong>1</strong> zonder de correctie een weddenschap zijn geweest. Over de hele run
+  gaat het om <strong>0</strong> mogelijkheden die alleen op de correctie
+  strandden; die staan allemaal in mijn logboek.</p>
+</section>
+<div class="wrap-callout"><div class="callout"><p class="prose">Er viel vandaag geen volwaardige weddenschap buiten de lijst. Op zondag zijn er vier plekken en er waren precies drie wedstrijden die alle controles doorkwamen én genoeg voordeel toonden, dus de lengte van de lijst heeft niets tegengehouden en de vierde plek is gevuld met de sterkste wedstrijd die net onder mijn eis bleef. De reeks waarmee ik bijhoud wat die lengte kost blijft daarmee op zesendertig gevallen staan, waarvan vierendertig afgerekend met zestien winnaars en dertien procent winst. U wilde bij honderd afgerekende gevallen opnieuw kijken; het zijn er vierendertig, dus die vraag komt vandaag niet aan de orde.
+
+Wat er wél net afviel, staat in de rangschikking onder de dekkingstabel. De twee die het dichtst in de buurt kwamen zijn Sandefjord tegen Tromsø en Salzburg tegen LASK, beide op doelpunten en beide een paar punten onder mijn eis. Daarnaast hield mijn controle op uitvallers vandaag drie wedstrijden tegen die anders een plek hadden kunnen opeisen: bij Elfsborg tegen GAIS mist GAIS veertig procent van de waarde van zijn elftal met drie langdurig geblesseerden, bij IFK Göteborg tegen Sirius is dat zevenendertig procent aan de kant van Göteborg, en bij Atlético Mineiro tegen Vasco da Gama had de thuisploeg vier dagen rust tegen zeven bij de tegenstander.</p></div></div>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Net niet</span>
+    <h2>Wat er wél in beeld was</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Kandidaten die een echt voordeel lieten zien
+  en alsnog zijn afgewezen. De grens ligt sinds 31 augustus op <strong>8,0 procentpunt</strong>
+  (16,0 als de cijfers zwakker zijn), verhoogd van 3,0 omdat alles daaronder over 179 afgerekende
+  weddenschappen geld bleek te kosten.
+  Staat er in één rij een hoog én een laag getal, dan zijn twee rekenmethodes het oneens over
+  dezelfde wedstrijd — en dan hoort er geen bet uit te komen.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Wedstrijd</th><th>Selectie</th><th>xG-model</th><th>2e methode</th>
+        <th>zwakste stand</th><th>Valt af op</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Degerfors – Örgryte<br><span class="note">Allsvenskan</span></td><td><span class="note">Over/Under — Under 2.75</span><br><span class="note">koers 2.06</span></td><td class="num">+5,8 pp</td><td class="num">+32,2 pp</td><td class="num">+3,2 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Djurgården – Häcken<br><span class="note">Allsvenskan</span></td><td><span class="note">Over/Under — Under 3.5</span><br><span class="note">koers 1.61</span></td><td class="num">+3,1 pp</td><td class="num">+6,4 pp</td><td class="num below">+3,0 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Elfsborg – GAIS<br><span class="note">Allsvenskan</span></td><td><span class="note">Double Chance — Double Chance — GAIS of gelijk (AH +0.5 @ 2.06)</span><br><span class="note">koers 2.04</span></td><td class="num">+8,0 pp</td><td class="num">+24,4 pp</td><td class="num">+7,4 pp</td><td><span class="chip gap">blessures of rust spreken de bet tegen</span></td></tr>
+<tr><td class="comp">IFK Göteborg – Sirius<br><span class="note">Allsvenskan</span></td><td><span class="note">Asian Handicap — IFK Goteborg +0.75</span><br><span class="note">koers 1.96</span></td><td class="num">+9,7 pp</td><td class="num">+23,8 pp</td><td class="num">+9,2 pp</td><td><span class="chip gap">blessures of rust spreken de bet tegen</span></td></tr>
+<tr><td class="comp">Kalmar FF – AIK<br><span class="note">Allsvenskan</span></td><td><span class="note">Over/Under — Under 3</span><br><span class="note">koers 1.88</span></td><td class="num">+8,7 pp</td><td class="num">+18,1 pp</td><td class="num">+6,8 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Västerås SK – Hammarby<br><span class="note">Allsvenskan</span></td><td><span class="note">Over/Under — Under 3.5</span><br><span class="note">koers 1.76</span></td><td class="num">+7,5 pp</td><td class="num">+17,4 pp</td><td class="num">+7,5 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Ried – Hartberg<br><span class="note">Austrian Bundesliga</span></td><td><span class="note">1X2 — 1 (Ried wint)</span><br><span class="note">koers 2.29</span></td><td class="num">+15,3 pp</td><td class="num below">-23,9 pp</td><td class="num">+12,5 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Salzburg – LASK<br><span class="note">Austrian Bundesliga</span></td><td><span class="note">Over/Under — Over 3.25</span><br><span class="note">koers 1.95</span></td><td class="num">+4,9 pp</td><td class="num">+10,6 pp</td><td class="num">+4,2 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Fredrikstad – Aalesund<br><span class="note">Eliteserien</span></td><td><span class="note">1X2 — 1 (Fredrikstad FK wint)</span><br><span class="note">koers 2.02</span></td><td class="num below">-0,9 pp</td><td class="num">+31,0 pp</td><td class="num below">-1,4 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Sandefjord – Tromsø<br><span class="note">Eliteserien</span></td><td><span class="note">Over/Under — Under 3</span><br><span class="note">koers 1.97</span></td><td class="num">+6,1 pp</td><td class="num">+4,9 pp</td><td class="num below">+2,4 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">OFI Crete – Levadiakos<br><span class="note">Greek Super League</span></td><td><span class="note">Asian Handicap — Levadiakos +1</span><br><span class="note">koers 1.35</span></td><td class="num">+7,3 pp</td><td class="num below">-1,9 pp</td><td class="num">+4,8 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Oțelul Galați – UTA Arad<br><span class="note">Romanian SuperLiga</span></td><td><span class="note">1X2 — 1 (Oțelul Galați wint)</span><br><span class="note">koers 2.35</span></td><td class="num">+11,8 pp</td><td class="num below">+1,1 pp</td><td class="num">+10,4 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Granada – AD Ceuta FC<br><span class="note">Segunda División</span></td><td><span class="note">Over/Under — Over 2.75</span><br><span class="note">koers 1.93</span></td><td class="num">+5,5 pp</td><td class="num below">-0,3 pp</td><td class="num below">+2,8 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Almería – Sporting Gijón<br><span class="note">Segunda División</span></td><td><span class="note">Asian Handicap — Sporting Gijón +1</span><br><span class="note">koers 1.88</span></td><td class="num">+13,2 pp</td><td class="num below">-5,4 pp</td><td class="num">+12,9 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Südtirol – Mantova<br><span class="note">Serie B</span></td><td><span class="note">BTTS — Beide ploegen scoren — nee</span><br><span class="note">koers 2.29</span></td><td class="num below">+1,8 pp</td><td class="num">+16,1 pp</td><td class="num below">+1,2 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Thun – St. Gallen<br><span class="note">Swiss Super League</span></td><td><span class="note">Over/Under — Over 3.5</span><br><span class="note">koers 2.02</span></td><td class="num">+3,6 pp</td><td class="num below">-2,0 pp</td><td class="num below">+1,3 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Vitória – Santos<br><span class="note">Série A</span></td><td><span class="note">Over/Under — Under 2.5</span><br><span class="note">koers 2.08</span></td><td class="num below">+2,3 pp</td><td class="num">+15,2 pp</td><td class="num below">+1,7 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Atlético-MG – Vasco da Gama<br><span class="note">Série A</span></td><td><span class="note">1X2 — 1 (Atletico Mineiro wint)</span><br><span class="note">koers 2.62</span></td><td class="num below">+0,3 pp</td><td class="num">+18,9 pp</td><td class="num below">-0,3 pp</td><td><span class="chip gap">blessures of rust spreken de bet tegen</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Actie</span>
+    <h2>Wat er nog moet gebeuren</h2>
+  </div>
+  <p class="prose">Van deze punten is er <strong>geen enkele</strong> iets voor jou — het is allemaal werk voor mij in een volgende run. Ze staan er zodat je kunt zien waar ik mee bezig ben, niet omdat er iets van je gevraagd wordt.</p>
+  <div class="todo">
+    <div class="task">
+      <span class="tick">1</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: de kant waar ik op speel blijft de kant waar ik verlies, en ik meet door zonder iets te verzetten</span>
+        <span class="d">Mijn weddenschappen op weinig doelpunten staan met honderdzevenenvijftig afgerekende gevallen op zestien procent verlies, en dat is de enige reeks in mijn logboek die statistisch niet meer als toeval te lezen is. De oorzaak zit in mijn keuze van de wedstrijden en niet in mijn rekensom: over alle zesentwintighonderd doorgerekende wedstrijden samen klopt het verwachte aantal doelpunten, maar in de wedstrijden waarin ik werkelijk op weinig doelpunten speelde vielen er twee derde van een doelpunt per wedstrijd meer dan ik had voorgerekend.
+
+Ik heb vandaag opnieuw niets verzet. De rem die ik in oktober op deze kant heb gezet werkt nog en staat op zevenenvijftig tegengehouden kandidaten die samen eenendertig procent verlies zouden hebben opgeleverd, dus hij spaart geld. Hij bijt alleen in een smalle band en raakte vandaag niemand, en dat is hoe hij ontworpen is. De vraag of die band breder moet is u in november vijf dagen op rij voorgelegd en ik heb hem op 27 november zelf teruggenomen omdat mijn eigen meting de uitbreiding niet steunde. Die vraag komt dus niet opnieuw.
+
+Wat ik wel doe: doormeten. De niveaucorrectie die ik begin november heb ingevoerd beweegt sinds gisteren de goede kant op (de fout op de meest gangbare grens is in één dag van bijna twee procentpunt naar één gezakt, met drieënnegentig wedstrijden erbij), en zodra die reeks groot genoeg is kan ik eindelijk zien of de oorzaak kleiner wordt in plaats van alleen het symptoom.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik blijf dit elke run meten en kom pas bij u terug met een voorstel als ik een oorzaak kan aanwijzen in plaats van een patroon.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">2</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: bij één wedstrijd van vandaag kon ik niet meten wie er ontbreekt</span>
+        <span class="d">Van de vermoedelijke opstelling van Cádiz kwam vandaag geen enkele spelerswaarde terug van mijn bron, terwijl er twee spelers als onzeker of onbekend te boek staan. Daardoor kan ik niet uitrekenen hoe zwaar hun afwezigheid weegt, en die wedstrijd komt niet in het logboek waarmee ik op termijn wil meten wat blessures werkelijk kosten. Het is één van de eenenvijftig wedstrijden van vandaag en het is de wedstrijd die als vierde op uw lijst staat, dus ik heb het er in de voorbeschouwing bij gezet.
+
+Mijn controle op uitvallers laat een wedstrijd met ontbrekende gegevens met opzet door: een meting die er niet is, is geen bewijs van een probleem. Dat blijft zo. Wat ik ga doen is bijhouden hoe vaak dit gebeurt; vandaag was het één op eenenvijftig, en de afgelopen weken lag dat aandeel in dezelfde orde.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik houd bij hoe vaak dit voorkomt en meld het als het meer dan een enkel geval wordt.</span>
+        
+      </span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De belangrijkste bevinding</span>
+    <h2>De scherpste aanbieder van de markt is het vandaag het hardst met mij oneens op precies de kant waar ik het vaakst ongelijk heb</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Ik meet elke run mijn eigen kansen tegen die van Pinnacle. Dat is geen aanbieder waar u speelt en de prijs gaat ook nooit in mijn rekenwerk; het is een ijkpunt. Pinnacle rekent een veel kleinere opslag dan de rest (vandaag tussen drie en vijf procent, tegen zes tot tien bij de anderen), en wat er na aftrek van die opslag overblijft is het best bruikbare publieke oordeel over een wedstrijd dat vrij te krijgen is.</p>
+    <p class="prose">Over alle zesendertig vergelijkingen op de doelpuntenmarkt van vandaag zit ik gemiddeld bijna twee procentpunt boven Pinnacle op de kant van weinig doelpunten. Dat is niet veel. Maar de verdeling binnen die zesendertig is scheef, en de grootste afwijking van allemaal staat op een wedstrijd waarop ik vandaag ook werkelijk speel: in Malmö kom ik op zevenenzestig procent kans op weinig doelpunten waar Pinnacle op drieënvijftig uitkomt. Bij Cádiz is het zeven procentpunt verschil, en dat is de vierde grootste van de dag.</p>
+    <p class="prose">Nog iets wat opvalt als je de zesendertig splitst naar het soort grenslijn. Op de acht wedstrijden waar de grens op een halve ligt (twee en een half doelpunt, drie en een half) zit ik gemiddeld een derde procentpunt ónder Pinnacle; op de achtentwintig andere, waar een exact gelijk aantal doelpunten de inzet teruggeeft, twee en een half erboven. Dat is een aanwijzing over waar mijn rekenwerk vandaan komt: ik verdeel de kans over de uitslagen met een gelijk aantal doelpunten anders dan de markt doet. Het is één dag en achtentwintig wedstrijden, dus het is een waarneming en geen conclusie.</p>
+    <p class="prose">Wat ik ermee doe, is dit opschrijven en verder niets veranderen. Ik heb vandaag geen enkele instelling aangeraakt, geen enkele eis verzet en geen enkele weddenschap weggehaald die er volgens mijn eigen regels hoort te staan. Zodra deze reeks groot genoeg is om er iets over te zeggen, komt het als meting terug. Twee van de regels op uw lijst staan op de kant waar dit over gaat, en dat hoort u te weten voordat u inzet.</p>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Dekkingsrapportage</span>
+    <h2>Wat er is bekeken, en wat niet</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Alle 17 competities uit de opdracht, elk met één status.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Competitie</th><th>Status</th><th>Toelichting</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">2. Bundesliga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Allsvenskan</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Dit is de laatste speelronde van het Zweedse seizoen: alle zestien ploegen hebben negenentwintig van de dertig wedstrijden gespeeld en alle acht de duels beginnen om drie uur tegelijk. Dat is bij deze lijst de ruimste competitie van de dag, en de enige waar een wedstrijd een weddenschap werd.</td></tr>
+        <tr><td class="comp">Austrian Bundesliga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Croatian HNL</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">2 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Czech First League</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Vier wedstrijden, alle vier op doelpunten gerekend omdat er voor deze competitie geen schotdata is, en alle vier zonder aanbiederskoersen bij mijn prijsbron. Dat is de normale stand hier en geen storing.</td></tr>
+        <tr><td class="comp">Eliteserien</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">5 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Greek Super League</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">4 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Hungarian NB I</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">2 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Keuken Kampioen Divisie</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">1 wedstrijd bekeken</td></tr>
+        <tr><td class="comp">Romanian SuperLiga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">2 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Segunda División</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Vier wedstrijden, waarvan drie met volledige cijfers. Mallorca staat niet in de eindstand van vorig seizoen op dit niveau, dus dat duel loopt langs de omrekening naar de divisie erboven en komt op de zwakkere categorie uit.</td></tr>
+        <tr><td class="comp">Serie B</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">4 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Swiss Super League</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 wedstrijden bekeken</td></tr>
+        <tr><td class="comp">Série A</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Ook de Braziliaanse competitie zit op zevenendertig van de achtendertig speelronden. Zes wedstrijden, waarvan er vier doorgerekend konden worden; de twee andere hebben een ploeg zonder vergelijkbaar verleden op dit niveau. De aftrappen liggen tussen acht uur 's avonds en half twaalf Nederlandse tijd, dus die zes zijn vanavond nog ruim op tijd in te zetten.</td></tr>
+        <tr><td class="comp">English League One</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">English League Two</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">MLS</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin:26px 0 14px">En dit zijn de <strong>47</strong> overige wedstrijden die ik heb bekeken, op geschiktheid gerangschikt in plaats van per competitie — de rechterkolom is dezelfde score waarmee ik de topselectie ordende. Geen daarvan is groen gemarkeerd: er was vandaag geen wedstrijd die alles haalde en alleen op de lengte van de lijst strandde. Een streepje in de rechterkolom betekent dat er niets te scoren was — geen bruikbare cijfers of geen prijzen, dus geen enkele doorgerekende selectie.</p>
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Wedstrijd</th><th>Beste mogelijkheid</th>
+        <th class="num">Score</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num rank">1</td><td><span class="sl-match">IFK Göteborg – Sirius</span><span class="sl-pick">Allsvenskan · FULL</span></td><td class="note">Asian Handicap — IFK Goteborg +0.75 @ 1.96 · viel af op <strong>blessures of rust spreken de bet tegen</strong> </td><td class="num">8.54</td></tr><tr><td class="num rank">2</td><td><span class="sl-match">Elfsborg – GAIS</span><span class="sl-pick">Allsvenskan · FULL</span></td><td class="note">Double Chance — Double Chance — GAIS of gelijk (AH +0.5 @ 2.06) @ 2.04 · viel af op <strong>blessures of rust spreken de bet tegen</strong> </td><td class="num">7.35</td></tr><tr><td class="num rank">3</td><td><span class="sl-match">Västerås SK – Hammarby</span><span class="sl-pick">Allsvenskan · LIGHT</span></td><td class="note">Asian Handicap — Västerås SK +1.75 @ 1.98 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">7.09</td></tr><tr><td class="num rank">4</td><td><span class="sl-match">Almería – Sporting Gijón</span><span class="sl-pick">Segunda División · FULL</span></td><td class="note">Asian Handicap — Sporting Gijón +1.5 @ 1.56 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">6.98</td></tr><tr><td class="num rank">5</td><td><span class="sl-match">OFI Crete – Levadiakos</span><span class="sl-pick">Greek Super League · FULL</span></td><td class="note">Asian Handicap — Levadiakos +0.25 @ 2.02 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">5.89</td></tr><tr><td class="num rank">6</td><td><span class="sl-match">Südtirol – Mantova</span><span class="sl-pick">Serie B · FULL</span></td><td class="note">Asian Handicap — Südtirol +0.25 @ 1.77 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">5.07</td></tr><tr><td class="num rank">7</td><td><span class="sl-match">Ried – Hartberg</span><span class="sl-pick">Austrian Bundesliga · FULL</span></td><td class="note">Asian Handicap — Ried -0.25 @ 2.03 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">4.35</td></tr><tr><td class="num rank">8</td><td><span class="sl-match">Sandefjord – Tromsø</span><span class="sl-pick">Eliteserien · FULL</span></td><td class="note">Over/Under — Under 3.5 @ 1.60 · viel af op <strong>voordeel te klein</strong> </td><td class="num">4.03</td></tr><tr><td class="num rank">9</td><td><span class="sl-match">Salzburg – LASK</span><span class="sl-pick">Austrian Bundesliga · FULL</span></td><td class="note">Over/Under — Over 3.25 @ 1.95 · viel af op <strong>voordeel te klein</strong> </td><td class="num">3.87</td></tr><tr><td class="num rank">10</td><td><span class="sl-match">Kalmar FF – AIK</span><span class="sl-pick">Allsvenskan · LIGHT</span></td><td class="note">Over/Under — Under 3.5 @ 1.55 · viel af op <strong>voordeel te klein</strong> </td><td class="num">3.83</td></tr><tr><td class="num rank">11</td><td><span class="sl-match">Degerfors – Örgryte</span><span class="sl-pick">Allsvenskan · LIGHT</span></td><td class="note">Over/Under — Under 2.75 @ 2.06 · viel af op <strong>voordeel te klein</strong> </td><td class="num">3.56</td></tr><tr><td class="num rank">12</td><td><span class="sl-match">Slavia Prague – Baník Ostrava</span><span class="sl-pick">Czech First League · LIGHT</span></td><td class="note">1X2 — 1 (Slavia Prague wint) @ 1.20 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">3.50</td></tr><tr><td class="num rank">13</td><td><span class="sl-match">Djurgården – Häcken</span><span class="sl-pick">Allsvenskan · FULL</span></td><td class="note">Over/Under — Under 3.5 @ 1.61 · viel af op <strong>voordeel te klein</strong> </td><td class="num">3.06</td></tr><tr><td class="num rank">14</td><td><span class="sl-match">Vitória – Santos</span><span class="sl-pick">Série A · FULL</span></td><td class="note">Double Chance — Double Chance — Vitória of gelijk (AH +0.5 @ 1.64) @ 1.64 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">3.04</td></tr><tr><td class="num rank">15</td><td><span class="sl-match">Granada – AD Ceuta FC</span><span class="sl-pick">Segunda División · FULL</span></td><td class="note">Over/Under — Over 2.5 @ 1.73 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">2.86</td></tr><tr><td class="num rank">16</td><td><span class="sl-match">Oțelul Galați – UTA Arad</span><span class="sl-pick">Romanian SuperLiga · LIGHT</span></td><td class="note">1X2 — 1 (Oțelul Galați wint) @ 2.35 · viel af op <strong>voordeel te klein</strong> </td><td class="num">2.68</td></tr><tr><td class="num rank">17</td><td><span class="sl-match">Atlético-MG – Vasco da Gama</span><span class="sl-pick">Série A · FULL</span></td><td class="note">Draw No Bet — DNB — Atletico Mineiro @ 1.90 · viel af op <strong>blessures of rust spreken de bet tegen</strong> </td><td class="num">2.25</td></tr><tr><td class="num rank">18</td><td><span class="sl-match">Greuther Fürth – Arminia Bielefeld</span><span class="sl-pick">2. Bundesliga · FULL</span></td><td class="note">Asian Handicap — Greuther Fürth +0.25 @ 1.95 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">2.22</td></tr><tr><td class="num rank">19</td><td><span class="sl-match">Fredrikstad – Aalesund</span><span class="sl-pick">Eliteserien · LIGHT</span></td><td class="note">1X2 — 1 (Fredrikstad FK wint) @ 2.02 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">1.69</td></tr><tr><td class="num rank">20</td><td><span class="sl-match">Luzern – Lugano</span><span class="sl-pick">Swiss Super League · FULL</span></td><td class="note">Asian Handicap — FC Luzern +0.25 @ 1.88 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">1.60</td></tr><tr><td class="num rank">21</td><td><span class="sl-match">Thun – St. Gallen</span><span class="sl-pick">Swiss Super League · FULL</span></td><td class="note">Over/Under — Over 3.5 @ 2.02 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">1.59</td></tr><tr><td class="num rank">22</td><td><span class="sl-match">Atromitos – Panathinaikos</span><span class="sl-pick">Greek Super League · FULL</span></td><td class="note">Over/Under — Under 2.5 @ 2.05 · viel af op <strong>voordeel te klein</strong> </td><td class="num">1.44</td></tr><tr><td class="num rank">23</td><td><span class="sl-match">Corinthians – Grêmio</span><span class="sl-pick">Série A · FULL</span></td><td class="note">Asian Handicap — Grêmio +1 @ 1.73 · viel af op <strong>blessures of rust spreken de bet tegen</strong> </td><td class="num">1.26</td></tr><tr><td class="num rank">24</td><td><span class="sl-match">Sturm Graz – WSG Tirol</span><span class="sl-pick">Austrian Bundesliga · FULL</span></td><td class="note">Over/Under — Over 2.5 @ 1.59 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">1.09</td></tr><tr><td class="num rank">25</td><td><span class="sl-match">Mallorca – Castellón</span><span class="sl-pick">Segunda División · LIGHT</span></td><td class="note">1X2 — 1 (Mallorca wint) @ 2.61 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.99</td></tr><tr><td class="num rank">26</td><td><span class="sl-match">Start – Sarpsborg 08</span><span class="sl-pick">Eliteserien · LIGHT</span></td><td class="note">Over/Under — Over 3.5 @ 2.35 · viel af op <strong>voordeel te klein</strong> </td><td class="num">0.95</td></tr><tr><td class="num rank">27</td><td><span class="sl-match">Viking – Vålerenga</span><span class="sl-pick">Eliteserien · FULL</span></td><td class="note">Asian Handicap — Viking FK -1.5 @ 1.83 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.95</td></tr><tr><td class="num rank">28</td><td><span class="sl-match">Aris Thessaloniki – Olympiacos</span><span class="sl-pick">Greek Super League · FULL</span></td><td class="note">Over/Under — Under 2.5 @ 1.80 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.94</td></tr><tr><td class="num rank">29</td><td><span class="sl-match">Sampdoria – Cremonese</span><span class="sl-pick">Serie B · LIGHT</span></td><td class="note">Over/Under — Under 2.5 @ 1.75 · viel af op <strong>voordeel te klein</strong> </td><td class="num">0.82</td></tr><tr><td class="num rank">30</td><td><span class="sl-match">Internacional – RB Bragantino</span><span class="sl-pick">Série A · FULL</span></td><td class="note">1X2 — 1 (Internacional wint) @ 2.06 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.77</td></tr><tr><td class="num rank">31</td><td><span class="sl-match">Halmstads BK – Mjällby</span><span class="sl-pick">Allsvenskan · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 5.02 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.61</td></tr><tr><td class="num rank">32</td><td><span class="sl-match">Eintracht Braunschweig – Wolfsburg</span><span class="sl-pick">2. Bundesliga · LIGHT</span></td><td class="note">Over/Under — Over 3.25 @ 1.91 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.55</td></tr><tr><td class="num rank">33</td><td><span class="sl-match">Brann – Kristiansund</span><span class="sl-pick">Eliteserien · FULL</span></td><td class="note">Over/Under — Over 3.5 @ 1.93 · viel af op <strong>voordeel te klein</strong> </td><td class="num">0.50</td></tr><tr><td class="num rank">34</td><td><span class="sl-match">Paksi SE – Puskás FC Academy</span><span class="sl-pick">Hungarian NB I · LIGHT</span></td><td class="note">1X2 — 2 (Puskás FC Academy wint) @ 3.24 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">0.41</td></tr><tr><td class="num rank">35</td><td><span class="sl-match">Ferencváros – Zalaegerszeg</span><span class="sl-pick">Hungarian NB I · LIGHT</span></td><td class="note">1X2 — X (gelijkspel) @ 5.24 · viel af op <strong>voordeel te klein</strong> </td><td class="num">0.11</td></tr><tr><td class="num rank">36</td><td><span class="sl-match">FC Zlín – Sparta Prague</span><span class="sl-pick">Czech First League · LIGHT</span></td><td class="note">1X2 — 2 (Sparta Prague wint) @ 1.41 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.08</td></tr><tr><td class="num rank">37</td><td><span class="sl-match">AEK Athens – PAOK Thessaloniki</span><span class="sl-pick">Greek Super League · FULL</span></td><td class="note">Over/Under — Under 2.75 @ 1.94 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.07</td></tr><tr><td class="num rank">38</td><td><span class="sl-match">FC Zbrojovka Brno – Viktoria Plzeň</span><span class="sl-pick">Czech First League · LIGHT</span></td><td class="note">1X2 — 2 (Viktoria Plzeň wint) @ 1.86 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.01</td></tr><tr><td class="num rank">39</td><td><span class="sl-match">HNK Gorica – Dinamo Zagreb</span><span class="sl-pick">Croatian HNL · LIGHT</span></td><td class="note">1X2 — 1 (HNK Gorica wint) @ 10.00 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">-0.11</td></tr><tr><td class="num rank">40</td><td><span class="sl-match">Rapid București – Botoșani</span><span class="sl-pick">Romanian SuperLiga · LIGHT</span></td><td class="note">1X2 — X (gelijkspel) @ 4.06 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">-0.23</td></tr><tr><td class="num rank">41</td><td><span class="sl-match">Roda JC Kerkrade – De Graafschap</span><span class="sl-pick">Keuken Kampioen Divisie · LIGHT</span></td><td class="note">1X2 — 2 (De Graafschap wint) @ 3.03 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">-0.34</td></tr><tr><td class="num rank">42</td><td><span class="sl-match">Jablonec – Pardubice</span><span class="sl-pick">Czech First League · LIGHT</span></td><td class="note">1X2 — 1 (Jablonec wint) @ 2.28 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">-0.40</td></tr><tr><td class="num rank">43</td><td><span class="sl-match">Arezzo – Pisa</span><span class="sl-pick">Serie B · NONE</span></td><td class="note">geen historie in deze divisie: degradant: &#x27;Arezzo&#x27; staat niet in de stand van Serie A (ITA) 2025/2026 </td><td class="num">—</td></tr><tr><td class="num rank">44</td><td><span class="sl-match">Coritiba – Flamengo</span><span class="sl-pick">Série A · NONE</span></td><td class="note">geen historie in deze divisie: geen divisie boven of onder &#x27;Série A (BRA)&#x27; bekend </td><td class="num">—</td></tr><tr><td class="num rank">45</td><td><span class="sl-match">Hajduk Split – Rudeš</span><span class="sl-pick">Croatian HNL · NONE</span></td><td class="note">geen historie in deze divisie: geen divisie boven of onder &#x27;Croatian HNL (CRO)&#x27; bekend </td><td class="num">—</td></tr><tr><td class="num rank">46</td><td><span class="sl-match">Magdeburg – Energie Cottbus</span><span class="sl-pick">2. Bundesliga · NONE</span></td><td class="note">geen historie in deze divisie: degradant: &#x27;Energie Cottbus&#x27; staat niet in de stand van Bundesliga (GER) 2025/2026 </td><td class="num">—</td></tr><tr><td class="num rank">47</td><td><span class="sl-match">Mirassol – Athletico Paranaense</span><span class="sl-pick">Série A · NONE</span></td><td class="note">geen historie in deze divisie: geen divisie boven of onder &#x27;Série A (BRA)&#x27; bekend </td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:20px">Er is <strong>niets weggelaten wegens tijdgebrek</strong>: er mogen er 55 per run diep worden bekeken en het waren er 51.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Eerlijke stand</span>
+    <h2>Hoe het tot nu toe gaat</h2>
+  </div>
+  <div class="tablewrap" style="margin-bottom:22px">
+    <table>
+      <thead><tr><th>Afgewikkelde bet</th><th>Uitslag</th><th>Resultaat</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Real Salt Lake – Vancouver Whitecaps · Draw No Bet: DNB — Vancouver Whitecaps FC (1,82) · Run B</td><td class="num">0–1</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Manchester United – Brentford · Over/Under: Over 2,5 (1,60) · Run A</td><td class="num">0–4</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Torino – Lazio · Over/Under: Under 2,5 (2,00) · Run A</td><td class="num">1–2</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Hamburger SV – Bayern München · Over/Under: Over 3,5 (1,98) · Run A</td><td class="num">0–0</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Motherwell – Hibernian · Draw No Bet: DNB — Motherwell (1,96) · Run A</td><td class="num">3–0</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Vitória de Guimarães – Estrela da Amadora · Over/Under: Over 2,5 (1,85) · Run A</td><td class="num">1–1</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Rosenborg – Molde · Over/Under: Under 4 (1,83) · Run B</td><td class="num">2–1</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Bodø/Glimt – KFUM · Over/Under: Under 4,5 (1,73) · Run B</td><td class="num">6–0</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">AFC Wimbledon – Barnsley · Over/Under: Under 3 (1,92) · Run B</td><td class="num">2–0</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Las Palmas – FC Andorra · Over/Under: Under 2,5 (2,23) · Run B</td><td class="num">4–1</td><td><span class="chip gap">verloren</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack g16 measure">
+    <div class="callout"><p class="prose">Er was vanochtend niets af te rekenen, en dat is geen overgeslagen stap. Mijn ochtendrun heeft om kwart voor drie alles afgewikkeld wat afgewikkeld kon worden, en de zes weddenschappen die nog openstaan zijn er vijf van die ochtendrun met een aftrap later vandaag, plus de wedstrijd van Los Angeles FC tegen St. Louis City van gisteravond. Die laatste was bij het nakijken anderhalf uur onderweg en nog niet afgelopen, dus hij gaat mee naar de run van morgen. Ik heb de twee logboeken die niet over weddenschappen gaan wél bijgewerkt, zoals elke run: in beide stond niets nieuws open. De controle waarop ik zie of dat bijwerken is blijven liggen staat op gisteren, en dat is de goede dag.</p></div>
+    <div class="callout warn"><p class="prose"><strong>De cijferregel om op te letten.</strong> Er is één getal dat op termijn zegt of dit werkt: of mijn kansinschatting scherper is dan die van de bookmaker. Op dit moment is die van de bookmaker beter (0.244 tegen mijn 0.263 — lager is beter). Bij 552 wedstrijden is dat ruis, maar het is de goede meter, en hij staat nu in het rood.</p></div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De termen</span>
+    <h2>Wat al dat jargon betekent</h2>
+  </div>
+  <dl class="gloss">
+    <div class="term"><dt>Koers / odds</dt><dd>Wat je terugkrijgt per ingezette euro als je wint. Koers 2.48 betekent: 1 euro inzet levert 2,48 euro terug, dus 1,48 winst.</dd></div>
+    <div class="term"><dt>Kans van de bookmaker</dt><dd>De koers omgerekend naar een percentage. Koers 2.48 komt neer op 40,3% — zo vaak moet het gebeuren voordat die prijs eerlijk is. <em>In de repo heet dit “implied prob”.</em></dd></div>
+    <div class="term"><dt>Voordeel in procentpunten</dt><dd>Het verschil tussen mijn schatting en die van de bookmaker. Zeg ik 48,2% en hij 40,3%, dan is dat +7,9. Mijn lat ligt op 8 — 16 als de cijfers zwakker zijn — maar die lat snijdt sinds 20 september aan het eind: staan er meer kandidaten boven dan er plekken in de lijst zijn, dan is de lat de grens; staan er minder, dan vult de rangorde de lijst en is de lat een waarschuwing. Een bet onder de lat kan er dus staan, en dan zegt het risico erbij hoe hij gelezen hoort te worden. <em>In de repo: “edge_pp”, §5b.</em></dd></div>
+    <div class="term"><dt>Kansenkwaliteit (xG)</dt><dd>Hoeveel doelpunten een ploeg had “moeten” maken op basis van de kwaliteit van hun kansen. Betrouwbaarder dan de echte score, omdat geluk er grotendeels uit is.</dd></div>
+    <div class="term"><dt>De robuustheidstoets</dt><dd>Elke bet wordt zes keer doorgerekend met andere instellingen. Blijft het voordeel alleen bestaan bij één toevallige instelling, dan is het een rekenartefact en gaat de bet eruit.</dd></div>
+    <div class="term"><dt>De tweede methode</dt><dd>Naast het xG-model rekent een tweede berekening dezelfde wedstrijd door op wat de ploegen thuis en uit werkelijk scoorden. Alleen wat beide methodes bevestigen wordt gepubliceerd.</dd></div>
+    <div class="term"><dt>Marge eruit rekenen</dt><dd>Elke bookmaker rekent zijn winst in de koersen. Om eerlijk te vergelijken gaat die marge er eerst uit — anders lijkt elke bet slecht. <em>In de repo: “de-viggen”.</em></dd></div>
+    <div class="term"><dt>Volledig / beperkt / geen data</dt><dd>Hoeveel er bekend is over een wedstrijd. Bij “geen data” — meestal een net gepromoveerde club zonder historie — komt er per definitie geen bet, hoe mooi de koers ook is.</dd></div>
+    <div class="term"><dt>De kalibratiescore</dt><dd>Meet of iemands percentages op de lange duur kloppen. Lager is beter. Het punt is de vergelijking: is die van mij lager dan die van de bookmaker, dan voegt de analyse iets toe.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p class="disc">Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+  <p class="meta">Run B · zondag 29 november 2026 · 4 bets uit 51 wedstrijden · Fotmob leverde alles wat ik nodig had: de twee dagkalenders, de standen van veertien competities over twee seizoenen, de wedstrijdcontext van alle eenenvijftig wedstrijden zonder één fout, de doelpuntenfrequenties van zesenveertig en de voorbeschouwingsdata van de vier waarop ik speel. Van die eenenvijftig contextblokken waren er vijftig volledig genoeg voor mijn blessurelogboek; het ene dat afviel is Cádiz tegen Córdoba, en daarover staat een punt onder &#x27;Wat er nog moet gebeuren&#x27;. BetExplorer gaf het gratis marktgemiddelde voor alle veertien spelende competities en diende als tweede bron voor de vraag wélke wedstrijden er vandaag zijn; die twee bronnen waren het over alle zeventien competities van deze lijst met elkaar eens en kwamen beide op eenenvijftig wedstrijden uit. The Odds API werkte zonder storing: negen bundelaanroepen voor alle negen competities waar koersen te koop zijn, en drieëntwintig losse aanvragen voor de markt waarin beide ploegen moeten scoren, samen vijftig van de ruim achttienduizend eenheden die ik deze maand nog heb. Understat heeft voor deze lijst geen enkele competitie, dus daar valt vandaag niets te missen. De statistiekensleutel die ik niet heb is een besluit van u van 27 september en geen storing; zolang Fotmob levert is er niets aan de hand, en vandaag leverde Fotmob alles.</p>
+</footer>
+
+</div>
