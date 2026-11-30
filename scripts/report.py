@@ -1001,6 +1001,29 @@ def render_coverage_ranked(state: dict, labels: dict) -> str:
   </div>'''
 
 
+def render_coverage_intro(notes: dict) -> str:
+    """De `_intro`-sleutel van `coverage_notes`, boven de dekkingstabel.
+
+    Toegevoegd 30 nov 2026. `coverage_notes` werd uitsluitend per COMPETITIENAAM uitgelezen
+    (`notes.get(name)`), dus de sleutel `_intro` — die elke run netjes vulde met de uitleg bij de
+    dekking — kwam op geen enkele pagina terecht. Nagerekend: het dagrapport van 29 november mist
+    de volledige intro over de drie stilliggende toernooien, de zes bekers en de drie duels op
+    `NONE`, en het is niet te zien dat er iets ontbreekt. Dat is de VIERDE prosesleutel die stil
+    wegviel (`bets.*.why` op 5 sep, `todo.detail` op 16 sep, `settled_note` op 27 sep) en precies
+    de faalvorm die §6c beschrijft: `report.py` slaagt, de pagina rendert, en de tekst is weg.
+
+    De sleutel is met opzet `_intro` met een onderstreepje, zodat hij nooit met een
+    competitienaam kan botsen. Oude dagrapporten worden NIET opnieuw gerenderd (§6c): wat
+    gepubliceerd is blijft zoals het gepubliceerd is, en dit geldt vanaf de eerstvolgende run.
+    """
+    intro = (notes or {}).get("_intro")
+    if not intro:
+        return ""
+    paras = [p.strip() for p in str(intro).split("\n\n") if p.strip()]
+    return "\n  ".join(
+        f'<p class="prose measure" style="margin-bottom:14px">{esc(p)}</p>' for p in paras)
+
+
 def render_coverage(state: dict, notes: dict, labels: dict) -> str:
     order = {"GEANALYSEERD": 0, "BUITEN DATADEKKING": 1, "AFGEKAPT": 2, "GEEN WEDSTRIJD": 3}
     rows = sorted(normalise_competitions(state).items(),
@@ -1496,6 +1519,7 @@ def render(run_id: str, day: date, picks: list[dict], all_picks: list[dict],
   </div>
 
   <p class="prose measure" style="margin-bottom:22px">Alle {len(comps)} competities uit de opdracht, elk met één status.</p>
+  {render_coverage_intro(prose.get("coverage_notes", {}))}
 
   <div class="tablewrap">
     <table>
