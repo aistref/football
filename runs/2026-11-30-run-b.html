@@ -1,0 +1,462 @@
+<title>Run B — maandag 30 november 2026</title>
+<style>
+:root{
+  --ground:#EBEEF2; --surface:#FFFFFF; --surface-2:#F4F6F9;
+  --ink:#141A21; --ink-2:#3D4854; --muted:#68737F; --line:#D3DAE2; --line-soft:#E3E8EE;
+  --accent:#96620F; --accent-ink:#7A4F0B; --accent-wash:#F6EDDC;
+  --pos:#256B4E; --pos-wash:#E2EFE8;
+  --neg:#9E3B33; --neg-wash:#F6E5E3;
+  --hold:#5C6672; --hold-wash:#E7EBEF;
+  --shadow:0 1px 2px rgba(20,26,33,.06), 0 8px 24px -12px rgba(20,26,33,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+    --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+    --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+    --pos:#5FB48C; --pos-wash:#16281F;
+    --neg:#D77A70; --neg-wash:#2B1917;
+    --hold:#8B98A6; --hold-wash:#1D252E;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+  --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+  --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+  --pos:#5FB48C; --pos-wash:#16281F;
+  --neg:#D77A70; --neg-wash:#2B1917;
+  --hold:#8B98A6; --hold-wash:#1D252E;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.prose{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif; font-size:1.02rem; line-height:1.62; color:var(--ink-2)}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+.wrap{max-width:920px; margin:0 auto; padding:0 20px 80px}
+section{margin-top:56px}
+h1,h2,h3{text-wrap:balance; margin:0}
+h2{font-size:1.5rem; font-weight:750; letter-spacing:-.018em}
+p{margin:0}
+.stack{display:flex; flex-direction:column}
+.g16{gap:16px}
+.measure{max-width:64ch}
+
+.eyebrow{font-size:.7rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent)}
+.sectionhead{display:flex; flex-direction:column; gap:6px; padding-bottom:16px; border-bottom:2px solid var(--ink); margin-bottom:24px}
+
+header{padding:44px 0 0}
+.masthead{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; padding-bottom:20px; border-bottom:1px solid var(--line)}
+.masthead h1{font-size:clamp(1.9rem,5vw,2.6rem); font-weight:800; letter-spacing:-.032em; line-height:1.05}
+.masthead .date{font-size:.95rem; color:var(--muted); font-weight:500}
+.verdict{margin-top:22px; font-size:clamp(1.15rem,2.9vw,1.42rem); line-height:1.42; font-weight:600; letter-spacing:-.014em; max-width:34ch}
+.verdict b{color:var(--accent-ink); font-weight:800}
+/* 18 nov 2026: `verdict` en de voorbeschouwingen gaan door `prose_blocks`, dus een witregel in de
+   prose is nu echt een alinea. Daarvoor liep alles in één <p> en stond er dus één lap tekst. */
+.verdict p{margin:0 0 .5em; font-size:inherit; line-height:inherit; font-weight:inherit; max-width:none}
+.verdict p:last-child{margin-bottom:0}
+.verdict strong{color:var(--accent-ink); font-weight:800}
+.verdict h3{margin:.7em 0 .3em; font-size:.8em; letter-spacing:-.01em}
+/* De kopjes in een voorbeschouwing (§6c, besluit gebruiker 18 nov 2026: kopjes in plaats van een
+   lap tekst). Ze staan in de tekst zelf en zijn iets anders dan de twee kopjes die `bet_data`
+   boven de gegevensblokken zet. */
+.why .prose-kop{margin:14px 0 -2px; font-size:.95rem; font-weight:700; letter-spacing:-.01em;
+  text-transform:none; color:var(--ink)}
+.why .prose-kop:first-child{margin-top:0}
+.why p.slot{color:var(--muted); font-size:.92rem}
+
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; margin-top:30px}
+.fact{background:var(--surface); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.fact .v{font-size:1.5rem; font-weight:780; letter-spacing:-.03em}
+.fact .l{font-size:.74rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.fact .s{font-size:.66rem; color:var(--muted); font-weight:500}
+
+.bet{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+.bet + .bet{margin-top:20px}
+.bet-top{padding:20px 22px 18px; display:flex; flex-wrap:wrap; gap:14px 20px; align-items:flex-start; justify-content:space-between}
+.bet-id{display:flex; flex-direction:column; gap:5px; min-width:min(100%,260px)}
+.bet-meta{font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.03em; text-transform:uppercase}
+.bet-match{font-size:1.22rem; font-weight:760; letter-spacing:-.02em; line-height:1.25}
+.bet-pick{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:4px;
+  background:var(--accent-wash); color:var(--accent-ink); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:5px 11px; border-radius:6px; font-size:.9rem; font-weight:700}
+.price{text-align:right; display:flex; flex-direction:column; gap:2px; margin-left:auto}
+.price .odds{font-size:2.1rem; font-weight:800; letter-spacing:-.04em; line-height:1}
+.price .book{font-size:.8rem; color:var(--muted); font-weight:600}
+/* 28 nov 2026 — de bruto koers bij een beurskoers (§5 eist beide getallen). Zie exchange_note. */
+.price .book.exchange{font-weight:500; max-width:17rem; line-height:1.25; text-wrap:balance}
+
+.probrow{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft)}
+.prob{background:var(--surface-2); padding:13px 16px; display:flex; flex-direction:column; gap:2px}
+.prob .l{font-size:.72rem; color:var(--muted); font-weight:650; letter-spacing:.02em}
+.prob .v{font-size:1.28rem; font-weight:750; letter-spacing:-.025em}
+.prob.hl .v{color:var(--accent-ink)}
+
+.why{padding:18px 22px 22px; display:flex; flex-direction:column; gap:12px}
+.why h4{margin:0; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.ctx{margin:0; display:grid; gap:6px; font-size:.86rem}
+.ctx-row{display:grid; grid-template-columns:minmax(90px,max-content) 1fr; gap:10px}
+.ctx dt{font-weight:650; color:var(--ink-2)}
+.ctx dd{margin:0; color:var(--ink-2); overflow-wrap:anywhere}
+@media (max-width:520px){.ctx-row{grid-template-columns:1fr; gap:0}}
+/* De voetnoot onder de marktvorm-telling (17 okt 2026): kleiner dan de telling zelf, want ze
+   zegt wat de cijfers NIET zijn en hoort de telling niet te overschreeuwen. */
+.prose.micro{font-size:.78rem; color:var(--muted); margin:2px 0 0}
+.risk{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:650; color:var(--ink-2)}
+.dot{width:8px; height:8px; border-radius:50%; flex:none}
+.dot.med{background:var(--accent)} .dot.high{background:var(--neg)}
+
+.chip{display:inline-block; padding:3px 9px; border-radius:5px; font-size:.73rem; font-weight:700; white-space:nowrap}
+.chip.ok{background:var(--pos-wash); color:var(--pos)}
+/* De groene markering van §5: deze wedstrijd haalde alle poorten en zijn drempel, en alleen de
+   lengte van de lijst hield hem tegen (besluit van de gebruiker, 18 nov 2026). */
+tr.qualified{background:var(--pos-wash)}
+tr.qualified td{border-top-color:var(--pos)}
+tr.qualified .sl-match{color:var(--pos)}
+.chip.none{background:var(--hold-wash); color:var(--hold)}
+.chip.gap{background:var(--neg-wash); color:var(--neg)}
+.chip.low{background:var(--pos-wash); color:var(--pos)}
+.chip.med{background:var(--accent-wash); color:var(--accent-ink)}
+.chip.high{background:var(--neg-wash); color:var(--neg)}
+/* een getal onder de drempel: de reden dat de bet er niet is, dus visueel te vinden */
+.num.below{color:var(--neg); font-weight:600}
+
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.9rem; min-width:520px}
+th{text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700;
+   padding:11px 16px; background:var(--surface-2); border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:11px 16px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.comp{font-weight:640; white-space:nowrap}
+td.note{color:var(--ink-2); font-size:.86rem}
+
+/* Topselectie: de rangschikking van §5, zodat "welke zou ik spelen" een antwoord krijgt. */
+table.shortlist{min-width:640px}
+table.shortlist td{vertical-align:middle}
+td.rank{font-size:1.05rem; font-weight:700; color:var(--accent-ink); width:1%}
+.sl-match{display:block; font-weight:660; letter-spacing:-.01em}
+.sl-pick{display:block; font-size:.82rem; color:var(--muted); margin-top:3px}
+.wrap-callout{max-width:var(--measure, 68ch); margin:24px auto 0}
+
+.todo{display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.task{background:var(--surface); padding:16px 18px; display:flex; gap:14px; align-items:flex-start}
+.tick{width:22px; height:22px; border-radius:5px; border:2px solid var(--line); flex:none; margin-top:1px; display:grid; place-items:center; color:var(--muted); font-size:.72rem; font-weight:800}
+.tick.done{background:var(--pos-wash); border-color:var(--pos); color:var(--pos)}
+.task .body{display:flex; flex-direction:column; gap:4px}
+.task .t{font-weight:680; letter-spacing:-.008em}
+.task .d{font-size:.88rem; color:var(--ink-2)}
+.when{font-size:.74rem; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); padding:2px 8px; border-radius:4px; align-self:flex-start; margin-top:2px}
+.act{font-size:.87rem; margin-top:8px; padding:9px 12px; border-radius:7px; border-left:3px solid var(--line); background:var(--surface-2); color:var(--ink)}
+.act strong{font-weight:800}
+.act.you{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.you strong{color:var(--accent-ink)}
+.act.decide{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.me{border-left-color:var(--line); background:var(--surface-2); color:var(--muted)}
+.act.act-missing{border-left-color:var(--neg); background:var(--neg-wash); color:var(--neg)}
+
+.gloss{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.term{background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:6px}
+.term dt{font-weight:720; font-size:.95rem; letter-spacing:-.01em}
+.term dd{margin:0; font-size:.88rem; color:var(--ink-2); line-height:1.55}
+.term dd em{color:var(--muted); font-style:normal}
+
+.callout{border-left:3px solid var(--accent); background:var(--surface); padding:18px 20px; border-radius:0 10px 10px 0; display:flex; flex-direction:column; gap:10px}
+.callout.warn{border-left-color:var(--neg)}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+footer .disc{font-size:.92rem; color:var(--ink-2); font-style:italic; max-width:62ch}
+footer .meta{font-size:.78rem; color:var(--muted)}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="masthead">
+    <h1>Run B</h1>
+    <span class="date">maandag 30 november 2026 · gedraaid om 04:04 CET (maandag) — looptijd gemeten door progress.py, zie het runrapport. Geen onderbreking en geen hervatting: één sessie van begin tot eind.</span>
+  </div>
+
+  <div class="verdict"><p class="prose">Vier van mijn zeventien competities spelen vandaag, met vier wedstrijden in het venster waarin u kunt inzetten. Dat is de krapste dag van de maand, en dat is ook niet zo vreemd: het is maandag, na een weekend waarin vrijwel alles al gespeeld is. De dertien stille competities spelen simpelweg niet — de twee lagere Engelse divisies komen morgenavond alweer in actie, de rest tussen woensdag en zondag. Ik heb dat langs drie onafhankelijke wegen nagekeken, want een verkeerd competitienummer zou er precies zo uitzien als een rustdag.</p>
+      <p class="prose"><strong>Er staat vandaag geen enkele weddenschap op de lijst.</strong> Dat is een echte uitkomst en geen lege pagina: ik heb achtentwintig mogelijkheden over zes verschillende markten doorgerekend en er kwam niets uit dat ik met een gerust hart aan u zou voorleggen. Het bijzondere is dat elk van de vier wedstrijden om een <strong>andere</strong> reden afvalt, en dat is informatiever dan een dag waarop één ding alles wegvangt.</p>
+      <p class="prose">De dichtste kandidaat was Lillestrøm dat thuis van Hamarkameratene wint. Daar zag ik bijna vier procentpunt meer kans dan de prijs van 1,69 bij Matchbook suggereert — de hoogste van de dag. Maar Lillestrøm speelde nog geen vier dagen geleden en Hamarkameratene heeft negen dagen gerust, en dat is precies het soort nadeel waar ik een rem op heb gezet. Die rem stelt mijn kans niet bij; hij houdt alleen tegen. Dus ging die eruit.</p>
+      <p class="prose">Bij Universitatea Craiova tegen Dinamo București kwam ik op alle drie de uitkomsten ónder de prijs uit die de markt vraagt — er was daar niets te halen, in geen enkele richting. Bij Real Oviedo tegen Celta Fortuna heb ik niets kunnen doorrekenen: beide ploegen zijn dit seizoen uit een andere divisie gekomen, en voor Celta Fortuna — het beloftenelftal van Celta de Vigo — liggen de cijfers zo ver buiten wat ik ooit voor dat divisieverschil heb gemeten dat ik weiger te gokken. Dat is met opzet luidruchtig: liever een wedstrijd overslaan dan een getal verzinnen.</p>
+      <p class="prose">En dan Catanzaro tegen Avellino, mijn enige wedstrijd met volledige cijfers. Daar kwam ik op iets meer dan drie doelpunten uit, tegen een prijs van 1,88 op &#x27;meer dan twee en een half&#x27;. Alle controles stonden daar open — er was niets tegen die weddenschap — maar het voordeel was net geen twee procentpunt, en ik heb een ondergrens: wat te mager is om zelfs maar in mijn logboek op te nemen, is te mager om te spelen. Dus ook die niet.</p>
+      <p class="prose">Dat is dus vier keer nul langs vier verschillende wegen. Ik heb niets aangepast en geen weddenschap opgerekt om de lijst te vullen.</p></div>
+
+  <div class="facts">
+    <div class="fact"><span class="v num">0</span><span class="l">bets gepubliceerd</span></div>
+    <div class="fact"><span class="v num">4</span><span class="l">wedstrijden bekeken</span></div>
+    <div class="fact"><span class="v num">4</span><span class="l">competities actief</span></div>
+    <div class="fact"><span class="v num">0</span><span class="l">wedstrijden afgekapt</span></div>
+    <div class="fact"><span class="v num">263 / 298 / 66</span><span class="l">record tot nu toe</span><span class="s">(winst / verlies / inzet terug)</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Het antwoord</span>
+    <h2>Geen bets vandaag</h2>
+  </div>
+  <div class="callout"><p class="prose"><strong>Geen bets vandaag.</strong> Geen enkele wedstrijd haalde alle drempels. Dat is een geldige uitkomst, geen mislukte run — de lijst wordt niet aangevuld om hem voller te laten lijken.</p></div>
+</section>
+
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De dagelijkse top 2</span>
+    <h2>Mijn 2 beste, op twee manieren gerekend</h2>
+  </div>
+  <p class="prose measure" style="margin-bottom:22px">Op maandag t/m donderdag laat ik er 2 zien. De eerste
+  lijst is hoe ik het nu doe: ik trek van elke kansschatting af hoeveel ik er de afgelopen maand
+  structureel naast bleek te zitten. De tweede lijst is dezelfde dag zonder die aftrek — wat ik
+  vóór 5 september zou hebben gezien. <strong>De tweede lijst is geen advies.</strong> Ik houd hem
+  bij omdat ik wil kunnen nagaan of die aftrek klopt: alles wat er alleen daardoor uit valt, boek
+  ik mee in mijn logboek en reken ik af alsof ik het had gespeeld. Over een paar weken zeggen de
+  cijfers wie er gelijk had.</p>
+
+  <h3 class="prose" style="margin:0 0 10px">Zoals ik het nu doe — hier komen de weddenschappen uit</h3>
+  <p class="prose">Geen enkele doorgerekende selectie.</p>
+
+  <h3 class="prose" style="margin:26px 0 10px">Zonder de correctie — puur ter vergelijking</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Wedstrijd en selectie</th><th class="num">Koers</th>
+      <th class="num">Mijn kans</th><th class="num">Voordeel</th><th>Status</th></tr></thead>
+      <tbody><tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Lillestrøm – Hamarkameratene</span>
+            <span class="sl-pick">1X2 — 1 (Lillestrom wint) · Eliteserien · aftrap 19:00</span>
+          </td>
+          <td class="num">1.68</td>
+          <td class="num">62.9%</td>
+          <td class="num">+3.2</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">context spreekt de bet tegen (poort 7)</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Catanzaro – Avellino</span>
+            <span class="sl-pick">Over/Under — Over 2.5 · Serie B · aftrap 20:30</span>
+          </td>
+          <td class="num">1.88</td>
+          <td class="num">54.4%</td>
+          <td class="num">+1.2</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">edge onder de drempel</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:14px">Geen van deze zou ook zonder de correctie een weddenschap zijn geweest. Over de hele run
+  gaat het om <strong>0</strong> mogelijkheden die alleen op de correctie
+  strandden; die staan allemaal in mijn logboek.</p>
+</section>
+<div class="wrap-callout"><div class="callout"><p class="prose">Er viel vandaag geen volwaardige weddenschap buiten de lijst, en dat is iets anders dan dat er niets afviel. Op maandag zijn er twee plekken en er was geen enkele wedstrijd die alle controles doorkwam én genoeg voordeel toonde, dus de lengte van de lijst heeft niets tegengehouden. De reeks waarmee ik bijhoud wat die lengte kost blijft daarmee op zesendertig gevallen staan, waarvan vijfendertig afgerekend met zeventien winnaars en zestien procent winst. U wilde bij honderd afgerekende gevallen opnieuw kijken; het zijn er vijfendertig, dus die vraag komt vandaag niet aan de orde.
+
+Wat er wél in beeld was, staat in de rangschikking onder de dekkingstabel, met per regel de reden waarom het niet doorging. Bovenaan staat Lillestrøm, dat op mijn rem voor rust en vermoeidheid afknapte; daaronder Catanzaro, dat alle controles doorkwam maar met bijna twee procentpunt voordeel onder mijn ondergrens bleef. Er staat vandaag geen groen gemarkeerde regel in die lijst, en dat betekent precies één ding: er was geen volwaardige weddenschap die alleen op de lengte van de lijst strandde.</p></div></div>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Net niet</span>
+    <h2>Wat er wél in beeld was</h2>
+  </div>
+
+  <p class="prose measure"><strong>Vandaag niets — en dat betekent hier iets heel precies.</strong>
+  In deze sectie staan normaal de weddenschappen die een echt voordeel lieten zien en toch zijn
+  afgewezen, met per rij het cijfer van elke toets en de reden waarop ze afvielen. Vandaag is er
+  geen enkele kandidaat geweest: ik heb 28 mogelijkheden doorgerekend over 3 wedstrijden, en geen ervan liet genoeg voordeel zien om hier als afgewezen kandidaat te worden opgeschreven — onder die ondergrens bewaar ik ze niet eens voor mijn eigen metingen.</p>
+
+  <p class="prose measure">Ik laat deze sectie met opzet staan in plaats van hem weg te halen. Een
+  dag waarop er niets te kiezen viel en een dag waarop drie kandidaten op een haar afvielen, zien
+  er anders allebei uit als stilte — en juist het verschil daartussen is wat je over meerdere dagen
+  wilt kunnen zien.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Actie</span>
+    <h2>Wat er nog moet gebeuren</h2>
+  </div>
+  <p class="prose">Van deze punten is er <strong>geen enkele</strong> iets voor jou — het is allemaal werk voor mij in een volgende run. Ze staan er zodat je kunt zien waar ik mee bezig ben, niet omdat er iets van je gevraagd wordt.</p>
+  <div class="todo">
+    <div class="task">
+      <span class="tick">1</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: de kant waar ik op speel blijft de kant waar ik verlies, en ik meet door zonder iets te verzetten</span>
+        <span class="d">Mijn weddenschappen op weinig doelpunten staan met honderdeenenzestig afgerekende gevallen op zeventien en een half procent verlies, en dat is de enige reeks in mijn logboek die statistisch niet meer als toeval te lezen is. De oorzaak zit in mijn keuze van de wedstrijden en niet in mijn rekensom: over alle zevenentwintighonderd doorgerekende wedstrijden samen klopt het verwachte aantal doelpunten vrijwel precies, maar in de honderdeenenzestig wedstrijden waarin ik werkelijk op &#x27;weinig doelpunten&#x27; speelde vielen er twee derde doelpunt per wedstrijd méér dan mijn eigen rekensom zei.
+
+De rem die ik daar in oktober op heb gezet werkt: hij heeft achtenvijftig kandidaten tegengehouden en die staan samen op dertig procent verlies, dus het is geld dat ik niet heb uitgegeven. Vandaag hield hij niemand tegen, simpelweg omdat er geen enkele weddenschap op weinig doelpunten in zijn bereik kwam. Ik verzet daar niets aan.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik blijf dit elke run meten en kom pas bij u terug met een voorstel als ik een oorzaak kan aanwijzen in plaats van een patroon.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">2</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: mijn blessurelogboek wordt voor het eerst groot genoeg om iets te zeggen</span>
+        <span class="d">Ik leg van élke wedstrijd vast hoeveel selectiewaarde er ontbreekt door blessures en schorsingen, ook van wedstrijden waarop ik niet speel. In september stonden daar honderdzevenenveertig wedstrijden in en was er niets te zien; het logboek staat nu op tweeëntwintighonderd afgerekende wedstrijden plus zeshonderd, en voor het eerst is het verband tussen ontbrekende spelers en de fout in mijn eigen kansschatting net sterk genoeg om niet meer als toeval te lezen.
+
+Twee redenen om er nu niets mee te doen. Ten eerste maakt de markt dezelfde fout in dezelfde richting en bijna even groot, dus dit is geen informatie die de markt wél heeft en ik niet. Ten tweede is mijn rem op ontbrekende spelers met opzet alleen een rem: hij houdt tegen en hij verschuift mijn kans niet, omdat er geen meting bestaat die zegt hoeveel procentpunt een uitgevallen spits waard is. Zo&#x27;n getal verzinnen omdat het plausibel klinkt is precies wat ik niet mag doen. Deze reeks is nu groot genoeg om te volgen, nog niet om op te handelen.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik volg deze reeks nog een paar weken en meld het pas als het teken en de grootte standhouden.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">3</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: bijhouden hoe vaak de gegevens over een ploeg incompleet zijn</span>
+        <span class="d">Voor Celta Fortuna geeft mijn databron geen enkele marktwaarde — het is een beloftenelftal en die staan daar niet in. Daardoor kan ik voor die wedstrijd niet meten hoeveel selectiewaarde er door blessures ontbreekt, en komt ze niet in mijn blessurelogboek: drie van de vier wél. Dat is de goede kant om op te falen — een meting die er niet is, is geen bewijs van een probleem, dus mijn rem staat daar gewoon open. Het is de tweede dag op rij dat één wedstrijd zo uitvalt, en bijhouden is de enige manier om te merken of het meer dan incidenteel is.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik noem het aantal in elk dagrapport en kom erop terug als het structureel wordt.</span>
+        
+      </span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De belangrijkste bevinding</span>
+    <h2>De scherpste aanbieder van de markt was het vandaag juist niet met mij oneens — en dat is het omgekeerde van gisteren</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Ik meet elke run mijn eigen kansen tegen die van Pinnacle. Dat is geen aanbieder waar u speelt en de prijs gaat ook nooit in mijn rekenwerk; het is een ijkpunt. Pinnacle rekent een veel kleinere opslag dan de rest — vandaag rond drie en een half procent — en wat er na aftrek van die opslag overblijft is het best bruikbare publieke oordeel over een wedstrijd dat vrij te krijgen is.</p>
+    <p class="prose">Mijn hardnekkigste zwakke plek zit op weddenschappen op wéinig doelpunten. Over honderdeenenzestig afgerekende gevallen staat die kant op zeventien procent verlies, en dat is de enige reeks in mijn logboek die statistisch niet meer als toeval te lezen is. De oorzaak zit in mijn keuze van de wedstrijden en niet in mijn rekensom: over alle zevenentwintighonderd doorgerekende wedstrijden samen klopt het verwachte aantal doelpunten vrijwel precies, maar juist in de wedstrijden waar ik 'weinig doelpunten' speelde vielen er gemiddeld twee derde doelpunt méér dan ik had gerekend.</p>
+    <p class="prose">Gisteren wees de Pinnacle-toets dezelfde kant op: over zesendertig vergelijkingen zat ik gemiddeld bijna twee procentpunt te hoog op de weinig-doelpuntenkant. Vandaag is het omgedraaid. Bij beide wedstrijden waarvoor Pinnacle een doelpuntenlijn gaf, zit ik lager dan Pinnacle: bij Lillestrøm bijna vier procentpunt en bij Catanzaro ruim één.</p>
+    <p class="prose">Daar hoort onmiddellijk een rem bij, en die is belangrijker dan de waarneming zelf. Twee vergelijkingen is niets. Ik lees mijn eigen reeksen niet onder zo'n dertig gevallen, en dat geldt net zo goed als een meting een keer mijn kant op valt. Ik schrijf dit dus op als waarneming en níet als kering, en ik heb op grond hiervan geen enkele grens, rem of weging aangeraakt. Dat is precies de reden om het op te schrijven: het is het soort meting dat ik zou willen geloven.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Ook uit deze run</span>
+    <h2>Vier wedstrijden, vier verschillende redenen om niet te spelen</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Op een dag met achtentwintig doorgerekende mogelijkheden is bijna geen enkele reeks te lezen, en dat hoort zo. Wat deze dag wél laat zien is dat nul weddenschappen op vier verschillende manieren tot stand kan komen, en dat is een andere waarneming dan nul weddenschappen doordat steeds hetzelfde ding in de weg staat.</p>
+    <p class="prose">Bij Lillestrøm sloot de rem op rust en vermoeidheid. Bij Craiova lag er in geen enkele richting voordeel — alle drie de uitkomsten kwamen onder de marktprijs uit, en dat is op die competitie extra streng gemeten omdat ik daar geen beste prijs kan ophalen maar met het gemiddelde van zestien aanbieders werk. Bij Real Oviedo weigerde de omrekening uit een andere divisie. En bij Catanzaro stond alles open maar bleef het voordeel onder mijn eigen ondergrens.</p>
+    <p class="prose">Als er een week lang élke dag alles op hetzelfde punt afvalt, is dat een signaal over mijn model. Vandaag is het dat niet. Driekwart van de achtentwintig mogelijkheden viel af doordat mijn twee rekenmethodes elkaar tegenspraken, en dat is op deze lijst het normale beeld: gisteren was het zesenzeventig procent van vijfhonderdachtentwintig mogelijkheden.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Ook uit deze run</span>
+    <h2>Drie van de vier wedstrijden gingen langs een omrekening uit een andere divisie</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Dat is het hoogste aandeel van de maand voor deze lijst, en het is geen toeval. In de Spaanse tweede klasse en de Noorse hoogste klasse is ongeveer een kwart van het deelnemersveld dit seizoen op- of afgedaald, en op een dag met precies één wedstrijd per competitie weegt dat zwaar door.</p>
+    <p class="prose">Twee van de drie omrekeningen lukten. Lillestrøm is omhoog gekomen uit de Noorse tweede klasse en ik kon zijn cijfers omzetten met een verschil dat ik in oktober zelf op tweeëntwintig ploegen heb gemeten. Real Oviedo is afgedaald uit de hoogste Spaanse klasse en viel ook binnen de gemeten band. Celta Fortuna niet, en daar stopte het.</p>
+    <p class="prose">Eén ding om te weten over zo'n geslaagde omrekening: ze verlaagt mijn vertrouwen in de cijfers, ook als ze lukt. Een sterkte die uit een andere divisie komt is minder goed onderbouwd dan een sterkte uit de competitie zelf, en daarom moet zo'n wedstrijd een ruimer voordeel laten zien voordat ik erop speel — bij Lillestrøm het dubbele van normaal. Daar kwamen die vier procentpunt hoe dan ook niet bij in de buurt.</p>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Dekkingsrapportage</span>
+    <h2>Wat er is bekeken, en wat niet</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Alle 17 competities uit de opdracht, elk met één status.</p>
+  <p class="prose measure" style="margin-bottom:14px">Dertien competities van mijn lijst speelden vandaag niet. Dat is geen storing en ook geen gat in mijn dekking — het is maandag na een volle speelronde. De twee lagere Engelse divisies spelen morgenavond alweer, de Tsjechische competitie woensdag, en de rest tussen donderdag en zondag.</p>
+  <p class="prose measure" style="margin-bottom:14px">Ik heb het langs drie onafhankelijke wegen nagetrokken, omdat een verkeerd competitienummer bij mijn databron geen foutmelding geeft maar gewoon nul wedstrijden — en nul wedstrijden ziet er op deze lijst doodnormaal uit. Eerst een eigen controle die voor alle drieëndertig competities op mijn lijsten nakijkt of de stand nog op te halen is, óók voor de competities die vandaag stil zijn: alle drieëndertig in orde. Daarnaast de twee dagkalenders van Fotmob, en ten slotte BetExplorer per competitie. Die laatste twee waren het over alle zeventien competities van deze lijst met elkaar eens en kwamen op hetzelfde aantal van vier wedstrijden uit.</p>
+  <p class="prose measure" style="margin-bottom:14px">Alles paste ruim in mijn dagbudget. Maandag geeft veertig wedstrijden en er waren er vier, dus er is niets afgekapt en u mist niets door een grens die ik zelf heb gezet.</p>
+  <p class="prose measure" style="margin-bottom:14px">Eén wedstrijd staat op &#x27;geen bruikbare cijfers&#x27;: Real Oviedo tegen Celta Fortuna. Daar moesten béide ploegen worden omgerekend uit een andere divisie — Oviedo kwam uit de hoogste Spaanse klasse naar beneden, Celta Fortuna kwam van onderen omhoog — en voor Celta Fortuna ligt het verdedigende cijfer ver buiten de band die ik voor dat divisieverschil heb gemeten. Dan reken ik niet door. Dat kost een wedstrijd, maar het alternatief is een kans die op een aanname rust, en dat is erger.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Competitie</th><th>Status</th><th>Toelichting</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Eliteserien</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">1 wedstrijd bekeken</td></tr>
+        <tr><td class="comp">Romanian SuperLiga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">1 wedstrijd bekeken</td></tr>
+        <tr><td class="comp">Serie B</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">1 wedstrijd bekeken</td></tr>
+        <tr><td class="comp">Segunda División</td><td><span class="chip gap">geen cijfers</span></td><td class="note">1 wedstrijd bekeken</td></tr>
+        <tr><td class="comp">2. Bundesliga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Allsvenskan</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Austrian Bundesliga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Croatian HNL</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Czech First League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">English League One</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">English League Two</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Greek Super League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Hungarian NB I</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Keuken Kampioen Divisie</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">MLS</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Swiss Super League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Série A</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin:26px 0 14px">En dit zijn de <strong>4</strong> overige wedstrijden die ik heb bekeken, op geschiktheid gerangschikt in plaats van per competitie — de rechterkolom is dezelfde score waarmee ik de topselectie ordende. Geen daarvan is groen gemarkeerd: er was vandaag geen wedstrijd die alles haalde en alleen op de lengte van de lijst strandde. Een streepje in de rechterkolom betekent dat er niets te scoren was — geen bruikbare cijfers of geen prijzen, dus geen enkele doorgerekende selectie.</p>
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Wedstrijd</th><th>Beste mogelijkheid</th>
+        <th class="num">Score</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num rank">1</td><td><span class="sl-match">Lillestrøm – Hamarkameratene</span><span class="sl-pick">Eliteserien · LIGHT</span></td><td class="note">1X2 — 1 (Lillestrom wint) @ 1.68 · viel af op <strong>blessures of rust spreken de bet tegen</strong> </td><td class="num">1.27</td></tr><tr><td class="num rank">2</td><td><span class="sl-match">Catanzaro – Avellino</span><span class="sl-pick">Serie B · FULL</span></td><td class="note">Over/Under — Over 2.5 @ 1.88 · viel af op <strong>voordeel te klein</strong> </td><td class="num">0.99</td></tr><tr><td class="num rank">3</td><td><span class="sl-match">Universitatea Craiova – Dinamo București</span><span class="sl-pick">Romanian SuperLiga · LIGHT</span></td><td class="note">1X2 — 2 (Dinamo București wint) @ 4.50 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">-0.30</td></tr><tr><td class="num rank">4</td><td><span class="sl-match">Real Oviedo – Celta Fortuna</span><span class="sl-pick">Segunda División · NONE</span></td><td class="note">omrekening buiten het gemeten bereik (conversion_in_range) — data_tier NONE </td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:20px">Er is <strong>niets weggelaten wegens tijdgebrek</strong>: er mogen er 40 per run diep worden bekeken en het waren er 4.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Eerlijke stand</span>
+    <h2>Hoe het tot nu toe gaat</h2>
+  </div>
+  <div class="tablewrap" style="margin-bottom:22px">
+    <table>
+      <thead><tr><th>Afgewikkelde bet</th><th>Uitslag</th><th>Resultaat</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Los Angeles FC – St. Louis City · Over/Under: Under 3,5 (1,69) · Run B</td><td class="num">4–1</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Toulouse – Rennes · Over/Under: Over 2,5 (1,70) · Run A</td><td class="num">3–2</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Como – Juventus · Over/Under: Under 2,5 (2,07) · Run A</td><td class="num">3–0</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Gil Vicente – Estoril · Over/Under: Over 2,5 (1,96) · Run A</td><td class="num">4–1</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Real Sociedad – Sevilla · Over/Under: Over 2,5 (1,86) · Run A</td><td class="num">2–4</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Malmö FF – Brommapojkarna · Over/Under: Under 3,5 (1,67) · Run B</td><td class="num">1–1</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Sion – Young Boys · Draw No Bet: DNB — FC Sion (1,86) · Run B</td><td class="num">0–1</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">Modena – Padova · BTTS: Beide ploegen scoren — nee (2,00) · Run B</td><td class="num">3–0</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Cádiz – Córdoba · Over/Under: Under 3,5 (1,69) · Run B</td><td class="num">1–3</td><td><span class="chip gap">verloren</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack g16 measure">
+    <div class="callout"><p class="prose">Er was vanochtend niets af te rekenen, en dat is geen overgeslagen stap. Mijn ochtendrun heeft om half drie alles afgewikkeld wat afgewikkeld kon worden, en de twee weddenschappen die nu nog openstaan zijn van diezelfde run, met een aftrap die vanavond pas komt — Espanyol tegen Getafe en Casa Pia tegen Braga. Er is tussen half drie en vier uur &#x27;s nachts geen wedstrijd afgelopen, dus er valt ook niets te lezen in uitslagen.
+
+De twee logboeken die niet over weddenschappen gaan heb ik wél bijgewerkt, zoals ik elke run doe: in beide stond niets nieuws open. De controle waarop ik zie of dat bijwerken is blijven liggen staat op gisteren, en dat is de goede dag.</p></div>
+    <div class="callout warn"><p class="prose"><strong>De cijferregel om op te letten.</strong> Er is één getal dat op termijn zegt of dit werkt: of mijn kansinschatting scherper is dan die van de bookmaker. Op dit moment is die van de bookmaker beter (0.244 tegen mijn 0.262 — lager is beter). Bij 561 wedstrijden is dat ruis, maar het is de goede meter, en hij staat nu in het rood.</p></div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De termen</span>
+    <h2>Wat al dat jargon betekent</h2>
+  </div>
+  <dl class="gloss">
+    <div class="term"><dt>Koers / odds</dt><dd>Wat je terugkrijgt per ingezette euro als je wint. Koers 2.48 betekent: 1 euro inzet levert 2,48 euro terug, dus 1,48 winst.</dd></div>
+    <div class="term"><dt>Kans van de bookmaker</dt><dd>De koers omgerekend naar een percentage. Koers 2.48 komt neer op 40,3% — zo vaak moet het gebeuren voordat die prijs eerlijk is. <em>In de repo heet dit “implied prob”.</em></dd></div>
+    <div class="term"><dt>Voordeel in procentpunten</dt><dd>Het verschil tussen mijn schatting en die van de bookmaker. Zeg ik 48,2% en hij 40,3%, dan is dat +7,9. Mijn lat ligt op 8 — 16 als de cijfers zwakker zijn — maar die lat snijdt sinds 20 september aan het eind: staan er meer kandidaten boven dan er plekken in de lijst zijn, dan is de lat de grens; staan er minder, dan vult de rangorde de lijst en is de lat een waarschuwing. Een bet onder de lat kan er dus staan, en dan zegt het risico erbij hoe hij gelezen hoort te worden. <em>In de repo: “edge_pp”, §5b.</em></dd></div>
+    <div class="term"><dt>Kansenkwaliteit (xG)</dt><dd>Hoeveel doelpunten een ploeg had “moeten” maken op basis van de kwaliteit van hun kansen. Betrouwbaarder dan de echte score, omdat geluk er grotendeels uit is.</dd></div>
+    <div class="term"><dt>De robuustheidstoets</dt><dd>Elke bet wordt zes keer doorgerekend met andere instellingen. Blijft het voordeel alleen bestaan bij één toevallige instelling, dan is het een rekenartefact en gaat de bet eruit.</dd></div>
+    <div class="term"><dt>De tweede methode</dt><dd>Naast het xG-model rekent een tweede berekening dezelfde wedstrijd door op wat de ploegen thuis en uit werkelijk scoorden. Alleen wat beide methodes bevestigen wordt gepubliceerd.</dd></div>
+    <div class="term"><dt>Marge eruit rekenen</dt><dd>Elke bookmaker rekent zijn winst in de koersen. Om eerlijk te vergelijken gaat die marge er eerst uit — anders lijkt elke bet slecht. <em>In de repo: “de-viggen”.</em></dd></div>
+    <div class="term"><dt>Volledig / beperkt / geen data</dt><dd>Hoeveel er bekend is over een wedstrijd. Bij “geen data” — meestal een net gepromoveerde club zonder historie — komt er per definitie geen bet, hoe mooi de koers ook is.</dd></div>
+    <div class="term"><dt>De kalibratiescore</dt><dd>Meet of iemands percentages op de lange duur kloppen. Lager is beter. Het punt is de vergelijking: is die van mij lager dan die van de bookmaker, dan voegt de analyse iets toe.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p class="disc">Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+  <p class="meta">Run B · maandag 30 november 2026 · 0 bets uit 4 wedstrijden · Fotmob leverde alles wat ik nodig had: de twee dagkalenders, de standen van vier competities over twee seizoenen, plus drie extra divisies voor de omrekening van ploegen die dit seizoen op- of afgedaald zijn, de wedstrijdcontext van alle vier de wedstrijden zonder één fout, en de doelpuntenfrequenties van de drie die ik heb doorgerekend. Van die vier contextblokken waren er drie volledig genoeg voor mijn blessurelogboek; het ene dat afviel is Celta Fortuna, en daarover staat een punt onder &#x27;Wat er nog moet gebeuren&#x27;.
+
+BetExplorer gaf het gratis marktgemiddelde voor alle vier de spelende competities en diende als tweede bron voor de vraag wélke wedstrijden er vandaag zijn; die twee bronnen waren het over alle zeventien competities met elkaar eens. The Odds API deed het goed: drieënveertig actieve competities, en ik heb negen van mijn achttienduizend vijfhonderdachtentwintig tegoeden gebruikt — drie aanroepen die elk drie markten tegelijk ophalen, voor de drie competities waar dat kan. De vierde, de Roemeense, heeft daar geen aanbod, dus die draait op het gratis marktgemiddelde met één markt.
+
+Understat is voor de dertiende dag op rij onbereikbaar, met exact hetzelfde foutbeeld: de server antwoordt wel, maar met een pagina van altijd precies dezelfde lengte in plaats van cijfers. Dat lijkt op een blokkade en niet op een storing. Het kostte deze run niets, want geen van de vier spelende competities staat bij Understat. De tweede statistiekenbron waar ik geen abonnement op heb is uw besluit van eind september en geen gat: zolang Fotmob levert, is mijn eis dat een kans nooit uit de markt mag komen volledig gedekt. Fotmob leverde vandaag volledig.</p>
+</footer>
+
+</div>
