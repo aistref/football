@@ -1,0 +1,278 @@
+"""De `parameters`-tekst van Run A, 1 dec 2026 — apart gehouden zodat `ra_dec01_publiceer.py`
+alleen de rekenlogica hoeft te zijn (zelfde opzet als `ra_nov30_params.py`).
+
+Vier dingen die vandaag vooraan horen:
+
+* **De kleinste runlijst van de hele reeks: één van de zestien competities, één duel.** De
+  midweekse speelronde van de Premier League (8), La Liga (2) en de Scottish Premiership (6) trapt
+  op 2 december af en valt dus buiten het inzetvenster; die duels horen bij de run van morgen.
+* **Beide ploegen zijn promovendus**, dus het duel is `LIGHT` en de lat lag op 16,0 pp.
+* **Nul bets, langs één poort.** De vijf sterkste selecties staan alle vijf op de Coventry-kant en
+  poort 7 houdt ze alle vijf tegen: Coventry City mist 33% van zijn selectiewaarde (zes
+  uitvallers) tegen 0% bij
+  Ipswich Town.
+* **Eenenveertig bekerduels speelden vandaag wél en staan buiten de runlijst** — Copa del Rey 22,
+  KNVB Beker 9, DFB Pokal 8, Coppa Italia 2. Dat is het meeste wat dat besluit van 18/19 november
+  tot nu toe heeft gekost, en het is precies het geval waarvoor `run-a.md` punt 3 het onderscheid
+  met `GEEN WEDSTRIJD` eist.
+"""
+
+
+def parameters(res, max_shortlist_waarde):
+    return {
+        "HERIJKING": (
+            "recalibrate.apply, fit op uitslagen uit data/calibration.jsonl — a=1,030, b=0,019 op "
+            "9507 afgerekende gevallen, fitted_through 2026-11-30. §6b-5c eist dat dat getal op de "
+            "vorige rundag staat of daarna, en de vorige rundag IS 30 november, dus de fit is bij "
+            "het rekenen van vandaag actueel. DE VOLGORDE IS OPNIEUW GOED GEGAAN: `calibration.py "
+            "settle` is gedraaid VOORDAT er een enkele wedstrijd is doorgerekend (36 waarnemingen "
+            "afgewikkeld, 9906 van 9948 compleet), zodat `load_fit()` op de stand van gisteren "
+            "rekent. Tweede dag op rij voorkomen in plaats van gerepareerd — dat is de fout die "
+            "Run A van 29 november maakte en moest herstellen door de hele analyse opnieuw te "
+            "draaien. DE FIT TILT EEN KANS OVER VRIJWEL DE HELE SPEELBARE BAND OP: -0,1 pp op 30%, "
+            "+0,2 pp op 40%, +0,5 pp op 50%, +0,7 pp op 60%, +0,9 pp op 70%, +0,9 pp op 80%. "
+            "VANDAAG IS DAT NERGENS BESLISSEND, want er is geen enkele selectie die alle poorten "
+            "haalt: de sterkste kandidaat (Coventry City wint @2,4504) staat herijkt op +11,00 pp "
+            "en ruw op +10,49 pp, en hij sneuvelt op poort 7 en niet op een drempel. Het ruwe "
+            "model zei gemiddeld 33,3% en het gebeurde 33,3%. LEES DAT NIET ALS 'het model is "
+            "goed': het is gekalibreerd op de ONGESELECTEERDE ijksteekproef (§1g, 20 sep 2026), en "
+            "de scheefstand die telt zit in de GESELECTEERDE groep — `ledger.py stats` verwachtte "
+            "over 563 afgewikkelde bets 338,8 winnaars en er werden er 264 (-74,8), met een Brier "
+            "van 0,2623 tegen 0,2437 voor de markt. De markt schat nog steeds scherper, en dat is "
+            "de regel die telt."
+        ),
+        "MAX_DEEP_ANALYSES": res["afkapping"]["cap"],
+        "MAX_SHORTLIST": max_shortlist_waarde,
+        "EDGE_THRESHOLD_FULL": 8.0, "EDGE_THRESHOLD_LIGHT": 16.0,
+        "MAX_LIGHT_IN_SHORTLIST": 2, "MIN_ODDS": 1.30, "MAX_ODDS": 6.00,
+        "SHRINK": 1.00, "XG_WEIGHT": 0.80, "CREDIBILITY_K": 8,
+        "LEVEL_SCALE": 1.032,
+        "SELECTIE": "§5b — rangorde over de hele runlijst, drempel als afkapping",
+
+        "EEN_DUEL_IN_EEN_COMPETITIE_EN_DAT_IS_DE_KLEINSTE_RUNLIJST_VAN_DE_REEKS": (
+            "LEES DIT EERST. EEN van de zestien competities heeft een duel in het inzetvenster "
+            "`[08:00 NL 1 dec, 08:00 NL 2 dec)`: COVENTRY CITY – IPSWICH TOWN, Premier League, "
+            "21:00 NL, en dat is het. Vijftien competities staan op GEEN WEDSTRIJD en de zes "
+            "bekers op BUITEN DE RUNLIJST. DIT IS GEEN STORING MAAR DE KALENDER, en dat is op de "
+            "daglijst van morgen na te rekenen: de midweekse speelronde van de PREMIER LEAGUE (8 "
+            "duels), LA LIGA (2) en de SCOTTISH PREMIERSHIP (6) trapt op 2 december tussen 18:00 "
+            "en 20:15 UTC af, dus NA 08:00 NL op 2 december, en hoort daarmee bij de run van "
+            "morgen en niet bij deze (§3 Stage 1, `runwindow.matches_for_run`). Van de 139 duels "
+            "op de daglijst van 1 december en de 125 van 2 december valt er precies EEN binnen "
+            "het venster én op de runlijst. DE CAP BINDT DUS NIET: één duel op een DINSDAGcap van "
+            "40 (`ranking.max_deep_analyses`), `afgekapt = 0`, en de dekkingstabel krijgt geen "
+            "`AFGEKAPT`-regel. Er is geen laagste-die-het-haalde en geen hoogste-die-afviel te "
+            "noemen; de datarijkdom van het enige duel is 7,0 (continuïteit 1,0 · opstelling 1,0 · "
+            "afwezigen 2,0 · vorm 2,0 · seizoen 1,0) en `context.fetch_match_context` gaf geen "
+            "fout."
+        ),
+        "NUL_BETS_LANGS_EEN_POORT_EN_POORT_7_IS_VANDAAG_DE_HELE_RUN": (
+            "19 selecties doorgerekend over ALLE ZES de markten (1X2 3, Asian Handicap 5, Draw No "
+            "Bet 2, Double Chance 1, Over/Under 6, BTTS 2), en NUL met alle poorten open. Per "
+            "poort geteld over alle 19 selecties: `context` 5, `tweede_methode` 12, `edge` 2 en "
+            "`underdog` 5 (altijd samen met `tweede_methode`, dus nooit de eerste dichte poort). "
+            "DE VIJF STERKSTE SELECTIES VAN DE DAG STAAN ALLE VIJF OP DE COVENTRY-KANT en zijn "
+            "alle vijf door POORT 7 tegengehouden: 1X2 Coventry @2,4504 (+11,00 pp, score 2,850), "
+            "Asian Handicap Coventry -0.25 @2,1172 (+10,27, score 2,953), Draw No Bet Coventry "
+            "@1,7700 (+8,89, score 2,906), Asian Handicap Coventry -1 @3,7500 (+8,77) en Asian "
+            "Handicap Coventry -0.5 @2,3100 (+8,52). DE REDEN: COVENTRY CITY MIST 33% VAN ZIJN "
+            "SELECTIEWAARDE OVER ZES UITVALLERS TEGEN 0% BIJ IPSWICH TOWN — Taiwo Awoniyi (terug eind "
+            "december), Aurèle Amenda (begin januari 2027), Luke Woolfenden (begin december), "
+            "Josh Eccles (half december), Haji Wright (weer in training) en Caleb Yirenkyi "
+            "(twijfelachtig). Drieëndertig procentpunt is ruim drie keer de drempel van 10 pp uit "
+            "§1c, en de poort doet precies waarvoor hij in augustus is gemaakt: hij staat op de "
+            "kant die het model het sterkst vindt. HET RESTERENDE DEEL VAN DE DAG VALT OP POORT 5: "
+            "twaalf van de negentien selecties (63%) hebben twee methodes die tegengesteld wijzen, "
+            "en de twee Overs die wél beide kanten dezelfde richting op hebben (Over 2.5 +3,96 pp, "
+            "Over 3 +3,07 pp) blijven ruim onder de LIGHT-lat van 16,0. LET OP WAT ER NIET IS "
+            "GEBEURD: er is geen selectie op de drempel gesneuveld die anders een bet was geweest. "
+            "De hoogste edge van de dag is +11,00 pp op een LIGHT-duel, dus zelfs met poort 7 open "
+            "had §5b hem als rangorderegel gepubliceerd mét het label dat hij zijn eigen lat niet "
+            "haalt — en dat is precies het onderscheid dat §5b voorschrijft tussen 'dit is het "
+            "beste van vandaag' en 'dit is een gevonden voordeel'."
+        ),
+        "TWEE_PROMOVENDI_IN_EEN_DUEL_EN_DE_COVENTRY_VAL_GING_NIET_AF": (
+            "BEIDE PLOEGEN STAAN BUITEN DE PREMIER LEAGUE-STAND VAN 2025/2026: Coventry City en "
+            "Ipswich Town zijn samen uit de Championship gepromoveerd, en dus lopen ze BEIDE langs "
+            "`promotion.convert` (§4). Beide omrekeningen lukten langs het football-data-paar "
+            "E0/E1 (x0,541 aanval / x1,783 verdediging, n=33, gemeten en niet gepoold): Coventry "
+            "relatieve aanval 1,619 en verdediging 0,751 over 46 Championship-duels, omgerekend "
+            "naar 0,876 / 1,339; Ipswich 1,335 / 0,784, omgerekend naar 0,722 / 1,399. BEIDE "
+            "VALLEN BINNEN HET GEMETEN INVOERBEREIK (aanval 0,933–1,837, verdediging 0,284–1,022), "
+            "dus `conversion_in_range` liet ze allebei door en er is geen NONE. DAT IS HET "
+            "VERMELDEN WAARD OMDAT DE POORT DIE DAT TOETST NAAR COVENTRY IS GENOEMD — de "
+            "'Coventry-val' uit de docstring van `conversion_in_range` — en hij ging vandaag dus "
+            "NIET af. GEVOLG VOOR DE LAT: een omgerekende ploeg is nooit `FULL` (§4, "
+            "`RESIDUAL_SPREAD` houdt na correctie nog ~0,16 relatieve sterkte over), dus het duel "
+            "is `LIGHT` en de drempel lag op 16,0 pp in plaats van 8,0. HET LOPENDE SEIZOEN WEEGT "
+            "WEL MEE: twaalf duels op `CREDIBILITY_K` = 8 geeft gewicht 0,60 voor dit seizoen, dus "
+            "de xG per duel van Coventry komt op 1,118 (omgerekend 1,270 / dit seizoen 1,017) en "
+            "van Ipswich op 1,159 (1,047 / 1,233). De splits blijven op vorig seizoen (§4)."
+        ),
+        "DE_NIVEAUCORRECTIE_VAN_2_NOVEMBER_LOOPT_DRIE_DAGEN_OP_RIJ_VAN_NUL_AF": (
+            "§6g punt 4 eist dat de vraag 'werkt de correctie' op ALLEEN de duels van ná 3 "
+            "november wordt gelezen, en dat is gedaan. OP DE 736 DUELS DIE `model.LEVEL_SCALE` = "
+            "1.032 AL IN ZICH DRAGEN (gisteren 724): gemiddeld totaal voorspeld 3,093 tegen "
+            "werkelijk 2,984, dus **-0,109 bij z = -1,59**, en P(Under 2.5) **+1,62 pp bij z = "
+            "+0,89**. OP DE 1173 DUELS VAN 20 SEP T/M 2 NOV, ZONDER DE CORRECTIE: +0,099 bij z = "
+            "+1,92 en -2,38 pp. HET TEKEN IS AAN BEIDE KANTEN OMGESLAGEN. §6g schrijft voor dat de "
+            "regel 'gemiddeld totaal' op die duels naar NUL hoort te zakken; hij staat nu op -0,086 "
+            "(29 nov), -0,097 (30 nov) en -0,109 (vandaag), en op P(Under 2.5) op +0,95, +1,39 en "
+            "+1,62 pp. DE FOUT LOOPT DUS DRIE DAGEN OP RIJ VAN NUL AF, aan de andere kant dan vóór "
+            "3 november. WAT DAAR NIET UIT VOLGT: beide z-waarden liggen onder 2 en §6d eist een "
+            "reeks en geen dag; de gepaarde toets op alleen die 736 duels geeft `scale = 1.032` "
+            "BOVENOP het huidige grid -0,00498 bij t = -2,36, wat zegt dat een TWEEDE correctie "
+            "slechter zou zijn en NIET dat de eerste eruit moet. EEN RUN VERZET DEZE KNOP NOOIT OP "
+            "EIGEN INITIATIEF (§6g), en de vraag hoort niet gesteld zolang |z| onder 2 blijft. Op "
+            "de hele homogene reeks (1909 duels) haalt geen enkele kandidaat de lat: `rho = -0,025` "
+            "staat op alle vier de helften positief (+0,00082, t = +1,91, beter in 18,1%) maar "
+            "draait van teken op de onafhankelijke 803 duels van vóór de shrink-overstap (-0,00042, "
+            "t = -0,62), en de drie `narrow`-varianten zijn overal slechter met het bekende patroon "
+            "'beter in 65% van de wedstrijden en toch gemiddeld slechter'."
+        ),
+        "DE_UNDER_KANT_IS_ONVERANDERD_EN_DE_OVER_BEVINDING_HOUDT_VOOR_DE_TWEEDE_DAG_GEEN_STAND": (
+            "`margins.py goalbias` over 2712 doorgerekende duels: HET MODEL STAAT GOED (+0,008 "
+            "doelpunt per duel, z = +0,24). UNDER GESPEELD +0,661 OVER 161 GEVALLEN BIJ z = +5,04 "
+            "— onveranderd, want er is vandaag geen Under afgewikkeld, en dit blijft de meting "
+            "waarop poort 9 staat. OVER GESPEELD -0,342 OVER 94 BIJ z = -1,80, dus onder de twee "
+            "standaardfouten; de ene afgewikkelde Over van vandaag (Casa Pia AC – Braga, Over 2.5, "
+            "1-1: twee doelpunten tegen 2,93 verwacht) duwt die regel iets verder van nul dan "
+            "gisteren (-0,336 over 93 bij z = -1,76). DAT IS GEEN KERING: een z die tussen -1,76 en "
+            "-1,80 beweegt op een reeks van 94 is de ruis waar §6d voor waarschuwt, en de "
+            "bevinding van 29 november ('de Over-kant staat nu OOK significant scheef') houdt "
+            "daarmee voor de tweede dag op rij geen stand. In `picks.jsonl` staat de FULL-Under op "
+            "161 afgewikkelde picks, 71 winnaars, -28,20u = -17,5% bij t = -2,35, en de Over-kant "
+            "over alle tiers op 121 gevallen, +7,38u = +6,1% bij t = +0,70. De twee regels van "
+            "`goalbias` mogen nooit worden opgeteld (§6g) — de bovenste meet het model, de onderste "
+            "de selectie. EEN RUN VERZET OP GROND HIERVAN GEEN LAT (§6d, §1h)."
+        ),
+        "VIER_VAN_DE_ZES_BEKERS_SPELEN_VANDAAG_WEL_EN_DAT_KOST_EENENVEERTIG_DUELS": (
+            "FA Cup, League Cup, Coppa Italia, KNVB Beker, DFB Pokal en Copa del Rey vallen van 1 "
+            "juli t/m 31 december buiten de runlijst (`cups.filter_runlist` met de rundag, besluit "
+            "van de gebruiker van 18 en 19 nov 2026). VANDAAG KOST DAT BESLUIT HET MEESTE VAN DE "
+            "HELE REEKS: in de twee daglijsten staan COPA DEL REY 22 duels (de tweede ronde), KNVB "
+            "BEKER 9, DFB POKAL 8 en COPPA ITALIA 2 — samen EENENVEERTIG duels die niet zijn "
+            "doorgerekend, tegen ÉÉN duel dat wel op de runlijst staat. Op 30 november waren het 21 "
+            "tegen 9. Alleen de FA Cup en de League Cup spelen ook werkelijk niet. Ze krijgen alle "
+            "zes een regel `BUITEN DE RUNLIJST` in de dekkingstabel en NIET `GEEN WEDSTRIJD`: er "
+            "wórdt gespeeld, het staat alleen niet op de runlijst, en dat onderscheid is "
+            "uitdrukkelijk voorgeschreven (`run-a.md` punt 3 — een toernooi dat buiten de lijst "
+            "valt als 'niets op de kalender' opschrijven is hetzelfde probleem als een stille "
+            "truncatie in Stage 4). Eerstvolgende keer dat ze meedoen: 1 januari 2027. WAT DIT "
+            "BESLUIT NIET IS: een reden om de dag als leeg te lezen. Het is de uitvoering van een "
+            "keuze die de gebruiker op gemeten grond heeft gemaakt — de vroege bekerrondes leveren "
+            "`NONE`-duels op, en een Copa del Rey-tweede ronde met 22 duels is precies de ronde "
+            "waar dat voor geldt."
+        ),
+        "DE_INKOOP_IS_VOLLEDIG_EN_DE_MARKTBALANS_SLAAGT_ZO_KRAP_ALS_HIJ_KAN": (
+            "HET CREDITBUDGET IS OP 1 DECEMBER TERUGGEZET: `api_check.py` meldt 20000 over en 0 "
+            "verbruikt deze maand. Plafond `suggest_cap(20000, 31)` = 322 credits, verdeling "
+            "`split_budget(322, 1)` = 1 spreads / 1 totals, en de bulk paste (3 credits: h2h + "
+            "spreads + totals, 3 van 322). Daarna 1 BTTS-aanroep voor het enige duel met een "
+            "kandidaat-edge (§1a stap 2, de vereniging van beide schalen), samen 4 CREDITS VAN EEN "
+            "PLAFOND VAN 322 — nog 19996 over. ALLE ZES MARKTEN WAREN TE KOOP in dat ene duel: "
+            "1X2 (beste prijs per uitkomst), Asian Handicap (5 lijnen), Draw No Bet (de 0.0-lijn), "
+            "Double Chance (de +0.5-lijn), Over/Under (6 lijnen) en BTTS. DE MARKTBALANS-CONTROLE "
+            "SLAAGT, EN §1a EIST DAT ER BIJ STAAT HOE RUIM: één van de één competities heeft zowel "
+            "een doelpunten- als een uitkomstmarkt, dus formeel geslaagd en inhoudelijk de kleinst "
+            "mogelijke marge — op een dag met één competitie is dat getal niet te verbeteren. Er is "
+            "geen competitie waar BetExplorer de enige 1X2-bron was. DE BESTE PRIJS LEVERDE 3,95% "
+            "OP TEGENOVER HET MARKTGEMIDDELDE: BetExplorer geeft 2,31 / 3,49 / 2,93 over 4 boeken, "
+            "The Odds API 2,48 / 3,65 / 3,05 (alle drie Betfair, dus na 2% commissie 2,4504 / "
+            "3,597 / 3,009). Dat is iets onder de +7,78% die §1a op 5 sep 2026 heeft gemeten, en "
+            "alle drie de beste prijzen staan bij een BEURS — dus `oddsapi.net_price` is hier niet "
+            "optioneel (§1a)."
+        ),
+        "PINNACLE_STEUNT_DE_KANT_DIE_POORT_7_HEEFT_TEGENGEHOUDEN": (
+            "§3 Stage 5 stap 2. Geschreven voorspellingen van derden zijn onveranderd niet te "
+            "halen (Forebet 403 achter Cloudflare, Pinnacle-artikelen 404, Matchbook-blog 530, "
+            "Betfair-blog 403), dus de de-vigde Pinnacle-prijs apart is wat die stap oplevert. "
+            "PINNACLE-1X2 VOOR HET ENIGE DUEL, marge 3,1% (de scherpste prijs van de markt, tegen "
+            "6 tot 10% bij de rest): Pinnacle 0,406 / 0,274 / 0,320 tegen de eigen xG-methode "
+            "0,483 / 0,245 / 0,272, dus **+7,76 pp BOVEN Pinnacle op de thuiszege van Coventry** "
+            "en -4,83 pp eronder op de uitzege; gemiddelde absolute afstand 5,17 pp. OP DE TOTALEN "
+            "IS HET MODEL HET BIJNA MET HEM EENS: lijn 2,75, Pinnacle P(Under) 48,3% tegen eigen "
+            "46,9%, dus -1,48 pp — een kwartlijn met halve push op 3. DAT EERSTE GETAL IS HET "
+            "INTERESSANTE: het model ziet Coventry ruim zeven procentpunt sterker dan de scherpste "
+            "bookmaker, en dat is precies de ploeg die een derde van zijn selectiewaarde mist. "
+            "Pinnacle kan die blessures al in zijn prijs hebben verwerkt; dat is niet uit de prijs "
+            "af te lezen. Wat er wél staat is dat de twee onafhankelijke beoordelingen van deze "
+            "kant — de eigen contextpoort en de scherpste markt — allebei de andere kant op wijzen "
+            "dan het eigen kansmodel. HARDE GRENS (§2/§4): dit getal zit niet in `my_prob` en niet "
+            "in `prob_sources`; het is marktafgeleid en hoort in de vergelijking."
+        ),
+        "STAGE_0_WIKKELDE_TWEE_PICKS_EN_ACHT_SCHADUWRIJEN_AF": (
+            "Twee echte picks af: ÉÉN GEWONNEN, ÉÉN VERLOREN. Gewonnen: Espanyol – Getafe, BTTS "
+            "'nee' @1,8036, uitslag 0-0 — gewonnen, maar de uitslag lag niet in de buurt van wat er "
+            "was voorgerekend: het model verwachtte 1,99 doelpunten (λ 1,369 thuis / 0,624 uit) en "
+            "er vielen er nul, dus de kant klopte en de hoogte niet. "
+            "Verloren: Casa Pia AC – Braga, Over 2.5 @2,02, uitslag 1-1 — twee doelpunten tegen "
+            "2,93 verwacht (λ 0,803 / 2,122), dus net de verkeerde kant van een lijn die het model "
+            "op 58,4% zette, en een duel dat wél dicht bij de voorspelling bleef. "
+            "DAARNAAST ACHT SCHADUWRIJEN (nul gewonnen, zeven verloren, één void, met één halve "
+            "uitkomst op een kwartlijn). ALLE ACHT VERLIEZERS OF VOID, en dat is de dag van "
+            "gisteren in één regel: Benfica – Famalicão werd 4-0 en nam daarmee drie van de acht "
+            "rijen mee (Under 3.5, Famalicão +2.5 en Under 2.5), Göztepe – Trabzonspor werd 0-1 en "
+            "nam de Over 3 en de dubbele kans op Göztepe mee, Beşiktaş – Galatasaray 1-1 nam de "
+            "uitzege van Galatasaray mee (de selectie die poort 7 had tegengehouden), en OB – "
+            "Nordsjælland 2-1 gaf een halve verliespartij op Over 3.25. Lecce – Atalanta 1-2 is "
+            "VOID: drie doelpunten op Under 3 is een push. DRIE VAN DE ACHT ZIJN DUS POORT-RIJEN "
+            "DIE HUN POORT GELIJK GEVEN — poort 7 bij Galatasaray, poort 8 bij Famalicão +2.5 en "
+            "poort 9 bij Under 2.5 — en dat is één dag en geen reeks (§6d). ALLE OPENSTAANDE RIJEN "
+            "ZIJN AFGEWIKKELD: `ledger.py open` en `shadow.py open` geven na deze stap beide nul. "
+            "Beide duels zijn competitieduels, dus `status.scoreStr` IS de stand na 90 minuten en "
+            "er hoefde geen doelpuntminuut te worden nagezocht (§6d)."
+        ),
+        "STAGE_MIN_2_HONDERDVIER_TAKKEN_EN_ER_VALT_NIETS_TE_MERGEN": (
+            "`origin/main` is bij het begin van deze run byte-identiek aan HEAD — dezelfde commit "
+            "`aea90c8`, de afronding van Run D van 30 november — en de sessie staat op branch "
+            "`claude/stoic-davinci-gofbkp`, dezelfde tak die die commit heeft gemaakt. De "
+            "scheduler-prompt geeft expliciete toestemming om naar `main` te pushen (§6a). ER IS "
+            "OP DE INHOUD VERGELEKEN EN NIET OP DE GRAAF, over alle 104 takken, met "
+            "`scripts/branchaudit.py --ref HEAD`: `picks.jsonl` 629 rijen VOLLEDIG, "
+            "`context-log.jsonl` 2853 VOLLEDIG, `calibration.jsonl` 9931 VOLLEDIG, `coverage.json` "
+            "339 bladpaden VOLLEDIG, `shadow.jsonl` 2411 met VIER ontbrekend en `source-health.json` "
+            "483 met VIJFTIEN ontbrekend. BEIDE UITZONDERINGEN ZIJN BEKEND EN OPNIEUW PER RECORD "
+            "NAGEREKEND in plaats van overgenomen uit het rapport van gisteren: de vier kale "
+            "`shadow-2026-10-03-c-*`-rijen (Canada – Peru, Croatia – England, Switzerland – "
+            "Slovenia, Estonia – Luxembourg) zijn op 7 nov 2026 met opzet verwijderd omdat elke rij "
+            "er twee keer in stond, en §3 Stage -2 zegt met zoveel woorden ze bij een merge NIET "
+            "aan te vullen — nagerekend: de kale vorm komt 0x voor op HEAD en alle vier de "
+            "`-p8-0`-varianten staan er; de vijftien `source-health`-bladpaden staan alle vijftien "
+            "op HEAD, één nestlaag dieper dan het padgewijze oordeel van `branchaudit` kijkt "
+            "(`detail_history`, `history`, `last_run_run_a_history`), en dat is per pad met een "
+            "eigen bladpad-uitlezing over het hele bestand nagegaan. EN PER BESTAND IS DE NIEUWSTE "
+            "VERSIE GECONTROLEERD: voor alle bestanden in `scripts/` en `prompts/` is de laatste "
+            "wijzigingsdatum op élke tak vergeleken met die op HEAD en alleen gemeld als de blob "
+            "óók verschilt. Er is één treffer en die is een bekend besluit: `scripts/oddspapi.py` "
+            "staat op elf oude takken en is op 30 aug 2026 verwijderd na de overstap naar het "
+            "20K-creditplan. ER VIEL DUS NIETS TE MERGEN, en `picks.jsonl` bevatte geen openstaande "
+            "pick van een run die op een andere tak nooit is afgewikkeld: de twee open picks van "
+            "Stage 0 stonden beide op `main` zelf. De regels in `prompts/` zijn ná die controle "
+            "gelezen, zoals §3 Stage -2 eist."
+        ),
+        "DE_BRONNEN_EN_WAT_DAT_VANDAAG_KOST": (
+            "`api_check.py`: The Odds API OK (20000 credits over, 0 verbruikt deze maand — het "
+            "budget is op 1 december teruggezet — en 32 van de 34 sportkeys van de repo actief "
+            "vandaag). NIET ACTIEF waren `soccer_belgium_first_div` (Belgian Pro League, tweede dag "
+            "op rij) en `soccer_italy_coppa_italia` (Coppa Italia); geen van beide competities heeft "
+            "vandaag een duel op de runlijst, dus het kost deze run niets en het staat hier als "
+            "boekhouding. API-Football is overgeslagen omdat `API_FOOTBALL_KEY` niet is gezet, en "
+            "dat is een BESLUIT van de gebruiker van 27 sep 2026 en geen storing of actiepunt (§3). "
+            "GEEN ENKELE SLEUTEL IS AFGEWEZEN. FOTMOB LEVERDE DEZE RUN ALLES: 1 van 1 "
+            "wedstrijdcontext, drie competitiestanden (Premier League twee seizoenen plus de "
+            "Championship voor de omrekening), beide daglijsten en de drie afwikkelingsdaglijsten "
+            "(585 duels geïndexeerd), zonder één fout — dat is de bron waarvan §3 punt 3 zegt dat "
+            "zijn uitval vooraan in de notificatie hoort, en hij staat overeind. UNDERSTAT LIGT "
+            "VOOR DE DERTIENDE RUNDAG OP RIJ ERUIT (`getLeagueData/EPL/2026` geeft 26719 bytes HTML "
+            "in plaats van JSON, byte-identiek aan gisteren), EN VANDAAG KOST DAT MEER DAN "
+            "GISTEREN: de enige competitie die speelt is juist één van de vijf die Understat dekt, "
+            "dus de tweede onafhankelijke xG-bron van §4 ontbreekt bij 1 van de 1 doorgerekende "
+            "duels. HET TIER IS ER NIET DOOR GERAAKT — het duel is `LIGHT` door de "
+            "promovendi-omrekening en niet door een ontbrekende kansbron. Wat verder dicht blijft is "
+            "onveranderd en bekend: fbref, Forebet, FootyStats, PredictZ en whoscored achter "
+            "Cloudflare. Drie actieve sportkeys kent de repo niet: 3. Liga (GER), Copa del Rey (ESP "
+            "— de repo kent hem wél als competitie, id 138, maar hij valt tot 1 januari buiten de "
+            "runlijst) en de UEFA Nations League (Run C)."
+        ),
+    }
