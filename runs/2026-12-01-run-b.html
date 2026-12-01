@@ -1,0 +1,602 @@
+<title>Run B — dinsdag 1 december 2026</title>
+<style>
+:root{
+  --ground:#EBEEF2; --surface:#FFFFFF; --surface-2:#F4F6F9;
+  --ink:#141A21; --ink-2:#3D4854; --muted:#68737F; --line:#D3DAE2; --line-soft:#E3E8EE;
+  --accent:#96620F; --accent-ink:#7A4F0B; --accent-wash:#F6EDDC;
+  --pos:#256B4E; --pos-wash:#E2EFE8;
+  --neg:#9E3B33; --neg-wash:#F6E5E3;
+  --hold:#5C6672; --hold-wash:#E7EBEF;
+  --shadow:0 1px 2px rgba(20,26,33,.06), 0 8px 24px -12px rgba(20,26,33,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+    --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+    --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+    --pos:#5FB48C; --pos-wash:#16281F;
+    --neg:#D77A70; --neg-wash:#2B1917;
+    --hold:#8B98A6; --hold-wash:#1D252E;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+  --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+  --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+  --pos:#5FB48C; --pos-wash:#16281F;
+  --neg:#D77A70; --neg-wash:#2B1917;
+  --hold:#8B98A6; --hold-wash:#1D252E;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.prose{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif; font-size:1.02rem; line-height:1.62; color:var(--ink-2)}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+.wrap{max-width:920px; margin:0 auto; padding:0 20px 80px}
+section{margin-top:56px}
+h1,h2,h3{text-wrap:balance; margin:0}
+h2{font-size:1.5rem; font-weight:750; letter-spacing:-.018em}
+p{margin:0}
+.stack{display:flex; flex-direction:column}
+.g16{gap:16px}
+.measure{max-width:64ch}
+
+.eyebrow{font-size:.7rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent)}
+.sectionhead{display:flex; flex-direction:column; gap:6px; padding-bottom:16px; border-bottom:2px solid var(--ink); margin-bottom:24px}
+
+header{padding:44px 0 0}
+.masthead{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; padding-bottom:20px; border-bottom:1px solid var(--line)}
+.masthead h1{font-size:clamp(1.9rem,5vw,2.6rem); font-weight:800; letter-spacing:-.032em; line-height:1.05}
+.masthead .date{font-size:.95rem; color:var(--muted); font-weight:500}
+.verdict{margin-top:22px; font-size:clamp(1.15rem,2.9vw,1.42rem); line-height:1.42; font-weight:600; letter-spacing:-.014em; max-width:34ch}
+.verdict b{color:var(--accent-ink); font-weight:800}
+/* 18 nov 2026: `verdict` en de voorbeschouwingen gaan door `prose_blocks`, dus een witregel in de
+   prose is nu echt een alinea. Daarvoor liep alles in één <p> en stond er dus één lap tekst. */
+.verdict p{margin:0 0 .5em; font-size:inherit; line-height:inherit; font-weight:inherit; max-width:none}
+.verdict p:last-child{margin-bottom:0}
+.verdict strong{color:var(--accent-ink); font-weight:800}
+.verdict h3{margin:.7em 0 .3em; font-size:.8em; letter-spacing:-.01em}
+/* De kopjes in een voorbeschouwing (§6c, besluit gebruiker 18 nov 2026: kopjes in plaats van een
+   lap tekst). Ze staan in de tekst zelf en zijn iets anders dan de twee kopjes die `bet_data`
+   boven de gegevensblokken zet. */
+.why .prose-kop{margin:14px 0 -2px; font-size:.95rem; font-weight:700; letter-spacing:-.01em;
+  text-transform:none; color:var(--ink)}
+.why .prose-kop:first-child{margin-top:0}
+.why p.slot{color:var(--muted); font-size:.92rem}
+
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; margin-top:30px}
+.fact{background:var(--surface); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.fact .v{font-size:1.5rem; font-weight:780; letter-spacing:-.03em}
+.fact .l{font-size:.74rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.fact .s{font-size:.66rem; color:var(--muted); font-weight:500}
+
+.bet{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+.bet + .bet{margin-top:20px}
+.bet-top{padding:20px 22px 18px; display:flex; flex-wrap:wrap; gap:14px 20px; align-items:flex-start; justify-content:space-between}
+.bet-id{display:flex; flex-direction:column; gap:5px; min-width:min(100%,260px)}
+.bet-meta{font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.03em; text-transform:uppercase}
+.bet-match{font-size:1.22rem; font-weight:760; letter-spacing:-.02em; line-height:1.25}
+.bet-pick{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:4px;
+  background:var(--accent-wash); color:var(--accent-ink); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:5px 11px; border-radius:6px; font-size:.9rem; font-weight:700}
+.price{text-align:right; display:flex; flex-direction:column; gap:2px; margin-left:auto}
+.price .odds{font-size:2.1rem; font-weight:800; letter-spacing:-.04em; line-height:1}
+.price .book{font-size:.8rem; color:var(--muted); font-weight:600}
+/* 28 nov 2026 — de bruto koers bij een beurskoers (§5 eist beide getallen). Zie exchange_note. */
+.price .book.exchange{font-weight:500; max-width:17rem; line-height:1.25; text-wrap:balance}
+
+.probrow{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft)}
+.prob{background:var(--surface-2); padding:13px 16px; display:flex; flex-direction:column; gap:2px}
+.prob .l{font-size:.72rem; color:var(--muted); font-weight:650; letter-spacing:.02em}
+.prob .v{font-size:1.28rem; font-weight:750; letter-spacing:-.025em}
+.prob.hl .v{color:var(--accent-ink)}
+
+.why{padding:18px 22px 22px; display:flex; flex-direction:column; gap:12px}
+.why h4{margin:0; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.ctx{margin:0; display:grid; gap:6px; font-size:.86rem}
+.ctx-row{display:grid; grid-template-columns:minmax(90px,max-content) 1fr; gap:10px}
+.ctx dt{font-weight:650; color:var(--ink-2)}
+.ctx dd{margin:0; color:var(--ink-2); overflow-wrap:anywhere}
+@media (max-width:520px){.ctx-row{grid-template-columns:1fr; gap:0}}
+/* De voetnoot onder de marktvorm-telling (17 okt 2026): kleiner dan de telling zelf, want ze
+   zegt wat de cijfers NIET zijn en hoort de telling niet te overschreeuwen. */
+.prose.micro{font-size:.78rem; color:var(--muted); margin:2px 0 0}
+.risk{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:650; color:var(--ink-2)}
+.dot{width:8px; height:8px; border-radius:50%; flex:none}
+.dot.med{background:var(--accent)} .dot.high{background:var(--neg)}
+
+.chip{display:inline-block; padding:3px 9px; border-radius:5px; font-size:.73rem; font-weight:700; white-space:nowrap}
+.chip.ok{background:var(--pos-wash); color:var(--pos)}
+/* De groene markering van §5: deze wedstrijd haalde alle poorten en zijn drempel, en alleen de
+   lengte van de lijst hield hem tegen (besluit van de gebruiker, 18 nov 2026). */
+tr.qualified{background:var(--pos-wash)}
+tr.qualified td{border-top-color:var(--pos)}
+tr.qualified .sl-match{color:var(--pos)}
+.chip.none{background:var(--hold-wash); color:var(--hold)}
+.chip.gap{background:var(--neg-wash); color:var(--neg)}
+.chip.low{background:var(--pos-wash); color:var(--pos)}
+.chip.med{background:var(--accent-wash); color:var(--accent-ink)}
+.chip.high{background:var(--neg-wash); color:var(--neg)}
+/* een getal onder de drempel: de reden dat de bet er niet is, dus visueel te vinden */
+.num.below{color:var(--neg); font-weight:600}
+
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.9rem; min-width:520px}
+th{text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700;
+   padding:11px 16px; background:var(--surface-2); border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:11px 16px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.comp{font-weight:640; white-space:nowrap}
+td.note{color:var(--ink-2); font-size:.86rem}
+
+/* Topselectie: de rangschikking van §5, zodat "welke zou ik spelen" een antwoord krijgt. */
+table.shortlist{min-width:640px}
+table.shortlist td{vertical-align:middle}
+td.rank{font-size:1.05rem; font-weight:700; color:var(--accent-ink); width:1%}
+.sl-match{display:block; font-weight:660; letter-spacing:-.01em}
+.sl-pick{display:block; font-size:.82rem; color:var(--muted); margin-top:3px}
+.wrap-callout{max-width:var(--measure, 68ch); margin:24px auto 0}
+
+.todo{display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.task{background:var(--surface); padding:16px 18px; display:flex; gap:14px; align-items:flex-start}
+.tick{width:22px; height:22px; border-radius:5px; border:2px solid var(--line); flex:none; margin-top:1px; display:grid; place-items:center; color:var(--muted); font-size:.72rem; font-weight:800}
+.tick.done{background:var(--pos-wash); border-color:var(--pos); color:var(--pos)}
+.task .body{display:flex; flex-direction:column; gap:4px}
+.task .t{font-weight:680; letter-spacing:-.008em}
+.task .d{font-size:.88rem; color:var(--ink-2)}
+.when{font-size:.74rem; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); padding:2px 8px; border-radius:4px; align-self:flex-start; margin-top:2px}
+.act{font-size:.87rem; margin-top:8px; padding:9px 12px; border-radius:7px; border-left:3px solid var(--line); background:var(--surface-2); color:var(--ink)}
+.act strong{font-weight:800}
+.act.you{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.you strong{color:var(--accent-ink)}
+.act.decide{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.me{border-left-color:var(--line); background:var(--surface-2); color:var(--muted)}
+.act.act-missing{border-left-color:var(--neg); background:var(--neg-wash); color:var(--neg)}
+
+.gloss{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.term{background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:6px}
+.term dt{font-weight:720; font-size:.95rem; letter-spacing:-.01em}
+.term dd{margin:0; font-size:.88rem; color:var(--ink-2); line-height:1.55}
+.term dd em{color:var(--muted); font-style:normal}
+
+.callout{border-left:3px solid var(--accent); background:var(--surface); padding:18px 20px; border-radius:0 10px 10px 0; display:flex; flex-direction:column; gap:10px}
+.callout.warn{border-left-color:var(--neg)}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+footer .disc{font-size:.92rem; color:var(--ink-2); font-style:italic; max-width:62ch}
+footer .meta{font-size:.78rem; color:var(--muted)}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="masthead">
+    <h1>Run B</h1>
+    <span class="date">dinsdag 1 december 2026 · gedraaid om 04:13 CET (dinsdag) — looptijd gemeten door progress.py, zie het runrapport. Geen onderbreking en geen hervatting: één sessie van begin tot eind.</span>
+  </div>
+
+  <div class="verdict"><p class="prose">Twee van mijn zeventien competities spelen vandaag, en die twee spelen bijna compleet: drieëntwintig wedstrijden in het venster waarin u kunt inzetten, twaalf in de English League One en elf in de League Two. Dat is precies het omgekeerde van gisteren, toen er vier wedstrijden over vier competities verspreid stonden. Een Engelse midweekronde zet de hele divisie op dinsdagavond, en eenentwintig van de drieëntwintig trappen om kwart voor negen af.</p>
+      <p class="prose"><strong>Er staan vandaag twee weddenschappen op de lijst, en u moet weten wat dat betekent.</strong> Geen van beide haalt de voordeelgrens die ik normaal aanhoud. Ik publiceer ze omdat mijn regels sinds september voorschrijven dat ik elke dag het beste toon wat ik heb gevonden, met eerlijk erbij hoe sterk dat is — niet dat ik zwijg tot er iets boven een grens uitkomt. Lees ze dus als <em>dit vond ik vandaag het sterkst</em>, niet als <em>hier zit geld</em>. De eerste, Gillingham tegen Swindon Town op meer dan tweeënhalve goal, staat op ruim zeven procentpunt voordeel waar ik acht wil zien. De tweede, Oxford United met een kwart goal achterstand mee, staat op bijna twaalf procentpunt — maar dat is een wedstrijd met zwakkere cijfers, en daar wil ik zestien zien.</p>
+      <p class="prose"><strong>Wat vandaag opvalt is iets anders, en het zit in de kalender van deze twee divisies.</strong> Elf van de drieëntwintig ploegen stonden vorig seizoen niet in de stand van de divisie waarin ze nu spelen: ze zijn gepromoveerd of gedegradeerd. Dat is de grootste groep omrekeningen die ik tot nu toe op één dag heb gehad. Voor zes van die elf lukt het omrekenen en komt de wedstrijd op mijn zwakkere datalabel uit; voor vijf lukt het niet en reken ik de wedstrijd helemaal niet door. Die vijf vallen om twee verschillende redenen weg en dat onderscheid staat onder &#x27;Wat ik heb bekeken&#x27;.</p>
+      <p class="prose"><strong>En er is één poort die vandaag vrijwel de hele dag bepaalt.</strong> Van de 274 selecties die ik over alle zes de markten heb doorgerekend, vielen er 209 af — ruim driekwart — omdat mijn twee rekenmethodes elkaar tegenspraken. Dat is een hoog aandeel, en het is geen storing: in deze twee divisies lopen de verwachte doelpunten en de thuis/uit-splitsing vaker uit elkaar dan in de grote competities. Het is wel de reden dat er van een volle speelronde maar twee regels overblijven.</p></div>
+
+  <div class="facts">
+    <div class="fact"><span class="v num">2</span><span class="l">bets gepubliceerd</span></div>
+    <div class="fact"><span class="v num">23</span><span class="l">wedstrijden bekeken</span></div>
+    <div class="fact"><span class="v num">2</span><span class="l">competities actief</span></div>
+    <div class="fact"><span class="v num">0</span><span class="l">wedstrijden afgekapt</span></div>
+    <div class="fact"><span class="v num">264 / 299 / 66</span><span class="l">record tot nu toe</span><span class="s">(winst / verlies / inzet terug)</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Het antwoord</span>
+    <h2>De 2 bets</h2>
+  </div>
+  <div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">English League Two · aftrap 20:45</span>
+        <span class="bet-match">Gillingham – Swindon Town</span>
+        <span class="bet-pick">Over 2.5</span>
+      </div>
+      <div class="price">
+        <span class="odds num">1.77</span>
+        <span class="book">bij The Odds API</span>
+        <span class="book exchange">Matchbook, beurs: 1.79 bruto / 1.7742 na 2% commissie</span>
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">56,4%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">63,6%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+7,2</span></div>
+    </div>
+    <div class="why">
+      <p class="prose"><strong>Wat ik van deze wedstrijd verwacht.</strong> Gillingham en Swindon Town staan dicht bij elkaar in de onderste helft van de League Two, en in dat soort duels wordt zelden gecontroleerd gevoetbald. Mijn eerste rekenmethode komt op drie en een vijfde doelpunt uit, de tweede op bijna drie en een half. Dat ze het hier met elkaar eens zijn is op deze speeldag de uitzondering: bij ruim driekwart van alles wat ik vandaag heb doorgerekend spraken die twee methodes elkaar tegen, en dan laat ik de weddenschap zitten. De markt prijst iets onder zesenvijftig procent kans op drie of meer doelpunten, ik kom op bijna vierenzestig procent. De beste prijs staat bij een beurs en is al verrekend met de commissie van twee procent die u daar betaalt.</p>
+      <p class="prose"><strong>Waarom Gillingham het zwaarste argument is.</strong> Hun wedstrijden leveren dit seizoen bijna drie doelpunten per keer op, en in de laatste vijf duels liep dat op naar bijna vier: 1-4, 2-1, 0-2, 3-3 en 2-1. Ze maken evenveel als ze weggeven, vijfentwintig voor en vijfentwintig tegen in zeventien wedstrijden, en de nul houden ze bijna nooit. Vier keer in zeventien duels bleef hun doel leeg. Een ploeg die zowel scoort als lek is, levert hoge uitslagen op, en dat is waar deze weddenschap op rust.</p>
+      <p class="prose"><strong>Waar de cijfers mij tegenspreken, en dat moet u weten.</strong> Swindon Town speelt uit juist lage wedstrijden. Acht uitduels dit seizoen, daarvan drie met drie of meer doelpunten, en gemiddeld nog geen twee doelpunten per keer. Over het hele seizoen zitten ze op acht van zeventien boven de lijn, dus ongeveer de helft. En ook bij Gillingham thuis is het vier van acht, opnieuw de helft. De doelpuntentelling steunt deze weddenschap dus van één kant en niet van de andere. Mijn model weegt beide reeksen samen met de verwachte doelpunten per ploeg en komt dan op bijna vierenzestig procent, maar u leest hier de spreiding achter dat ene getal.</p>
+      <p class="prose"><strong>Hoe sterk dit werkelijk is.</strong> Deze weddenschap haalt mijn eigen ondergrens voor stevige data niet: ik wil daar acht procent voordeel zien en het is er ruim zeven. Op een dinsdag publiceer ik de twee sterkste wedstrijden van de dag met daarbij hoe sterk ze zijn, en van die twee is dit de stevigste. Ik claim hier dus geen gevonden voordeel; ik laat zien wat ik van drieëntwintig wedstrijden het best onderbouwd vond. Er zijn geen blessures of schorsingen die één kant raken, beide ploegen hebben ruim drie dagen rust gehad, en er wordt gewoon in Priestfield Stadium gespeeld.</p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>dinsdag 17 maart 2026</dt><dd>Gillingham <strong>0–2</strong> Swindon Town · 2 doelp.</dd></div><div class="ctx-row"><dt>donderdag 1 januari 2026</dt><dd>Swindon Town <strong>2–0</strong> Gillingham · 2 doelp.</dd></div><div class="ctx-row"><dt>zaterdag 26 april 2025</dt><dd>Gillingham <strong>1–1</strong> Swindon Town · 2 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zaterdag 26 oktober 2024</dt><dd>Swindon Town <strong>1–1</strong> Gillingham · 2 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>dinsdag 13 februari 2024</dt><dd>Gillingham <strong>2–2</strong> Swindon Town · 4 doelp. · beide scoorden</dd></div></dl>
+      <p class="prose micro">Over deze 5 duels: gemiddeld 2,4 doelpunten, en in 3 van de 5 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Gillingham</dt><dd>laatste 5: boven 2,5 in 4/5, gem. 3,80 · dit seizoen: boven 2,5 in 10/17, gem. 2,94 · thuis dit seizoen: boven 2,5 in 4/8, gem. 2,88 · vorig seizoen: boven 2,5 in 21/46, gem. 2,72</dd></div><div class="ctx-row"><dt>Swindon Town</dt><dd>laatste 5: boven 2,5 in 2/5, gem. 2,40 · dit seizoen: boven 2,5 in 8/17, gem. 2,41 · uit dit seizoen: boven 2,5 in 3/8, gem. 1,88 · vorig seizoen: boven 2,5 in 29/46, gem. 2,80</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Gillingham</dt><dd>zaterdag 28 november uit tegen Salford City (1–2) — League Two · dan dinsdag 8 december uit tegen Stevenage — EFL Trophy - 2nd Round</dd></div><div class="ctx-row"><dt>Swindon Town</dt><dd>zaterdag 28 november thuis tegen Chesterfield (0–2) — League Two</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Gillingham</dt><dd>geen uitvallers bekend · vorm LWLDW (7 pt uit 5) · 3,2 dagen rust</dd></div><div class="ctx-row"><dt>Swindon Town</dt><dd>selectiewaarde € 1,9 mln · geen uitvallers bekend · vorm LLLLL (0 pt uit 5) · 3,2 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>Priestfield Stadium — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen kant om te benadelen</dd></div></dl>
+      <span class="risk"><span class="dot med"></span>Gemiddeld risico. Mijn zwakste doorrekening van deze weddenschap — als ik aan alle rekenknoppen de voor mij ongunstigste kant op draai — houdt nog bijna vier procentpunt voordeel over, dus hij kiepert niet om bij een andere aanname. Wat tegen zit: Swindon speelt uit laag, en een wedstrijd met exact twee doelpunten is verloren.</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">English League One · aftrap 20:45</span>
+        <span class="bet-match">Oxford United – Sheffield Wednesday</span>
+        <span class="bet-pick">Oxford United -0.25</span>
+      </div>
+      <div class="price">
+        <span class="odds num">1.93</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">51,8%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">63,7%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+11,9</span></div>
+    </div>
+    <div class="why">
+      <p class="prose"><strong>Wat deze weddenschap inhoudt.</strong> Oxford United met een kwart goal achterstand mee is een handicap die zich in twee helften laat lezen. Winnen ze, dan is de volledige inzet gewonnen. Spelen ze gelijk, dan krijgt u de helft van uw inzet terug en is de andere helft weg. Verliezen ze, dan bent u alles kwijt. Ik geef Oxford bijna vierenzestig procent op die uitkomst, waar de prijs van Pinnacle op bijna tweeënvijftig procent staat. Dat verschil van bijna twaalf punten is het grootste dat ik vandaag over drieëntwintig wedstrijden heb gevonden.</p>
+      <p class="prose"><strong>Waarom ik Oxford hoger inschat dan de markt.</strong> Mijn twee rekenmethodes wijzen hier dezelfde kant op, en dat is op deze speeldag ongebruikelijk. Op verwachte doelpunten kom ik op twee voor Oxford tegen bijna vijf kwart voor Sheffield Wednesday; op de thuis- en uitreeksen is het verschil nog groter, twee tegen driekwart. Oxford speelt thuis sterk: acht duels in The Kassam Stadium met vijftien doelpunten voor en zeven tegen. Hun seizoen levert bijna drie doelpunten per wedstrijd op, dus het is geen ploeg die krampachtig een voorsprong verdedigt.</p>
+      <p class="prose"><strong>Waarom dit tegelijk mijn onzekerste regel van de dag is.</strong> Beide ploegen zijn vorig seizoen uit de Championship gedegradeerd, en dat betekent dat ik voor béide de cijfers van vorig seizoen een niveau omlaag moet rekenen. Dat kan ik, met een factor die ik op de echte uitslagen van eerdere jaren heb gemeten, en ze vallen allebei binnen het bereik waarover die factor geldt. Maar een omgerekende ploeg ken ik nooit zo goed als een ploeg die gewoon in de stand staat, en daarom draagt deze wedstrijd mijn zwakkere datalabel. Voor dat label wil ik zestien procent voordeel zien en ik heb er bijna twaalf. Deze weddenschap haalt zijn eigen ondergrens dus ook niet.</p>
+      <p class="prose"><strong>Het signaal dat de andere kant op wijst.</strong> Op de vraag wie er wint zit ik verder van Pinnacle af dan bij welke andere wedstrijd van vandaag ook: hij geeft Oxford drieënveertig procent kans op de zege, ik ruim vijfenvijftig. Dat is bijna twaalf punten verschil, en mijn logboek zegt dat zo&#x27;n groot verschil met de scherpste aanbieder historisch vaker betekent dat ík ernaast zit dan hij. Hij kan iets over deze selecties in zijn prijs hebben verwerkt dat ik niet uit de cijfers kan halen. De opstelling was bij mijn rekenwerk nog niet bevestigd, en dat is de enige onbekende die vóór de aftrap nog kan veranderen. Blessures of schorsingen die één kant raken zijn er niet, en beide ploegen hebben dezelfde drie dagen rust gehad.</p>
+      <h4>Wat er eerder gebeurde</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>zaterdag 25 april 2026</dt><dd>Oxford United <strong>4–1</strong> Sheffield Wednesday · 5 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zaterdag 25 oktober 2025</dt><dd>Sheffield Wednesday <strong>1–2</strong> Oxford United · 3 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>zaterdag 12 april 2025</dt><dd>Sheffield Wednesday <strong>0–1</strong> Oxford United · 1 doelp.</dd></div><div class="ctx-row"><dt>zaterdag 14 december 2024</dt><dd>Oxford United <strong>1–3</strong> Sheffield Wednesday · 4 doelp. · beide scoorden</dd></div><div class="ctx-row"><dt>vrijdag 7 april 2023</dt><dd>Oxford United <strong>1–1</strong> Sheffield Wednesday · 2 doelp. · beide scoorden</dd></div></dl>
+      <p class="prose micro">Over deze 5 duels: gemiddeld 3,0 doelpunten, en in 4 van de 5 scoorden beide ploegen.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Oxford United</dt><dd>laatste 5: beide scoorden 3/5, gem. 3,20 · dit seizoen: beide scoorden 10/15, gem. 2,93 · thuis dit seizoen: beide scoorden 4/8, gem. 2,75 · vorig seizoen: speelde deze divisie niet</dd></div><div class="ctx-row"><dt>Sheffield Wednesday</dt><dd>laatste 5: beide scoorden 3/5, gem. 2,60 · dit seizoen: beide scoorden 9/17, gem. 2,76 · uit dit seizoen: beide scoorden 5/8, gem. 2,50 · vorig seizoen: speelde deze divisie niet</dd></div></dl>
+      <p class="prose micro">Geteld over de afgelopen competitieduels, dus zonder beker- en Europese wedstrijden — daarom kan dit afwijken van de vorm-reeks hieronder. Deze cijfers staan náást mijn berekening en zitten er niet in verwerkt.</p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Oxford United</dt><dd>dinsdag 24 november thuis tegen Tottenham Hotspur U21 (2–1) — EFL Trophy - Southern Group A · zaterdag 28 november uit tegen Luton Town (2–2) — League One · dan zaterdag 5 december uit tegen Peterborough United — League One · dan dinsdag 8 december thuis tegen Brentford U21 — EFL Trophy - 2nd Round</dd></div><div class="ctx-row"><dt>Sheffield Wednesday</dt><dd>dinsdag 24 november uit tegen Stevenage (0–0) — League One · zaterdag 28 november thuis tegen Reading (1–4) — League One</dd></div></dl>
+      <p class="prose micro">🇪🇺 = Europees duel. Twee wedstrijden ervoor en twee erna, voor zover de kalender ze geeft.</p>
+      <dl class="ctx"><div class="ctx-row"><dt>Oxford United</dt><dd>selectiewaarde € 6,1 mln · geen uitvallers bekend · vorm LWWWD (10 pt uit 5) · 3,2 dagen rust</dd></div><div class="ctx-row"><dt>Sheffield Wednesday</dt><dd>selectiewaarde € 9,0 mln · geen uitvallers bekend · vorm LWWDL (7 pt uit 5) · 3,2 dagen rust</dd></div><div class="ctx-row"><dt>Stadion</dt><dd>The Kassam Stadium — het eigen stadion van de thuisploeg</dd></div><div class="ctx-row"><dt>Opstelling</dt><dd>lastStarting11</dd></div><div class="ctx-row"><dt>Contextcontrole</dt><dd>geen materieel nadeel gemeten</dd></div></dl>
+      <span class="risk"><span class="dot high"></span>Hoog risico. De omrekening van twee gedegradeerde ploegen is mijn zwakste soort invoer, de opstelling was bij het rekenen nog niet bevestigd, en mijn zwakste doorrekening houdt nog zes en een half procentpunt over — ruim, maar een stuk minder dan de bijna twaalf die bovenaan staat. Bovendien zit ik hier het verst van de scherpste bookmaker af, en dat is historisch vaker een teken dat ík ernaast zit dan hij.</span>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Topselectie</span>
+    <h2>De beste 2 als u er maar een paar speelt</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Op maandag t/m donderdag houd ik maximaal
+  <strong>2</strong> bets in de topselectie. De volgorde is die van de score hieronder: het
+  voordeel in procentpunten maal de kans dat het lukt, en gehalveerd als de cijfers zwakker zijn.
+  Dat weegt een hogere trefkans dus zwaarder dan een paar procentpunt extra voordeel.
+  <strong>De score rangschikt, het risico waarschuwt</strong> — een bet kan bovenaan staan én hoog
+  risico zijn.</p>
+
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Bet</th><th class="num">Koers</th>
+        <th class="num">Mijn kans</th><th class="num">Voordeel</th>
+        <th class="num">Score</th><th>Risico</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Gillingham – Swindon Town</span>
+            <span class="sl-pick">Over 2.5 · English League Two · aftrap 20:45</span>
+          </td>
+          <td class="num">1.77</td>
+          <td class="num">63,6%</td>
+          <td class="num">+7.2</td>
+          <td class="num">4.60</td>
+          <td><span class="chip med">gemiddeld</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Oxford United – Sheffield Wednesday</span>
+            <span class="sl-pick">Oxford United -0.25 · English League One · aftrap 20:45</span>
+          </td>
+          <td class="num">1.93</td>
+          <td class="num">63,7%</td>
+          <td class="num">+11.9</td>
+          <td class="num">3.79</td>
+          <td><span class="chip high">hoog</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De dagelijkse top 2</span>
+    <h2>Mijn 2 beste, op twee manieren gerekend</h2>
+  </div>
+  <p class="prose measure" style="margin-bottom:22px">Op maandag t/m donderdag laat ik er 2 zien. De eerste
+  lijst is hoe ik het nu doe: ik trek van elke kansschatting af hoeveel ik er de afgelopen maand
+  structureel naast bleek te zitten. De tweede lijst is dezelfde dag zonder die aftrek — wat ik
+  vóór 5 september zou hebben gezien. <strong>De tweede lijst is geen advies.</strong> Ik houd hem
+  bij omdat ik wil kunnen nagaan of die aftrek klopt: alles wat er alleen daardoor uit valt, boek
+  ik mee in mijn logboek en reken ik af alsof ik het had gespeeld. Over een paar weken zeggen de
+  cijfers wie er gelijk had.</p>
+
+  <h3 class="prose" style="margin:0 0 10px">Zoals ik het nu doe — hier komen de weddenschappen uit</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Wedstrijd en selectie</th><th class="num">Koers</th>
+      <th class="num">Mijn kans</th><th class="num">Voordeel</th><th>Status</th></tr></thead>
+      <tbody><tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Gillingham – Swindon Town</span>
+            <span class="sl-pick">Over/Under — Over 2.5 · English League Two · aftrap 20:45</span>
+          </td>
+          <td class="num">1.77</td>
+          <td class="num">63.6%</td>
+          <td class="num">+7.2</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET op rangorde — onder de lat van 8.0 pp (§5b)</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Oxford United – Sheffield Wednesday</span>
+            <span class="sl-pick">Asian Handicap — Oxford United -0.25 · English League One · aftrap 20:45</span>
+          </td>
+          <td class="num">1.93</td>
+          <td class="num">63.7%</td>
+          <td class="num">+11.9</td>
+          <td><span class="chip ok">gespeeld</span><br><span class="sl-pick">BET op rangorde — onder de lat van 16.0 pp (§5b)</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <h3 class="prose" style="margin:26px 0 10px">Zonder de correctie — puur ter vergelijking</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">#</th><th>Wedstrijd en selectie</th><th class="num">Koers</th>
+      <th class="num">Mijn kans</th><th class="num">Voordeel</th><th>Status</th></tr></thead>
+      <tbody><tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Newport County – Walsall</span>
+            <span class="sl-pick">Asian Handicap — Walsall +0.25 · English League Two · aftrap 20:45</span>
+          </td>
+          <td class="num">1.81</td>
+          <td class="num">67.5%</td>
+          <td class="num">+12.2</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">underdog-kant onder de ondergrens (poort 8)</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Mansfield Town – Stockport County</span>
+            <span class="sl-pick">Asian Handicap — Mansfield Town +0.75 · English League One · aftrap 20:45</span>
+          </td>
+          <td class="num">1.87</td>
+          <td class="num">63.3%</td>
+          <td class="num">+9.8</td>
+          <td><span class="chip">geen bet</span><br><span class="sl-pick">underdog-kant onder de ondergrens (poort 8)</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:14px">Geen van deze zou ook zonder de correctie een weddenschap zijn geweest. Over de hele run
+  gaat het om <strong>0</strong> mogelijkheden die alleen op de correctie
+  strandden; die staan allemaal in mijn logboek.</p>
+</section>
+<div class="wrap-callout"><div class="callout"><p class="prose">Er viel vandaag geen volwaardige weddenschap buiten de lijst. Op dinsdag zijn er twee plekken en er waren precies twee regels, dus de lengte van de lijst heeft niets tegengehouden. De reeks waarmee ik bijhoud wat die lengte kost blijft daarmee op zesendertig gevallen staan, waarvan vijfendertig afgerekend met zeventien winnaars en ruim vijftien procent winst. U wilde bij honderd afgerekende gevallen opnieuw kijken; het zijn er vijfendertig, dus die vraag komt vandaag niet aan de orde.
+
+Wat er wél net naast viel, staat in de rangschikking hieronder. De twee sterkste daarvan zijn allebei door dezelfde rem tegengehouden: Walsall met een kwart goal mee bij Newport County (ruim dertien procentpunt voordeel) en Mansfield Town met driekwart goal mee tegen Stockport County (bijna tien). Beide staan op de kant die de markt de mindere ploeg vindt, en dat is precies de kant waar mijn logboek zegt dat ik structureel te optimistisch ben. Zonder die rem zouden dit de twee regels van vandaag zijn geweest — ze staan bovenaan mijn tweede ranglijst, die laat zien wat ik zónder mijn correcties zou hebben gezien.</p></div></div>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Net niet</span>
+    <h2>Wat er wél in beeld was</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Kandidaten die een echt voordeel lieten zien
+  en alsnog zijn afgewezen. De grens ligt sinds 31 augustus op <strong>8,0 procentpunt</strong>
+  (16,0 als de cijfers zwakker zijn), verhoogd van 3,0 omdat alles daaronder over 179 afgerekende
+  weddenschappen geld bleek te kosten.
+  Staat er in één rij een hoog én een laag getal, dan zijn twee rekenmethodes het oneens over
+  dezelfde wedstrijd — en dan hoort er geen bet uit te komen.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Wedstrijd</th><th>Selectie</th><th>xG-model</th><th>2e methode</th>
+        <th>zwakste stand</th><th>Valt af op</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Leyton Orient – Peterborough United<br><span class="note">English League One</span></td><td><span class="note">1X2 — 2 (Peterborough United wint)</span><br><span class="note">koers 3.30</span></td><td class="num">+5,5 pp</td><td class="num below">-0,4 pp</td><td class="num">+3,5 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Mansfield Town – Stockport County<br><span class="note">English League One</span></td><td><span class="note">BTTS — Beide ploegen scoren — ja</span><br><span class="note">koers 1.69</span></td><td class="num below">+1,3 pp</td><td class="num">+6,3 pp</td><td class="num below">+0,8 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Notts County – AFC Wimbledon<br><span class="note">English League One</span></td><td><span class="note">Over/Under — Over 2.25</span><br><span class="note">koers 1.82</span></td><td class="num below">+0,6 pp</td><td class="num">+25,7 pp</td><td class="num below">+0,4 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+<tr><td class="comp">Accrington Stanley – Crewe Alexandra<br><span class="note">English League Two</span></td><td><span class="note">Over/Under — Over 2.5</span><br><span class="note">koers 2.06</span></td><td class="num">+3,2 pp</td><td class="num below">-0,3 pp</td><td class="num">+3,2 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Grimsby Town – Colchester United<br><span class="note">English League Two</span></td><td><span class="note">Over/Under — Over 3</span><br><span class="note">koers 1.96</span></td><td class="num">+9,9 pp</td><td class="num below">-13,0 pp</td><td class="num">+5,1 pp</td><td><span class="chip gap">tweede rekenmethode is het oneens</span></td></tr>
+<tr><td class="comp">Oldham Athletic – Bristol Rovers<br><span class="note">English League Two</span></td><td><span class="note">1X2 — 1 (Oldham Athletic wint)</span><br><span class="note">koers 2.55</span></td><td class="num">+3,7 pp</td><td class="num">+19,0 pp</td><td class="num">+3,1 pp</td><td><span class="chip gap">voordeel te klein</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Actie</span>
+    <h2>Wat er nog moet gebeuren</h2>
+  </div>
+  <p class="prose">Van deze punten is er <strong>geen enkele</strong> iets voor jou — het is allemaal werk voor mij in een volgende run. Ze staan er zodat je kunt zien waar ik mee bezig ben, niet omdat er iets van je gevraagd wordt.</p>
+  <div class="todo">
+    <div class="task">
+      <span class="tick">1</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: voor ploegen die uit de National League komen kan ik niets omrekenen, en dat blijft zo</span>
+        <span class="d">Cheltenham Town tegen Rochdale en York City tegen Shrewsbury Town heb ik niet doorgerekend. Rochdale en York City zijn van onder de League Two ingestroomd, uit de National League, en voor dat niveau heb ik geen gemeten overgang én geen stand bij mijn bron. Er is dus niets om van om te rekenen. Dit is dezelfde soort grens als bij de Kroatische tweede divisie: niet &#x27;nog niet gemeten&#x27; maar niet meetbaar op deze bron. Wie dit ooit wil oplossen heeft een andere bron voor de National League nodig, geen regel in mijn code. Ik vul hier geen gemiddelde factor in — dat zou het gat dichten en precies de fout zijn die mijn regels verbieden.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets. Ik meld het omdat het vandaag twee wedstrijden kostte, niet omdat er iets te beslissen valt.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">2</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: de kant waar ik op speel blijft de kant waar ik verlies, en ik meet door zonder iets te verzetten</span>
+        <span class="d">Mijn weddenschappen op weinig doelpunten staan met honderdeenenzestig afgerekende gevallen op zeventien en een half procent verlies, en dat is de enige reeks in mijn logboek die statistisch niet meer als toeval te lezen is. In de wedstrijden waar ik werkelijk op weinig doelpunten speelde vielen er gemiddeld twee derde goal méér dan ik verwachtte. Vandaag staat er geen enkele weddenschap op die kant, en de Pinnacle-toets wijst zelfs de andere kant op — zie &#x27;Wat mij vandaag opviel&#x27;. Dat is één dag en ik verzet er niets op.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets; ik blijf dit elke run meten en kom pas bij u terug met een voorstel als ik een oorzaak kan aanwijzen in plaats van een patroon.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">3</span>
+      <span class="body">
+        <span class="t">Niets van u nodig: mijn kansschatting blijft slechter dan die van de bookmaker, en dat staat zo in het rapport</span>
+        <span class="d">Over 563 afgerekende weddenschappen verwachtte ik 339 winnaars en werden het er 264. Mijn kansschatting is op de gangbare maat 0,262 en die van de markt 0,244 — lager is beter, dus de bookmaker schat scherper dan ik, en in zijn getal zit zijn eigen winstmarge nog. Zolang die regel zo staat is elk voordeel dat ik meet eerder mijn eigen fout dan een fout van de markt. Dat is geen defect dat ik kan repareren met strengere filters; het is de reden dat de twee regels van vandaag als &#x27;het sterkste wat ik vond&#x27; op de lijst staan en niet als een tip. Mijn rendement over alles staat op vijf procent verlies.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Doe hier niets. Lees het als de maatstaf waartegen u de twee regels van vandaag moet wegen.</span>
+        
+      </span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De belangrijkste bevinding</span>
+    <h2>De scherpste aanbieder van de markt vindt mijn wedstrijden juist dóelpuntrijker dan ik — en dat is de goede kant op</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Ik meet elke run mijn eigen kansen tegen die van Pinnacle. Dat is geen aanbieder waar u speelt en zijn prijs gaat nooit in mijn rekenwerk; het is een ijkpunt. Pinnacle rekent een veel kleinere opslag dan de rest — vandaag gemiddeld vier procent en driekwart — en wat er na aftrek daarvan overblijft is het best bruikbare publieke oordeel over een wedstrijd dat vrij te krijgen is.</p>
+    <p class="prose">Mijn hardnekkigste zwakke plek zit op weddenschappen op wéinig doelpunten. Mijn logboek zegt dat ik juist daar structureel verlies, en de meting erachter wijst in één richting: ik zet de kans op weinig doelpunten te hóog in. Dat is ook de reden dat er sinds oktober een extra rem op die kant staat.</p>
+    <p class="prose">Vandaag wijst de Pinnacle-toets de andere kant op, en duidelijk. Over achttien wedstrijd-lijnparen zit mijn kans op weinig doelpunten gemiddeld tweeënhalf procentpunt ónder die van Pinnacle, en bij slechts vijf van de achttien zit ik erboven. In de twee scherpste gevallen — Grimsby Town tegen Colchester United en Oldham Athletic tegen Bristol Rovers — zit ik negen tot vijftien procentpunt lager. Mijn model verwacht in deze twee divisies dus méér doelpunten dan de scherpste bookmaker, niet minder.</p>
+    <p class="prose"><strong>Lees dit niet als 'de scheefstand is weg'.</strong> Het is één dag, achttien paren, en mijn eigen regels eisen ongeveer dertig afgerekende gevallen voordat ik een reeks mag lezen. Wat het wel is: een waarneming die niet past bij het patroon van de afgelopen maanden, en die het vermelden waard is omdat ze uit dezelfde richting komt als de niveaucorrectie die u op 2 november heeft ingevoerd. Ik verzet hier vandaag niets op.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Ook uit deze run</span>
+    <h2>Driekwart van alles viel af op dezelfde poort, en dat zegt iets over deze twee divisies</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Ik reken elke wedstrijd met twee losse methodes door. De ene gaat uit van verwachte doelpunten per ploeg, de andere van hoe een ploeg thuis en uit scoort en incasseert. Als die twee de markt niet dezelfde kant op verslaan, gaat de selectie eruit — niet omdat de een beter is, maar omdat ik dan niet weet welke ik moet geloven.</p>
+    <p class="prose">Vandaag haalde die poort 209 van de 274 selecties weg, ruim driekwart. Op een normale dag in de grote competities is dat de helft tot tweederde. Het verschil zit in de cijfers zelf: in de League One en League Two liggen de ploegen qua sterkte dicht bij elkaar en zijn de thuis- en uitreeksen kort, dus de twee methodes gaan vaker uit elkaar lopen. Bij Gillingham tegen Swindon Town is dat goed te zien: op het totaal aantal doelpunten zijn mijn twee methodes het eens (drie en een vijfde tegen bijna drie en een half verwachte goals), maar over wíe er wint spreken ze elkaar vierkant tegen — de ene maakt Gillingham de sterkste, de andere Swindon.</p>
+    <p class="prose">Dat verklaart ook waarom de enige weddenschap uit die wedstrijd op het doelpuntentotaal staat en niet op de uitslag. De poort heeft daar precies gedaan waarvoor hij bestaat.</p>
+    <p class="prose"><strong>Wat dit niet is:</strong> een reden om de poort te verzachten. Mijn schaduwlogboek houdt bij wat hij tegenhoudt, en over 372 afgerekende gevallen heeft hij me drie procent bespaard. Hij doet zijn werk.</p>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Dekkingsrapportage</span>
+    <h2>Wat er is bekeken, en wat niet</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Alle 17 competities uit de opdracht, elk met één status.</p>
+  <p class="prose measure" style="margin-bottom:14px">Vijftien competities van mijn lijst speelden vandaag niet. Dat is geen storing en geen gat in mijn dekking: een Engelse midweekronde valt op dinsdag en woensdag, en de rest van Europa speelt deze week vanaf donderdag. De Tsjechische, Kroatische, Hongaarse en Roemeense competities en de Keuken Kampioen Divisie komen later in de week; Eliteserien, Allsvenskan, MLS en de Braziliaanse Série A lopen op kalenderjaar en zitten aan het einde of net buiten hun seizoen.</p>
+  <p class="prose measure" style="margin-bottom:14px">Ik heb het langs drie onafhankelijke wegen nagetrokken, omdat een verkeerd competitienummer bij mijn databron geen foutmelding geeft maar gewoon nul wedstrijden — en nul wedstrijden ziet er op deze lijst doodnormaal uit. Eerst een eigen controle die voor alle drieëndertig competities in mijn kaartenbak de stand opvraagt, ook die van de competities die vandaag stil zijn: alle drieëndertig gaven een bruikbare stand. Daarna de twee dagkalenders van mijn hoofdbron. En ten slotte, per spelende competitie, de fixturepagina van een tweede, losse aanbieder: die gaf twaalf en elf wedstrijden, exact dezelfde aantallen.</p>
+  <p class="prose measure" style="margin-bottom:14px">Van de drieëntwintig wedstrijden heb ik er achttien werkelijk doorgerekend. Vijf niet, en dat komt in beide gevallen van ploegen die vorig seizoen een divisie hoger of lager speelden — zie hieronder per competitie. Mijn dagbudget van veertig wedstrijden bond niet: er is vandaag niets afgekapt.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Competitie</th><th>Status</th><th>Toelichting</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">English League One</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Twaalf wedstrijden, allemaal om kwart voor negen behalve Leyton Orient tegen Peterborough United (negen uur) en Reading tegen Doncaster Rovers (negen uur). Tien doorgerekend, twee niet.
+
+Zeven van de vierentwintig ploegen die vandaag in deze divisie spelen stonden vorig seizoen niet in deze stand. Leicester City, Sheffield Wednesday en Oxford United kwamen van boven, uit de Championship; Milton Keynes Dons, Notts County, Bromley en Cambridge United van onder, uit de League Two. Voor vijf van die zeven kan ik de cijfers van vorig seizoen omrekenen naar dit niveau, met een factor die ik op de echte uitslagen van eerdere jaren heb gemeten. Die wedstrijden krijgen dan mijn zwakkere datalabel — een omgerekende ploeg weet ik nooit zo goed als een ploeg die gewoon in de stand staat.
+
+Cambridge United tegen Leicester City reken ik niet door. Bij dat duel moeten béide ploegen worden omgerekend, en minstens een van de twee valt buiten het bereik waarover ik mijn factor heb gemeten. Dan kan ik niet zeggen hoe groot de fout is, en reken ik liever niet dan onbetrouwbaar — dat is een grens die ik met opzet dicht laat.</td></tr>
+        <tr><td class="comp">English League Two</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">Elf wedstrijden, allemaal om kwart voor negen. Acht doorgerekend, drie niet.
+
+Zes ploegen stonden vorig seizoen niet in deze stand: Rotherham United, Port Vale en Northampton Town kwamen uit de League One naar beneden, en Rochdale, Exeter City en York City zijn op een andere manier binnengekomen. Daar zit het verschil dat de drie overgeslagen wedstrijden verklaart.
+
+Chesterfield tegen Exeter City reken ik niet door omdat de omrekening buiten het gemeten bereik valt, net als bij Cambridge United hierboven; Crawley Town tegen Port Vale om dezelfde reden. Bij Cheltenham Town tegen Rochdale en York City tegen Shrewsbury Town is het iets anders: Rochdale en York City staan ook niet in de divisie erboven, want ze zijn van ónder de League Two ingestroomd — uit de National League. Voor dat niveau heb ik geen gemeten overgang, en ik heb er ook geen stand van. Er valt dus niets om te rekenen. Dat is geen openstaande klus maar een grens van mijn bron, en een factor verzinnen is precies wat ik niet doe.</td></tr>
+        <tr><td class="comp">2. Bundesliga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Allsvenskan</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Austrian Bundesliga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Croatian HNL</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Czech First League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Eliteserien</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Greek Super League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Hungarian NB I</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Keuken Kampioen Divisie</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">MLS</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Romanian SuperLiga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Segunda División</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Serie B</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Swiss Super League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+        <tr><td class="comp">Série A</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets op de kalender</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin:26px 0 14px">En dit zijn de <strong>21</strong> overige wedstrijden die ik heb bekeken, op geschiktheid gerangschikt in plaats van per competitie — de rechterkolom is dezelfde score waarmee ik de topselectie ordende. Geen daarvan is groen gemarkeerd: er was vandaag geen wedstrijd die alles haalde en alleen op de lengte van de lijst strandde. Een streepje in de rechterkolom betekent dat er niets te scoren was — geen bruikbare cijfers of geen prijzen, dus geen enkele doorgerekende selectie.</p>
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Wedstrijd</th><th>Beste mogelijkheid</th>
+        <th class="num">Score</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num rank">1</td><td><span class="sl-match">Newport County – Walsall</span><span class="sl-pick">English League Two · FULL</span></td><td class="note">Asian Handicap — Walsall +0.25 @ 1.81 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">8.98</td></tr><tr><td class="num rank">2</td><td><span class="sl-match">Mansfield Town – Stockport County</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Mansfield Town +0.75 @ 1.87 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">6.82</td></tr><tr><td class="num rank">3</td><td><span class="sl-match">Blackpool – Luton Town</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Blackpool +1 @ 1.95 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">4.28</td></tr><tr><td class="num rank">4</td><td><span class="sl-match">Barnsley – Wycombe Wanderers</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Barnsley +0.25 @ 1.82 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">3.87</td></tr><tr><td class="num rank">5</td><td><span class="sl-match">Grimsby Town – Colchester United</span><span class="sl-pick">English League Two · FULL</span></td><td class="note">Over/Under — Over 2.5 @ 1.61 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">3.69</td></tr><tr><td class="num rank">6</td><td><span class="sl-match">Oldham Athletic – Bristol Rovers</span><span class="sl-pick">English League Two · FULL</span></td><td class="note">Draw No Bet — DNB — Oldham Athletic @ 1.85 · viel af op <strong>voordeel te klein</strong> </td><td class="num">3.64</td></tr><tr><td class="num rank">7</td><td><span class="sl-match">Huddersfield Town – Stevenage</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Stevenage +1.25 @ 1.81 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">2.58</td></tr><tr><td class="num rank">8</td><td><span class="sl-match">Leyton Orient – Peterborough United</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Peterborough United +0.25 @ 2.00 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">2.16</td></tr><tr><td class="num rank">9</td><td><span class="sl-match">Notts County – AFC Wimbledon</span><span class="sl-pick">English League One · LIGHT</span></td><td class="note">Over/Under — Over 2.25 @ 1.82 · viel af op <strong>voordeel te klein</strong> </td><td class="num">1.96</td></tr><tr><td class="num rank">10</td><td><span class="sl-match">Burton Albion – Wigan Athletic</span><span class="sl-pick">English League One · FULL</span></td><td class="note">1X2 — 1 (Burton Albion wint) @ 3.06 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">1.80</td></tr><tr><td class="num rank">11</td><td><span class="sl-match">Plymouth Argyle – Bromley</span><span class="sl-pick">English League One · LIGHT</span></td><td class="note">Over/Under — Over 2.5 @ 1.70 · viel af op <strong>voordeel te klein</strong> </td><td class="num">1.70</td></tr><tr><td class="num rank">12</td><td><span class="sl-match">Accrington Stanley – Crewe Alexandra</span><span class="sl-pick">English League Two · FULL</span></td><td class="note">Over/Under — Over 2.5 @ 2.06 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">1.55</td></tr><tr><td class="num rank">13</td><td><span class="sl-match">Barnet – Rotherham United</span><span class="sl-pick">English League Two · LIGHT</span></td><td class="note">Asian Handicap — Rotherham United +1 @ 1.80 · viel af op <strong>staat op de mindere ploeg, en die kant staat scheef</strong> </td><td class="num">1.19</td></tr><tr><td class="num rank">14</td><td><span class="sl-match">Northampton Town – Fleetwood Town</span><span class="sl-pick">English League Two · LIGHT</span></td><td class="note">Draw No Bet — DNB — Fleetwood Town @ 1.95 · viel af op <strong>voordeel te klein</strong> </td><td class="num">1.13</td></tr><tr><td class="num rank">15</td><td><span class="sl-match">Reading – Doncaster Rovers</span><span class="sl-pick">English League One · FULL</span></td><td class="note">Asian Handicap — Doncaster Rovers +1 @ 2.04 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">0.42</td></tr><tr><td class="num rank">16</td><td><span class="sl-match">Bradford City – Milton Keynes Dons</span><span class="sl-pick">English League One · LIGHT</span></td><td class="note">1X2 — 1 (Bradford City wint) @ 2.16 · viel af op <strong>tweede rekenmethode is het oneens</strong> </td><td class="num">-0.09</td></tr><tr><td class="num rank">17</td><td><span class="sl-match">Cambridge United – Leicester City</span><span class="sl-pick">English League One · NONE</span></td><td class="note">omrekening buiten het gemeten bereik (conversion_in_range) — data_tier NONE </td><td class="num">—</td></tr><tr><td class="num rank">18</td><td><span class="sl-match">Cheltenham Town – Rochdale</span><span class="sl-pick">English League Two · NONE</span></td><td class="note">geen historie in deze divisie: degradant: &#x27;Rochdale&#x27; staat niet in de stand van League One (ENG) 2025/2026 </td><td class="num">—</td></tr><tr><td class="num rank">19</td><td><span class="sl-match">Chesterfield – Exeter City</span><span class="sl-pick">English League Two · NONE</span></td><td class="note">omrekening buiten het gemeten bereik (conversion_in_range) — data_tier NONE </td><td class="num">—</td></tr><tr><td class="num rank">20</td><td><span class="sl-match">Crawley Town – Port Vale</span><span class="sl-pick">English League Two · NONE</span></td><td class="note">omrekening buiten het gemeten bereik (conversion_in_range) — data_tier NONE </td><td class="num">—</td></tr><tr><td class="num rank">21</td><td><span class="sl-match">York City – Shrewsbury Town</span><span class="sl-pick">English League Two · NONE</span></td><td class="note">geen historie in deze divisie: degradant: &#x27;York City&#x27; staat niet in de stand van League One (ENG) 2025/2026 </td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:20px">Er is <strong>niets weggelaten wegens tijdgebrek</strong>: er mogen er 40 per run diep worden bekeken en het waren er 23.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Eerlijke stand</span>
+    <h2>Hoe het tot nu toe gaat</h2>
+  </div>
+  <div class="tablewrap" style="margin-bottom:22px">
+    <table>
+      <thead><tr><th>Afgewikkelde bet</th><th>Uitslag</th><th>Resultaat</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Espanyol – Getafe · BTTS: Beide ploegen scoren — nee (1,80) · Run A</td><td class="num">0–0</td><td><span class="chip ok">gewonnen</span></td></tr>
+        <tr><td class="comp">Casa Pia AC – Braga · Over/Under: Over 2,5 (2,02) · Run A</td><td class="num">1–1</td><td><span class="chip gap">verloren</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack g16 measure">
+    <div class="callout"><p class="prose">Er was vanochtend niets af te rekenen, en dat is geen overgeslagen stap. Mijn eigen ochtendrun van vandaag heeft om half drie de twee weddenschappen van gisteren afgewikkeld; wat er nu nog openstaat is van diezelfde run en trapt vanavond pas af. Tussen half drie en kwart over vier &#x27;s nachts is er geen wedstrijd afgelopen, dus er valt ook niets te lezen in uitslagen. Mijn weddenschapslogboek had geen enkele openstaande regel van een eerdere dag — dat heb ik nagekeken, want een regel die op een andere werktak is blijven liggen zou hier precies hetzelfde lijken.
+
+De twee logboeken die niet over weddenschappen gaan heb ik wél bijgewerkt, zoals elke run: in beide stond niets nieuws open. De controle waarop ik zie of dat bijwerken echt is gebeurd, staat op gisteren — de vorige rundag — en dus niets is blijven liggen.</p></div>
+    <div class="callout warn"><p class="prose"><strong>De cijferregel om op te letten.</strong> Er is één getal dat op termijn zegt of dit werkt: of mijn kansinschatting scherper is dan die van de bookmaker. Op dit moment is die van de bookmaker beter (0.244 tegen mijn 0.262 — lager is beter). Bij 563 wedstrijden is dat ruis, maar het is de goede meter, en hij staat nu in het rood.</p></div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De termen</span>
+    <h2>Wat al dat jargon betekent</h2>
+  </div>
+  <dl class="gloss">
+    <div class="term"><dt>Koers / odds</dt><dd>Wat je terugkrijgt per ingezette euro als je wint. Koers 2.48 betekent: 1 euro inzet levert 2,48 euro terug, dus 1,48 winst.</dd></div>
+    <div class="term"><dt>Kans van de bookmaker</dt><dd>De koers omgerekend naar een percentage. Koers 2.48 komt neer op 40,3% — zo vaak moet het gebeuren voordat die prijs eerlijk is. <em>In de repo heet dit “implied prob”.</em></dd></div>
+    <div class="term"><dt>Voordeel in procentpunten</dt><dd>Het verschil tussen mijn schatting en die van de bookmaker. Zeg ik 48,2% en hij 40,3%, dan is dat +7,9. Mijn lat ligt op 8 — 16 als de cijfers zwakker zijn — maar die lat snijdt sinds 20 september aan het eind: staan er meer kandidaten boven dan er plekken in de lijst zijn, dan is de lat de grens; staan er minder, dan vult de rangorde de lijst en is de lat een waarschuwing. Een bet onder de lat kan er dus staan, en dan zegt het risico erbij hoe hij gelezen hoort te worden. <em>In de repo: “edge_pp”, §5b.</em></dd></div>
+    <div class="term"><dt>Kansenkwaliteit (xG)</dt><dd>Hoeveel doelpunten een ploeg had “moeten” maken op basis van de kwaliteit van hun kansen. Betrouwbaarder dan de echte score, omdat geluk er grotendeels uit is.</dd></div>
+    <div class="term"><dt>De robuustheidstoets</dt><dd>Elke bet wordt zes keer doorgerekend met andere instellingen. Blijft het voordeel alleen bestaan bij één toevallige instelling, dan is het een rekenartefact en gaat de bet eruit.</dd></div>
+    <div class="term"><dt>De tweede methode</dt><dd>Naast het xG-model rekent een tweede berekening dezelfde wedstrijd door op wat de ploegen thuis en uit werkelijk scoorden. Alleen wat beide methodes bevestigen wordt gepubliceerd.</dd></div>
+    <div class="term"><dt>Marge eruit rekenen</dt><dd>Elke bookmaker rekent zijn winst in de koersen. Om eerlijk te vergelijken gaat die marge er eerst uit — anders lijkt elke bet slecht. <em>In de repo: “de-viggen”.</em></dd></div>
+    <div class="term"><dt>Volledig / beperkt / geen data</dt><dd>Hoeveel er bekend is over een wedstrijd. Bij “geen data” — meestal een net gepromoveerde club zonder historie — komt er per definitie geen bet, hoe mooi de koers ook is.</dd></div>
+    <div class="term"><dt>De kalibratiescore</dt><dd>Meet of iemands percentages op de lange duur kloppen. Lager is beter. Het punt is de vergelijking: is die van mij lager dan die van de bookmaker, dan voegt de analyse iets toe.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p class="disc">Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+  <p class="meta">Run B · dinsdag 1 december 2026 · 2 bets uit 23 wedstrijden · Mijn hoofdbron leverde alles wat ik nodig had en zonder één fout: de twee dagkalenders, de standen van beide spelende competities over twee seizoenen, plus de twee divisies erboven en eronder voor het omrekenen van op- en afgedaalde ploegen, de wedstrijdcontext van alle drieëntwintig wedstrijden, en de doelpuntenfrequenties van de achttien die ik heb doorgerekend. Van die drieëntwintig contextblokken waren er tweeëntwintig volledig genoeg voor mijn blessurelogboek.
+
+Mijn sleutelcontrole gaf groen: de prijzenbron werkt, er staan nog bijna twintigduizend opvragingen op de teller en het maandbudget is op 1 december teruggezet. Drieëndertig van de vierendertig competitiesleutels die ik ken waren vandaag actief; de enige die stil stond is de Belgische competitie, en die speelt vandaag niet op mijn lijst, dus het kostte niets. Beide spelende competities hadden een sleutel en kregen de volledige prijzeninkoop in één aanroep: zes opvragingen voor alle uitkomst- en doelpuntenmarkten, plus dertien losse voor de wedstrijden waar een voordeel in zicht kwam. Samen negentien van een dagplafond van driehonderdtweeëntwintig.
+
+De statistiekenbron die een abonnement vraagt is overgeslagen omdat u daar in september besloten heeft geen geld aan te geven. Dat is geen storing en geen openstaand punt. De tweede, onafhankelijke doelpuntenbron die ik voor vijf grote competities heb, dekt geen van de twee Engelse divisies van vandaag — dat is per ontwerp zo en niet een uitval.
+
+Het gratis marktgemiddelde van een tweede aanbieder gaf voor beide competities de volledige lijst, en diende vandaag ook als mijn onafhankelijke controle op de kalender: twaalf en elf wedstrijden, exact wat mijn hoofdbron zei. De beste prijs lag gemiddeld ruim zes procent boven dat marktgemiddelde. Wat onveranderd dicht blijft, zijn de sites die bots bewust weren; daar probeer ik niet langs.</p>
+</footer>
+
+</div>
