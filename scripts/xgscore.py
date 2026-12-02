@@ -30,15 +30,33 @@ HEADERS = {
                   "(KHTML, like Gecko) Chrome/126.0 Safari/537.36",
 }
 
+# GEREPAREERD 2 dec 2026 (Run A). `fetch_today()` gaf vanaf 20 sep 2026 NUL regels terug en dat
+# is tot vandaag als "bron levert niet" in `data/source-health.json` geboekt. De bron leverde wel:
+# de dagpagina had vandaag elf fixtureblokken, en vier van de zes patronen hieronder matchten nog
+# (tijd 11x, kans 11x, markering 33x, vertrouwen 11x). `_LINK_RE` en `_ODDS_RE` gaven 0.
+#
+# Oorzaak: xGscore heeft op beide elementen een `jsaction`-attribuut bijgeschreven, en beide
+# patronen ankerden op een aanhalingsteken met direct daarachter de `>`:
+#
+#     was:  href="/la-liga/real-sociedad-real-madrid/preview"><span>
+#     is:   href="/la-liga/real-sociedad-real-madrid/preview" jsaction="click:;"><span>
+#     was:  xgs-odds-format-decimal"><strong
+#     is:   xgs-odds-format-decimal" jsaction="mouseover:;click:;"><strong
+#
+# Eén wijziging bij de bron, twee gebroken selectors — en omdat `_parse` ALLE velden eist voordat
+# het een rij accepteert, viel elke rij stil weg. Niets klaagt bij een lege lijst: dezelfde stille
+# faalstand als het Serie B-id, `calibration.py settle` (§6b-5c) en de verhuisde BetExplorer-slug.
+# Beide patronen laten nu `[^>]*` toe tussen het aanhalingsteken en de `>`, zodat een volgend
+# attribuut ze niet opnieuw breekt.
 _BLOCK_SPLIT = "<xgs-category-forecast-fixture "
 _TIME_RE = re.compile(r'<div class="text-muted">\s*([\d:]+)\s*</div>')
 _LINK_RE = re.compile(
-    r'href="/([^/"]+)/([^/"]+)/preview"><span>([^<]+)</span>.*?<span>([^<]+)</span>', re.S)
+    r'href="/([^/"]+)/([^/"]+)/preview"[^>]*><span>([^<]+)</span>.*?<span>([^<]+)</span>', re.S)
 _MARK_RE = re.compile(
     r'<mark class="xgs-category-forecast-fixture_mark xgs-mark -medium( xgs-highlight-\w+)?"'
     r'[^>]*><strong[^>]*>\s*(\w+)\s*</strong>')
 _PROB_RE = re.compile(r'mr-6 mr-xxl-2[^"]*"[^>]*><strong[^>]*>\s*(\d+)%\s*</strong>')
-_ODDS_RE = re.compile(r'xgs-odds-format-decimal"><strong[^>]*>\s*([\d.]+)\s*</strong>')
+_ODDS_RE = re.compile(r'xgs-odds-format-decimal"[^>]*><strong[^>]*>\s*([\d.]+)\s*</strong>')
 _CONF_RE = re.compile(r'class="text-xs-tiny">(\d+)</small>')
 
 
