@@ -3001,6 +3001,29 @@ Elke run, ook een run met nul bets:
    `--since 2026-09-20`. Zie 6f; neem beide op in het runrapport. Dit is de enige controle die
    ziet of het scoregrid de vórm van een uitslag goed heeft en niet alleen de winnaar, en het is
    de reden dat handicapbets op de underdog met argwaan gelezen moeten worden.
+
+   **De eindstand wordt sinds 2 dec 2026 weggeschreven in plaats van elke run opnieuw
+   opgehaald, en dat hoef je niet apart aan te roepen.** Deze drie controles — `stats`,
+   `goalbias` en `gridfit.py measure` — haalden de eindstand van élke oude wedstrijd elke run
+   opnieuw op via `settling.DayIndex` → Fotmob. Op 2 december liep dat stuk: Fotmob gaf HTTP 401
+   en alle drie meldden **nul** duels waar ze de dag ervoor nog over 2712 rekenden, met als enige
+   toelichting "2834 wedstrijd(en) zonder bruikbare eindstand overgeslagen". Er was niets
+   verloren; de uitslagen stonden alleen nergens. `calibration.py settle` doet het andersom
+   (`won` gaat naar `data/calibration.jsonl`) en bleef daarom wél leesbaar — dat verschil is de
+   hele bevinding. `margins.attach_results` schrijft nu wat het vindt weg als `eindstand` naast
+   de lambdas in `data/run-state/`, alleen aanvullend en nooit overschrijvend, en gebruikt die
+   stand daarna zonder verzoek. Controleer het met `python3 scripts/margins.py selftest` (zes
+   controles, geen netwerk).
+
+   **Twee dingen om te weten bij het lezen van de reeks.** De reparatie haalt geen uitslag van
+   vóór 2 december terug: een stand die nooit is weggeschreven en niet meer op te halen is,
+   blijft weg. En `attach_results` probeert sinds diezelfde dag **drie** daglijsten in plaats van
+   één — de rundag, de dag erna, de dag ervoor — dezelfde volgorde als `settling._days_to_try` en
+   `calibration.py settle` sinds 3 okt 2026. Dat repareert dezelfde lek in een tweede script: 84
+   van de 2834 duels met een lambdapaar (69 MLS, 15 Série A) hebben een `kickoff_utc` op een
+   andere kalenderdag dan de rundag en waren met één daglijst onvindbaar. **De reeks groeit
+   daardoor met maximaal die 84 duels zodra de bron weer antwoordt; dat is een gat dat dichtgaat
+   en geen drift — noem het in het runrapport van de eerste run die het ziet.**
 5g. **Doelpuntenlogboek** → `python3 scripts/margins.py goalbias`, **elke run**, en neem de
    uitvoer op in het runrapport naast 5f. Toegevoegd 11 okt 2026 op verzoek van de gebruiker; zie
    6g voor de meting die eronder ligt. Dit is de enige controle die de doelpuntenkant **per
