@@ -146,6 +146,15 @@ KNOWN_COMPETITIONS: dict[str, tuple] = {
     "Danish Superliga (DEN)": ("extra", "DNK", "Superliga"),
     "Ekstraklasa (POL)": ("extra", "POL", "Ekstraklasa"),
     "Romanian SuperLiga (ROU)": ("extra", "ROU", "Superliga"),
+    # Toegevoegd 2 dec 2026 (Run B), op precies de dag dat deze bron de enige overgebleven
+    # onafhankelijke kansbron was en MLS en Brazilie de twee competities van de Run B-runlijst
+    # waren die speelden. De bestanden new/USA.csv en new/BRA.csv stonden al in EXTRA_FILES,
+    # maar er was geen ingang onder de runlijstnaam -- dus gaf competition_spec() stil None.
+    # Dezelfde stille faalvorm als de twee namen die Run A diezelfde ochtend repareerde.
+    # Gemeten bij het toevoegen: USA MLS 528 duels in seizoen 2026 t/m 29 nov, Brazil Serie A
+    # 370 duels t/m 29 nov. LET OP: de new/-bestanden hebben GEEN schoten, alleen uitslagen.
+    "MLS (USA)": ("extra", "USA", "MLS"),
+    "Série A (BRA)": ("extra", "BRA", "Serie A"),
 }
 
 #: Naamvarianten tussen de runlijsten / `data/coverage.json` en de tabel hierboven. Zoek een
