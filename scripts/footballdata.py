@@ -148,6 +148,57 @@ KNOWN_COMPETITIONS: dict[str, tuple] = {
     "Romanian SuperLiga (ROU)": ("extra", "ROU", "Superliga"),
 }
 
+#: Naamvarianten tussen de runlijsten / `data/coverage.json` en de tabel hierboven. Zoek een
+#: competitie daarom NOOIT met `KNOWN_COMPETITIONS.get(naam)` maar met `competition_spec(naam)`.
+#:
+#: Aanleiding, 2 dec 2026 (Run A). Op de dag dat Fotmob met HTTP 401 omviel en deze bron de enige
+#: overgebleven onafhankelijke kansbron was, gaf een opzoeking op de runlijstnaam voor TWEE
+#: competities stil `None`: `prompts/run-a.md` schrijft "Super Lig (TUR)" zonder trema en
+#: "Primeira Liga (POR)", terwijl deze tabel "Süper Lig (TUR)" mét trema en "Liga Portugal (POR)"
+#: schrijft. De data was er wel — 117 duels met schoten in T1, 107 in P1, beide t/m 30 nov — maar
+#: de dekkingstabel meldde "niet gedekt door deze bron".
+#:
+#: Het is exact dezelfde stille faalvorm als `oddsapi.NAME_ALIASES` (gerepareerd 21 nov 2026 voor
+#: dezelfde Turkse competitie, aan de prijskant) en als het Serie B-id: de sleutel bestond al, de
+#: naam waarmee ernaar werd gezocht niet. Niets klaagt; er staat alleen een competitie minder in
+#: de dekking dan er werkelijk te dekken was.
+NAME_ALIASES: dict[str, str] = {
+    "Super Lig (TUR)": "Süper Lig (TUR)",
+    "Primeira Liga (POR)": "Liga Portugal (POR)",
+    "Segunda Division (ESP)": "Segunda División (ESP)",
+    "League One (ENG)": "English League One (ENG)",
+    "League Two (ENG)": "English League Two (ENG)",
+}
+
+
+def _fold_competition(name: str) -> str:
+    """Kleine letters, zonder accenten en zonder dubbele witruimte — voor de laatste terugval."""
+    import unicodedata
+    folded = unicodedata.normalize("NFKD", name)
+    folded = "".join(c for c in folded if not unicodedata.combining(c))
+    return " ".join(folded.lower().split())
+
+
+def competition_spec(name: str) -> tuple | None:
+    """Waar deze competitie vandaan komt, of `None` als deze bron hem niet heeft.
+
+    Drie stappen: de naam zelf, daarna `NAME_ALIASES`, daarna een vergelijking zonder accenten
+    en zonder verschil in hoofdletters. Die derde stap vangt de variant die niemand heeft
+    opgeschreven; de tweede staat er om expliciet te maken welke varianten bekend zijn.
+    """
+    spec = KNOWN_COMPETITIONS.get(name)
+    if spec is not None:
+        return spec
+    alias = NAME_ALIASES.get(name)
+    if alias is not None:
+        return KNOWN_COMPETITIONS.get(alias)
+    target = _fold_competition(name)
+    for known, spec in KNOWN_COMPETITIONS.items():
+        if _fold_competition(known) == target:
+            return spec
+    return None
+
+
 #: Competities uit de twee runlijsten die deze bron NIET heeft. Expliciet, zodat een run niet
 #: elke keer opnieuw gaat zoeken. Nagetrokken 21 aug 2026.
 NOT_COVERED = (

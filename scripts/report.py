@@ -639,6 +639,18 @@ def bet_data(match: dict | None, pick: dict) -> str:
 
 def render_bets(picks: list[dict], prose: dict, labels: dict, state: dict | None = None) -> str:
     if not picks:
+        # `no_bets_note` in het prosebestand overschrijft de vaste tekst hieronder.
+        #
+        # Aanleiding, 2 dec 2026 (Run A). Die vaste tekst zegt "geen enkele wedstrijd haalde alle
+        # drempels", en dat is de gewone reden voor nul bets: er is gerekend en er kwam niets
+        # door. Op een dag dat de kansbron is omgevallen is er NIETS gerekend, en dan is die zin
+        # onwaar over de eigen run — dezelfde soort onware mededeling als `resumed_count` vóór
+        # 16 okt 2026. Hem rechtzetten door de pagina over te typen mag niet (§6c verbiedt dat
+        # met zoveel woorden), dus hoort de uitzondering hier te staan en niet in het rapport.
+        eigen = (prose.get("_run") or {}).get("no_bets_note") or prose.get("no_bets_note")
+        if isinstance(eigen, str) and eigen.strip():
+            return (f'<div class="callout"><p class="prose"><strong>Geen bets vandaag.</strong> '
+                    f'{esc(eigen.strip())}</p></div>')
         return ('<div class="callout"><p class="prose"><strong>Geen bets vandaag.</strong> '
                 'Geen enkele wedstrijd haalde alle drempels. Dat is een geldige uitkomst, geen '
                 'mislukte run — de lijst wordt niet aangevuld om hem voller te laten lijken.</p>'
