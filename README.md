@@ -39,6 +39,8 @@ scripts/
   fotmob.py             fixtures + team-xG ophalen, met caching per dag
   betexplorer.py        gratis 1X2-odds ophalen
   oddsapi.py            Over/Under en overige markten ophalen, credit-bewust
+  closing.py            slotkoersen per pick achteraf uit de momentopnames van The Odds API,
+                        met CLV tegen Pinnacle en de markt (Stage 0, sinds 3 dec 2026)
   xgscore.py            gepubliceerde 1X2-modelkansen van xgscore.io ophalen
   model.py              Poisson met Dixon-Coles-correctie + de robuustheidstest
   interleague.py        krachtsverschil tussen NATIONALE competities, gemeten op 2111 Europese

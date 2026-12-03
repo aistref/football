@@ -61,6 +61,7 @@ python3 scripts/calibration.py stats
 python3 scripts/margins.py goalbias
 python3 scripts/recalibrate.py show
 python3 scripts/gridfit.py measure
+python3 scripts/closing.py stats
 ```
 
 ## Wat het rapport moet bevatten
@@ -111,7 +112,10 @@ als de reeks de ~30 afgewikkelde gevallen van §6d haalt **en** het teken standh
 - **Je eigen afwezigheid is het gat dat niemand ziet.** Als Run D zelf niet draait, merkt niets
   dat op — dezelfde blinde vlek die Run C vijftien dagen onzichtbaar hield. Noem in élke
   notificatie over welke week het gaat, zodat een ontbrekende week opvalt.
-- **Slotkoersen zijn nog niet beschikbaar.** Er staat geen veld voor in `picks.jsonl`. Zolang dat
-  zo is, kan deze run niet meten of de prijs na publicatie jouw kant op bewoog, en blijft
-  rendement de enige uitkomstmaat — met de trage convergentie van rem 1. Als dat ooit verandert,
-  hoort het hier de eerste analyse te worden.
+- **Slotkoersen zijn er sinds 3 dec 2026.** Run A, B en C leggen in Stage 0 per pick een
+  `closing`-blok vast (`scripts/closing.py`, §3 Stage 0). Daarmee is dit de eerste analyse
+  geworden, zoals hier vooraf stond: zet `closing.py stats` in het rapport **direct na de
+  integriteit en vóór het rendement**, want de CLV convergeert veel sneller (rem 1). Lees hem pas
+  vanaf ~30 gevallen. Integriteit: een pick waarvan de aftrap meer dan een dag voorbij is en die nog
+  geen `closing`-blok heeft, betekent dat Stage 0 de stap heeft overgeslagen; meld dat als `LET OP`.
+  `meta.py` kent dit nog niet, dus doe deze controle met de hand tot het daar is ingebouwd.

@@ -1449,6 +1449,52 @@ Reken 1X2, Double Chance, Draw No Bet, O/U en BTTS af op de stand **na 90 minute
 blessuretijd** (§6d), ook al meldt de bron een latere eindstand. Blessuretijd telt dus gewoon mee —
 een doelpunt in de 90+4' is een doelpunt; wat niet meetelt is verlenging en strafschoppen. Zonder deze stap is de kwaliteit van de routine niet meetbaar.
 
+#### Slotkoersen vastleggen (toegevoegd 3 dec 2026, op verzoek van de gebruiker — geldt voor Run A, B en C)
+
+```bash
+python3 scripts/closing.py capture     # elke pick sinds CAPTURE_FROM zonder slotkoers, aftrap voorbij
+python3 scripts/closing.py stats       # CLV over de reeks, met t-waarde
+```
+
+**Waarom.** §9 noemt de slotkoers de snelste uitkomstmaat die deze repo kan hebben: vijftig bets met
+een slotkoers zeggen ongeveer evenveel als vijfhonderd bets rendement. Hij ontbrak niet door geld
+maar door een veld en een moment. The Odds API bewaart in het betaalde plan een momentopname per vijf
+minuten, dus Stage 0 haalt de dag erna de stand van één minuut vóór de aftrap op. Er is **geen extra
+run rond de aftrap** nodig.
+
+**Wat het doet.** Per pick zoekt het event op competitie + exacte aftraptijd, vraagt de markt van de
+pick op (bij AH en O/U met de alternatieve lijnen erbij, want Pinnacle sluit op één hoofdlijn) en
+schrijft een `closing`-blok in `data/picks.jsonl`: Pinnacle op **exact dezelfde lijn** met
+margevrije kans, de marktmediaan, de beursprijs, en `clv = odds × p_fair − 1`. Kosten: 11 tot 21
+credits per pick, gemeten op 3 dec 2026 (twee picks, 42 credits). Een volle zaterdag blijft ruim
+onder het standaardplafond van 400.
+
+**Regels:**
+
+1. **Draai het in élke run, na het afwikkelen.** Het pakt alle picks die nog geen slotkoers hebben,
+   ongeacht welke run ze publiceerde, net als `ledger.py open`. Twee runs op één dag kunnen elkaar
+   dus niet dubbel laten betalen: een pick met een `closing`-blok wordt overgeslagen.
+2. **Een status anders dan `ok` is een meting, geen storing.** `geen_sportkey` (Eerste Divisie,
+   Tsjechië, Kroatië, Hongarije, Roemenië, de meeste interlands), `geen_event`,
+   `geen_pinnacle_op_deze_lijn` en `geen_lijn` blijven staan zoals ze zijn. Niet opnieuw opvragen en
+   niet als actiepunt melden. Alleen `fout` (HTTP of quota) mag een volgende run opnieuw proberen:
+   verwijder dan het blok van die ene pick en draai `capture` nog eens.
+3. **Nooit terug in de analyse.** De slotkoers komt ná de beslissing. Hij meet de selectie en mag
+   nooit in `my_prob`, een poort, een drempel of `selection_score` terechtkomen — dat is §2 in zijn
+   zuiverste vorm. Wie er ooit een parameter op wil verzetten, legt dat eerst als besluit voor
+   (§9, rem 3).
+4. **Terugwerkend vastleggen is een besluit van de gebruiker.** `CAPTURE_FROM` staat op 1 dec 2026.
+   De oudere picks (625 stuks sinds aug) kosten ongeveer 11.000 credits; `capture --since` doet dat,
+   maar alleen op uitdrukkelijk verzoek.
+5. **In het runrapport**, onder "Afwikkeling": één regel met het aantal vastgelegde slotkoersen en
+   hun status, en per afgewikkelde pick de CLV naast de uitslag. Dat hoort bij de eerste vraag
+   hieronder: een bet die verliest met een CLV van +4% was een goede bet met pech, een bet die wint met
+   −6% was een slechte bet met geluk. Lees de reeks (`closing.py stats`) pas vanaf ~30 gevallen (§6d).
+6. **Voorbehoud bij Pinnacle.** The Odds API haalt Pinnacle van de publieke website, met mogelijke
+   vertraging. Een Pinnacle-prijs die langer dan 30 minuten vóór de aftrap is bijgewerkt, krijgt
+   `oud = true` en telt in `stats` niet mee voor de Pinnacle-CLV. De marktmediaan staat er altijd
+   naast als tweede maat.
+
 #### Kijk ook naar de uitslagen, niet alleen naar won/lost (toegevoegd 12 okt 2026, op verzoek van de gebruiker)
 
 **Afwikkelen is tot deze datum een boekhoudkundige stap geweest: koers, uitslag, vinkje, door.**
@@ -4220,6 +4266,11 @@ Artifact-link niet is vastgelegd. Dat is de verantwoording van deze run in één
    opgehaald, dicht bij de aftrap, en niet door een controlerun die een week later leest. Zolang
    er geen veld voor is, kan Run D niet meten of de prijs ná publicatie de goede kant op bewoog
    en blijft rendement de enige uitkomstmaat, met de trage convergentie hieronder.
+
+   **Bijgewerkt 3 dec 2026: dat veld is er nu.** Run A, B en C leggen de slotkoers vast in Stage 0
+   (`scripts/closing.py`, zie §3), niet dicht bij de aftrap maar achteraf uit de momentopnames
+   van The Odds API — dat bleek even goed en vraagt geen extra run. Run D blijft read-only en legt
+   zelf niets vast; hij leest `closing.py stats`.
 
 ### Wat Run D nooit doet
 
