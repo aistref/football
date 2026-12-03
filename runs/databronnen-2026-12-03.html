@@ -1,0 +1,361 @@
+<title>Databronnen en kosten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference document to scan and decide from
+   IDEA a journal article / buyer's guide: verdict first, then the evidence tables
+   PICTURE a price ladder on a log scale, every candidate placed at its monthly price, coloured by verdict
+   COLOUR white, ink #14110f, ultramarine #1d2bd8 for the advice, cool grey for rejected, amber for "test first"
+   TYPE Spectral 600 headings + Inter text
+   LAYOUT laptop: title and three figures on top, ladder full width below; phone: stacked, ladder rows compress */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f0);--soft:light-dark(#5b5f6b,#a3a6b6);--line:light-dark(#e3e4ea,#262838);--panel:light-dark(#f5f6f9,#151726);--blue:light-dark(#1d2bd8,#8d96ff);--amber:light-dark(#b25e00,#f0a34a);--grey:light-dark(#9aa0ab,#5c6072);--good:light-dark(#0f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.12;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:14px;max-width:34ch}
+h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;max-width:64ch;margin-top:16px}
+.meta{color:var(--soft);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:20px;margin-top:26px}
+.fig1{border-top:2px solid var(--ink);padding-top:10px}
+.fig1 b{display:block;font-family:Spectral,serif;font-size:clamp(30px,3.4vw,42px);line-height:1;font-weight:600}
+.fig1.blue{border-color:var(--blue)}.fig1.blue b{color:var(--blue)}
+.fig1 span{font-size:14px;color:var(--soft);display:block;margin-top:6px}
+.ladder{margin-top:30px;border-top:1px solid var(--line)}
+.lhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;padding-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grp{font-size:14px;font-weight:600;margin:16px 0 2px;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 6.2em;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row .n{overflow-wrap:anywhere}
+.row .p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:18px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--c);background:var(--c)}
+.dot.test{background:var(--bg)}
+.axis{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 6.2em;gap:12px;font-size:13px;color:var(--soft)}
+.axis .t{position:relative;height:20px}
+.axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.k-aan{--c:var(--blue)}.k-houd{--c:var(--good)}.k-test{--c:var(--amber)}.k-nee{--c:var(--grey)}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:18px;margin-top:8px}
+.pack{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:18px}
+.pack.pick{border:2px solid var(--blue)}
+.price{font-family:Spectral,serif;font-size:28px;font-weight:600;white-space:nowrap}
+.pack .tag{font-size:14px;color:var(--blue);font-weight:600;margin-bottom:6px}
+.pack ul{padding-left:18px;margin:8px 0 0}.pack li{margin-bottom:6px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.v{display:inline-block;font-size:13px;font-weight:600;white-space:nowrap}
+.v.aan{color:var(--blue)}.v.houd{color:var(--good)}.v.test{color:var(--amber)}.v.nee{color:var(--soft)}
+.src{font-size:13px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.note{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:14px 0}
+.calc{font-variant-numeric:tabular-nums}
+.calc td,.calc th{text-align:right}.calc td:first-child,.calc th:first-child{text-align:left}
+.hl{color:var(--blue);font-weight:600}
+code{font-size:14px;background:var(--panel);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--soft)}
+footer a{color:var(--soft)}
+a{color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.row,.axis{grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:8px}.row{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:500;flex:none;max-width:42%}.stack td>*{text-align:right}}
+</style>
+
+<section class="band">
+<div class="wrap">
+  <h1>Welke databronnen het geld waard zijn</h1>
+  <p class="lede">De prijskant is gezond. De kanskant is sinds 2 december leeg, en daar zit de beslissing. Mijn advies: de slotkoersen kun je gratis binnenhalen met het abonnement dat je al hebt. Wil je weer bets, test dan twee weken Sportmonks (rond €128 per maand) naast een maand API-Football ($19), en kies daarna één van de twee.</p>
+  <p class="meta">Prijzen nagetrokken op 3 december 2026. Waar ik de prijs niet op de pagina van de aanbieder zelf kon lezen, staat dat erbij. Bedragen in euro zijn omgerekend en dus ongeveer.</p>
+  <div class="figs">
+    <div class="fig1"><b>0</b><span>werkende bronnen voor team-xG sinds 2 december. Fotmob eist een token, Understat staat op een onderhoudspagina en fbref heeft zijn xG in januari verloren.</span></div>
+    <div class="fig1 blue"><b>€0</b><span>extra voor slotkoersen. Een historische opvraag kost 10 credits per bet. Van de 20.000 credits waren er deze maand op 2 december pas 33 gebruikt.</span></div>
+    <div class="fig1"><b>~€128</b><span>per maand voor de goedkoopste bron die xG onder contract levert, voor 30 competities (Sportmonks Growth met xG). Alle 45 competities: rond €190.</span></div>
+  </div>
+
+  <div class="ladder" aria-label="Prijsladder">
+    <div class="lhead"><h3>Elke kandidaat op zijn maandprijs</h3>
+      <div class="legend"><span><i style="background:var(--good)"></i>houden of gratis toevoegen</span><span><i style="background:var(--blue)"></i>aanrader</span><span><i style="border:2px solid var(--amber)"></i>eerst testen</span><span><i style="background:var(--grey)"></i>niet doen</span></div></div>
+    <div id="ladder"></div>
+  </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>Wat er op 3 december werkt en wat niet</h2>
+  <p>Dit is de stand van de bronnen die de routine nu gebruikt, gemeten door Run A en B op 2 december en door mij nagetrokken. De prijskant draait volledig. De kanskant heeft één bron met schoten over, en poort 5 eist twee methodes. Daardoor levert elke run sinds 2 december nul bets.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Bron</th><th>Rol</th><th>Status</th><th>Wat dat betekent</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Bron"><b>The Odds API</b> (20K, $30)</td><td data-l="Rol">odds, Pinnacle</td><td data-l="Status"><span class="v houd">werkt</span></td><td data-l="Betekenis">19.967 credits over op 2 december, 44 competities actief. Ruimte genoeg voor veel meer.</td></tr>
+      <tr><td data-l="Bron"><b>BetExplorer</b></td><td data-l="Rol">1X2-gemiddelden, fixtures</td><td data-l="Status"><span class="v houd">werkt</span></td><td data-l="Betekenis">Dekt ook de competities zonder sportkey bij The Odds API.</td></tr>
+      <tr><td data-l="Bron"><b>Fotmob</b></td><td data-l="Rol">xG, splits, context, opstellingen</td><td data-l="Status"><span class="v nee">dicht (401)</span></td><td data-l="Betekenis">Sinds 2 dec 00:00 UTC is een tokenheader verplicht. Er is geen officiële of betaalde toegang, en de voorwaarden verbieden scrapen.</td></tr>
+      <tr><td data-l="Bron"><b>Understat</b></td><td data-l="Rol">tweede xG-model</td><td data-l="Status"><span class="v nee">offline</span></td><td data-l="Betekenis">De hele site toont "We will come back soon". Er is geen datum bekend.</td></tr>
+      <tr><td data-l="Bron"><b>fbref</b></td><td data-l="Rol">xG</td><td data-l="Status"><span class="v nee">weg</span></td><td data-l="Betekenis">Zit achter Cloudflare. Bovendien verloor het op 20 jan 2026 de Opta-data, en daarmee alle xG.</td></tr>
+      <tr><td data-l="Bron"><b>football-data.co.uk</b></td><td data-l="Rol">uitslagen, schoten, odds</td><td data-l="Status"><span class="v houd">werkt</span></td><td data-l="Betekenis">Dekt 13 van de 17 competities van Run B. Schoten staan alleen in de hoofdbestanden. MLS en Brazilië hebben alleen uitslagen.</td></tr>
+      <tr><td data-l="Bron"><b>xGscore</b></td><td data-l="Rol">verwachte score per duel</td><td data-l="Status"><span class="v houd">werkt weer</span></td><td data-l="Betekenis">Dekt acht competities. De parser was stuk en is op 2 december gerepareerd.</td></tr>
+    </tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Drie pakketten, van gratis tot volledig</h2>
+  <p>Elk pakket bouwt voort op het vorige. Het gratis pakket raad ik hoe dan ook aan. De vraag is alleen of je daarboven geld uitgeeft om weer bets te krijgen.</p>
+  <div class="cols">
+    <div class="pack">
+      <div class="tag">Hoe dan ook doen</div>
+      <div class="price">€0 extra</div>
+      <ul>
+        <li><b>Slotkoersen via The Odds API.</b> Haal na elke wedstrijd de snapshot van het aftrapmoment op, voor Pinnacle en Betfair Exchange tegelijk. Dat kost 10 credits per bet. Bij ~200 bets per maand is dat ~2.000 credits.</li>
+        <li><b>Betfair-slotkoersen uit football-data.co.uk</b> (de kolommen <code>BFEC*</code>, voor 1X2, O/U 2.5 en AH) om terug te rekenen en te controleren.</li>
+        <li><b>OddsPapi gratis</b> (250 verzoeken per maand, Pinnacle en historie) testen als tweede bron voor slotkoersen.</li>
+        <li><b>Een xG-benadering op schoten</b> uit football-data.co.uk, geijkt op oude Understat-data. Dat is hooguit een noodverband.</li>
+        <li><b>Elo als voorkennis:</b> clubelo.com en eloratings.net voor interlands.</li>
+      </ul>
+    </div>
+    <div class="pack">
+      <div class="tag" style="color:var(--amber)">Goedkoop, maar eerst testen</div>
+      <div class="price">~€52 / mnd</div>
+      <ul>
+        <li><b>API-Football Pro</b>, $19 (≈ €17). Alle 1.200+ competities. Je krijgt opstellingen, blessures, scheidsrechter en schoten. De xG staat per wedstrijd in de statistieken, maar is niet gedocumenteerd. Niemand zegt voor welke competities.</li>
+        <li><b>FootyStats Hobby</b>, £29,99 (≈ €35). 50 competities, met team-xG voor en tegen, thuis en uit. Welke van onze competities xG hebben, staat nergens.</li>
+        <li>Het risico: misschien betaal je €52 en blijkt de xG voor de helft van de runlijst leeg. API-Football heeft geen proefplan voor het lopende seizoen. De eerste $19 is dus zelf de test.</li>
+      </ul>
+    </div>
+    <div class="pack pick">
+      <div class="tag">Mijn aanrader, na een proefperiode</div>
+      <div class="price">€128–190 / mnd</div>
+      <ul>
+        <li><b>Sportmonks Growth</b> (€99, 30 competities) <b>met het xG-pakket</b> (€29). Extra competities kosten vanaf €4 per stuk. Jaarbetaling is 20% goedkoper.</li>
+        <li>Je krijgt xG, xGoT, npxG en xPTS onder contract, per team én per speler. De dekking is 60 competities, waaronder de Eerste Divisie, Championship, League One/Two, 2. Bundesliga, Serie B, Segunda, Scandinavië, Griekenland, Turkije, Portugal, Zwitserland, Oostenrijk, Schotland, MLS, Brazilië en interlands.</li>
+        <li>Daarbij komen opstellingen, voorspelde opstellingen, blessures, schorsingen en scheidsrechters.</li>
+        <li><b>Gaten:</b> Tsjechië, Kroatië, Hongarije en Roemenië. De xG-historie begint pas bij 2024/25.</li>
+        <li>Je kunt het 14 dagen gratis proberen. Dat is genoeg om de dekking per competitie te meten.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+  <div>
+    <h2>Een abonnement moet zich terugverdienen in rendement, en dat duurt maanden</h2>
+    <p>Reken het om naar je inzet. Tot 2 december deed de routine ongeveer 47 bets per week, dus rond de 200 per maand. Het abonnement moet je rendement minstens met het getal in de tabel verbeteren. Anders kost het je geld.</p>
+    <p>Ter vergelijking: over 561 bets staat de reeks op <b>−5,0%</b> (t = −1,15). De markt schat de kansen nog steeds scherper dan het model.</p>
+    <p class="note">Een betere bron bewijs je niet met rendement. Een voorsprong van 5 procentpunt aantonen kost ongeveer veertig weken. De snelle maatstaf is de Brier-score tegen de markt, en vanaf nu de slotkoers. Dat tweede is precies het gratis pakket.</p>
+  </div>
+  <div>
+    <h3>Nodige verbetering in rendement, bij 200 bets per maand</h3>
+    <div class="scroll"><table class="calc">
+      <thead><tr><th>Inzet per bet</th><th>€17</th><th>€52</th><th>€128</th><th>€278</th></tr></thead>
+      <tbody>
+        <tr><td>€5</td><td>1,7%</td><td>5,2%</td><td>12,8%</td><td>27,8%</td></tr>
+        <tr><td>€10</td><td>0,9%</td><td>2,6%</td><td class="hl">6,4%</td><td>13,9%</td></tr>
+        <tr><td>€25</td><td>0,3%</td><td>1,0%</td><td class="hl">2,6%</td><td>5,6%</td></tr>
+        <tr><td>€50</td><td>0,2%</td><td>0,5%</td><td>1,3%</td><td>2,8%</td></tr>
+      </tbody></table></div>
+    <p class="src" style="margin-top:8px">Kolommen: API-Football; API-Football met FootyStats; Sportmonks Growth met xG; Sportmonks Pro met xG. Berekening: maandprijs gedeeld door 200 × inzet.</p>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Odds: alle opties</h2>
+  <p>Het belangrijkste nieuws aan deze kant: <b>Pinnacle sloot zijn publieke API op 23 juli 2025.</b> Sinds die datum zijn ook de Pinnacle-kolommen in football-data.co.uk verouderd of leeg. The Odds API haalt Pinnacle van de publieke website, met mogelijke vertraging. Neem daarom Betfair Exchange mee als tweede ijkpunt voor de slotkoers. Dat kost niets extra, want The Odds API rekent per regio en niet per bookmaker.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Aanbieder</th><th>Prijs</th><th>Markten</th><th>Pinnacle</th><th>Historie / slotkoers</th><th>Lagere divisies</th><th>Oordeel</th></tr></thead>
+    <tbody id="odds"></tbody></table></div>
+  <p class="src">Niet geverifieerd op de pagina van de aanbieder: de prijs van API-Football (Cloudflare), de betaalde prijs van OddsPapi (pas na aanmelden zichtbaar), de historische data van Betfair (inlog nodig), en de prijzen van OpticOdds, Sportradar en Genius (alleen via verkoop).</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+  <div>
+    <h2>Slotkoersen: de goedkoopste route ligt al in je abonnement</h2>
+    <p>§9 noemt de slotkoers de snelste uitkomstmaat die deze repo kan hebben. Vijftig bets met een slotkoers zeggen ongeveer evenveel als vijfhonderd bets aan rendement. Het ontbrak tot nu toe aan een veld in <code>picks.jsonl</code> en aan een moment om de koers op te halen. Het ontbrak niet aan geld.</p>
+    <p>De historische odds van The Odds API zitten in elk betaald plan, met een momentopname om de 5 minuten. Ze zijn dus achteraf op te halen, tijdens de afwikkeling van de dag erna. Daar is geen extra geplande taak rond de aftrap voor nodig.</p>
+  </div>
+  <div>
+    <h3>Wat het kost in credits</h3>
+    <div class="scroll"><table class="calc">
+      <thead><tr><th>Wat</th><th>Per maand</th><th>Plan</th></tr></thead>
+      <tbody>
+        <tr><td>Alleen de gepubliceerde bets (~200)</td><td>~2.000</td><td>20K volstaat</td></tr>
+        <tr><td>Bets plus schaduwrijen (~1.200)</td><td>~12.000</td><td>20K, krap</td></tr>
+        <tr><td>Alles, ruim</td><td>—</td><td>100K, $59</td></tr>
+      </tbody></table></div>
+    <p class="src" style="margin-top:8px">Een historische opvraag kost 10 credits × markten × regio's per wedstrijd. Regio eu levert Pinnacle én Betfair Exchange tegelijk. Een gewone live-opvraag vlak voor de aftrap kost 1 credit per markt, maar vraagt een run op dat tijdstip.</p>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Statistieken: alle opties</h2>
+  <p>Alleen Sportmonks levert betaalbare xG met een gedocumenteerde lijst van competities. De rest is óf goedkoop met onzekere xG, óf zonder xG, óf enterprise.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Aanbieder</th><th>Prijs</th><th>xG</th><th>Opstellingen / blessures</th><th>Dekking</th><th>Oordeel</th></tr></thead>
+    <tbody id="stats"></tbody></table></div>
+  <p class="src">Gemarkeerd met *: de prijs komt van derden, omdat de pagina van de aanbieder niet te lezen was of de prijs alleen via verkoop loopt.</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>Per soort statistiek: wat het oplevert en waar je het haalt</h2>
+  <p>"Waarde" is mijn inschatting van wat het type data voor dit Poisson-model doet, gemeten aan de manier waarop de routine nu rekent.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Soort</th><th>Waarde</th><th>Wat het oplevert</th><th>Gratis bron</th><th>Betaalde bron</th></tr></thead>
+    <tbody id="kinds"></tbody></table></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+  <div>
+    <h2>Wat ik niet zou doen, ook als het werkt</h2>
+    <ul>
+      <li><b>Cloudflare- of tokenmuren omzeilen</b> bij Fotmob, fbref, FootyStats-site, Forebet, PredictZ, WhoScored, Oddschecker of Premier Injuries. Dat verbiedt §3, en het werkt alleen tot de volgende muur.</li>
+      <li><b>"SofaScore-API's" of "Fotmob-API's" op RapidAPI of Apify.</b> Die zijn ongelicentieerd en schenden de voorwaarden. SofaScore zegt zelf dat het zijn endpoints niet mag delen.</li>
+      <li><b>Doorverkopers die hun bron niet noemen</b>, zoals SportsAPI Pro en BetsAPI (gescrapete bet365-data). Je bouwt dan op iemands anders overtreding.</li>
+      <li><b>Bronnen die odds als invoer gebruiken</b>, zoals prognosist. Dat valt onder de circulariteitsregel van §2. Bij footballxg.com en xGscore moet je dat eerst nagaan.</li>
+      <li><b>Een tweede gratis account</b> om een limiet te omzeilen.</li>
+      <li><b>Enterprise-data</b> (Opta, StatsBomb, Wyscout, Sportradar). Die kost €15.000 tot €80.000+ per jaar en is gemaakt voor clubs en bookmakers.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Grijze zone</h2>
+    <p>Deze bronnen werken vanuit de container zonder muur, maar hebben geen contract. Ze vallen in dezelfde categorie als Fotmob tot vorige week: bruikbaar, en ze kunnen morgen dicht.</p>
+    <ul>
+      <li><b>ESPN</b> (<code>site.api.espn.com</code>): fixtures, opstellingen en schoten, ook voor de Eredivisie. Ongedocumenteerd, en zonder xG.</li>
+      <li><b>Transfermarkt:</b> marktwaarde en blessures met verwachte terugkeerdatum. De voorwaarden verbieden scrapen, dus houd het hooguit bij een handvol verzoeken per dag.</li>
+      <li><b>footballxg.com</b>, <b>xglab.io</b> en <b>playerstats.football</b>: xG-tabellen zonder challenge. Bij alle drie is onduidelijk waar de data vandaan komt.</li>
+      <li><b>Open-Meteo</b> (weer) geeft 429 vanuit de container: het gedeelde IP-adres heeft het daglimiet al opgebruikt. Als alternatief is er met.no, gratis met een User-Agent. Weer is voor dit model weinig waard.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <h2>Volgorde als je het wilt doorvoeren</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Stap</th><th>Wat</th><th>Kost</th><th>Wie beslist</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Stap">1</td><td data-l="Wat">Een slotkoersveld in <code>picks.jsonl</code>. Bij de afwikkeling de historische snapshot van de aftrap ophalen, voor Pinnacle en Betfair Exchange.</td><td data-l="Kost" class="num">€0</td><td data-l="Wie">jij (regelwijziging)</td></tr>
+      <tr><td data-l="Stap">2</td><td data-l="Wat">Het open besluitpunt van Run A (2 dec) beantwoorden: betaalde bron, of tijdelijk één methode met een hogere lat.</td><td data-l="Kost" class="num">€0–190</td><td data-l="Wie">jij</td></tr>
+      <tr><td data-l="Stap">3</td><td data-l="Wat">Bij "betaald": eerst de 14-daagse proef van Sportmonks, en meet per competitie van de runlijst of er xG in de feed staat.</td><td data-l="Kost" class="num">€0</td><td data-l="Wie">jij (account), daarna een run</td></tr>
+      <tr><td data-l="Stap">4</td><td data-l="Wat">Valt Sportmonks tegen, dan één maand API-Football Pro als goedkope tweede test.</td><td data-l="Kost" class="num">$19</td><td data-l="Wie">jij</td></tr>
+      <tr><td data-l="Stap">5</td><td data-l="Wat">Elo (ClubElo en eloratings.net) als extra input. Dat moet wel een eigen poortregel krijgen, en mag geen derde stem worden zonder meting.</td><td data-l="Kost" class="num">€0</td><td data-l="Wie">jij (regelwijziging)</td></tr>
+    </tbody></table></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+  <p>Bronnen, geraadpleegd 3 december 2026: <a href="https://the-odds-api.com/historical-odds-data/">The Odds API historical</a>, <a href="https://github.com/pinnacleapi/pinnacleapi-documentation">Pinnacle API-documentatie</a>, <a href="https://football-data.co.uk/data.php">football-data.co.uk</a>, <a href="https://oddspapi.io/en/pricing">OddsPapi</a>, <a href="https://odds-api.io/pricing">Odds-API.io</a>, <a href="https://sharpapi.io/pricing">SharpAPI</a>, <a href="https://sportsgameodds.com/pricing">SportsGameOdds</a>, <a href="https://www.thestatsapi.com/odds-api/closing-odds">TheStatsAPI</a>, <a href="https://www.sportmonks.com/football-api/plans-pricing/">Sportmonks</a>, <a href="https://footystats.org/api">FootyStats API</a>, <a href="https://www.football-data.org/pricing">football-data.org</a>, <a href="https://www.goalserve.com/en/sport-data-feeds/odds-api/prices">Goalserve</a>, <a href="https://betsapi.com/mm/pricing_table">BetsAPI</a>, <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, <a href="https://www.entitysport.com/soccer-api">Entity Sport</a>. Status van de eigen bronnen: <code>data/source-health.json</code>, 2 december.</p>
+  <p>Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+</div>
+</footer>
+
+<script>
+{
+const L=[
+ ["Odds"],
+ ["The Odds API 20K (huidig)",26,"houd","$30"],
+ ["The Odds API 100K",51,"test","$59"],
+ ["OddsPapi gratis",0,"test","gratis"],
+ ["TheStatsAPI Starter",43,"test","$50"],
+ ["Odds-API.io Solo",57,"nee","£49"],
+ ["BetsAPI Bet365",130,"nee","$150"],
+ ["Goalserve odds",215,"nee","$250"],
+ ["SportsGameOdds Pro",260,"nee","$299"],
+ ["SharpAPI Sharp",345,"nee","$399"],
+ ["Statistieken"],
+ ["football-data.co.uk",0,"houd","gratis"],
+ ["xGscore, ClubElo",0,"houd","gratis"],
+ ["API-Football Pro",17,"test","$19"],
+ ["FootyStats Hobby",35,"test","£29,99"],
+ ["football-data.org + stats",114,"nee","€114"],
+ ["Sportmonks Growth + xG",128,"aan","€128"],
+ ["Sportmonks Pro + xG",278,"test","€278"],
+ ["Goalserve stats",260,"nee","~$300"],
+ ["Entity Sport",690,"nee","$800"]
+];
+const lo=Math.log10(8),hi=Math.log10(1000);
+const x=p=>p<=0?2:6+94*(Math.log10(Math.max(p,8))-lo)/(hi-lo);
+const ticks=[[0,"€0"],[10,"€10"],[30,"€30"],[100,"€100"],[300,"€300"],[1000,"€1.000"]];
+const axis=`<div class="axis"><span></span><div class="t">${ticks.map(t=>`<span style="left:${x(t[0])}%">${t[1]}</span>`).join("")}</div><span style="text-align:right">per maand</span></div>`;
+const body=L.map(r=>r.length===1?`<div class="grp">${r[0]}</div>`:`<div class="row k-${r[2]}"><span class="n">${r[0]}</span><div class="track"><span class="dot${r[2]==="test"?" test":""}" style="left:${x(r[1])}%"></span></div><span class="p">${r[3]}</span></div>`).join("");
+document.getElementById("ladder").innerHTML=axis+body;
+
+const V={aan:"aanrader",houd:"houden",test:"testen",nee:"niet doen"};
+const v=k=>`<span class="v ${k}">${V[k]}</span>`;
+const odds=[
+ ["The Odds API","500 cr gratis · 20K $30 · 100K $59 · 5M $119","1X2, AH, O/U, BTTS, DNB, DC; kwartlijnen niet gedocumenteerd","ja, gescrapet van de website; ook Betfair Ex, Matchbook","ja, vanaf 6 jun 2020, momentopname per 5 min; 10 cr per markt × regio","Championship, 2. BL, Serie B, Segunda, Scandinavië, MLS, Brazilië. Geen Eerste Divisie, CZE, HRV, HUN, ROU","houd"],
+ ["OddsPapi","250 vz/mnd gratis; betaald na aanmelden","1X2, AH, O/U, BTTS","ja, plus Singbet/SBOBet","ja, per wedstrijd; telt volgens de documentatie niet mee voor het quotum","12.000+ competities volgens de aanbieder; nog niet getest","test"],
+ ["TheStatsAPI","$50 (Growth $129 voor koersverloop)","1X2, O/U, BTTS, AH, DNB, corners","ja, maar de bron wordt niet genoemd","laatste prijs vóór de aftrap, als slotkoers","niet opgegeven","test"],
+ ["football-data.co.uk","gratis CSV, wekelijks bijgewerkt","1X2, O/U 2.5, AH (slot)","nee meer: leeg of verouderd sinds jul 2025","ja: Betfair Ex, gemiddelde, maximum, bet365 slot","geen Eerste Divisie, CZE, HRV, HUN","houd"],
+ ["BetExplorer","gratis HTML","1X2-gemiddelden","—","—","breed, ook de competities zonder sportkey","houd"],
+ ["Odds-API.io","£49 Solo (2 boeken) · £99 · £179 · £229; gratis sleutels gepauzeerd","alle","nee","ja, slotlijnen tot 366 dagen per opvraag","12.000 claimed; NL-boeken","nee"],
+ ["SharpAPI","$79 · $229 · Sharp $399","1X2, spreads, totals","alleen in het Sharp-plan","alleen Enterprise, vanaf apr 2026","alleen grote competities","nee"],
+ ["SportsGameOdds","Rookie $99 zonder Pinnacle · Pro $299","ML, spreads, totals","Pro en hoger","open en slot, Pro en hoger","53 competities","nee"],
+ ["Sportmonks odds","€15 bundel · Premium €129+","150+ markten","niet bevestigd","geschiedenis tot 7 dagen na de aftrap","zeer breed","nee"],
+ ["API-Football odds","bij $19 Pro*","veel","waarschijnlijk*","kort bewaard*","zeer breed","nee"],
+ ["Goalserve","$250/mnd","100+ markten","ja","niet genoemd","breed","nee"],
+ ["BetsAPI","Bet365 $150 · SBOBet $100","volledige bet365-markten","nee","nee","zeer breed; gescrapete data","nee"],
+ ["Betfair Exchange en historie","basis gratis","exchange","exchange zelf scherp","ja","breed; account nodig, niet mogelijk vanuit NL","nee"],
+ ["OpticOdds, Sportradar, Genius","± $5.000–30.000+/mnd*","alles","ja","ja","alles","nee"]
+];
+document.getElementById("odds").innerHTML=odds.map(r=>`<tr><td data-l="Aanbieder"><b>${r[0]}</b></td><td data-l="Prijs">${r[1]}</td><td data-l="Markten">${r[2]}</td><td data-l="Pinnacle">${r[3]}</td><td data-l="Historie">${r[4]}</td><td data-l="Lagere divisies">${r[5]}</td><td data-l="Oordeel">${v(r[6])}</td></tr>`).join("");
+
+const stats=[
+ ["Sportmonks","Growth €99 (30 comp.) + xG €29; per extra comp. vanaf €4; Pro €249 (120 comp.); 14 dagen proef","ja: team en speler, xGoT, npxG, xPTS; 60 competities vanaf 2024/25","ja, plus voorspelde opstellingen, sidelined, scheidsrechter","~37 van onze ~45; geen CZE, HRV, HUN, ROU","aan"],
+ ["API-Football","Pro $19* · Ultra $29 · Mega $39; gratis plan alleen seizoenen t/m 2024","per wedstrijd een expected_goals-veld, ongedocumenteerd; geen spelers-xG","ja, ook scheidsrechter en voorspellingen","alle 1.200+ competities","test"],
+ ["FootyStats API","Hobby £29,99 (50 comp.) · Serious £69,99 (150) · £389,99","teamgemiddelden voor/tegen, thuis/uit; dekking per competitie onbekend","niet genoemd","1.500+ competities","test"],
+ ["football-data.org","gratis 12 comp. · Advanced €99 (50) · stats +€15","nee; wel schoten, balbezit, corners","opstellingen vanaf €29","beperkt","nee"],
+ ["OpenFootAPI","gratis 5k/mnd · $14","alleen top 5, afgeleid van Understat (offline)","top 5 en UCL","120 competities","nee"],
+ ["PitchAPI","gratis 15k/dag; betaald onbekend","xG en xGoT, bron niet genoemd","onduidelijk","77 competities; geen NED-2, Oost-Europa, Scandinavië","test"],
+ ["TheStatsAPI","$50* · 7 dagen proef","'waar beschikbaar', zonder lijst","opstellingen ja","150 competities","nee"],
+ ["Goalserve","~$300/mnd · 30 dagen proef","nee","opstellingen, scheidsrechter","400–500+","nee"],
+ ["Entity Sport","$400–800/mnd","niet genoemd","niet genoemd","600+","nee"],
+ ["SportsAPI Pro","$45 · $89 · $179","ja, top- en tweede niveau","ja","6.400 claimed; bron niet genoemd (lijkt SofaScore)","nee"],
+ ["Wyscout, StatsBomb, Opta","€15.000–80.000+/jaar*","de beste die er is","ja","uitstekend","nee"]
+];
+document.getElementById("stats").innerHTML=stats.map(r=>`<tr><td data-l="Aanbieder"><b>${r[0]}</b></td><td data-l="Prijs">${r[1]}</td><td data-l="xG">${r[2]}</td><td data-l="Opstellingen">${r[3]}</td><td data-l="Dekking">${r[4]}</td><td data-l="Oordeel">${v(r[5])}</td></tr>`).join("");
+
+const kinds=[
+ ["Team-xG en xGA","hoog","De kern van de xG-methode. Zonder xG draait het model niet en haalt poort 5 nooit.","geen meer (Understat offline, fbref leeg); noodverband: schoten-benadering","Sportmonks; FootyStats en API-Football onzeker"],
+ ["npxG, xGoT","middel","Haalt strafschopruis en afrondingsgeluk eruit. Bovenop gewone xG een kleine winst.","—","Sportmonks xG-pakket"],
+ ["Schoten, schoten op doel","middel","Het enige dat nog gratis is. Het voedt de splitsmethode en een xG-benadering.","football-data.co.uk (hoofdcompetities), ESPN","API-Football, Sportmonks"],
+ ["Uitslagen, standen, thuis/uit","middel","De basis van de splitsmethode en de divisie-omrekening voor promovendi.","football-data.co.uk, BetExplorer, ESPN, BBC","elke API"],
+ ["Slotkoersen","hoog","De snelste maatstaf van of de selectie iets waard is. Sneller dan rendement.","The Odds API historisch (al betaald), football-data.co.uk BFEC","TheStatsAPI $50; OddsPapi"],
+ ["Bevestigde opstellingen","middel","Controle van het contextblok (§1). Pas 60–75 minuten voor de aftrap bekend, dus alleen bruikbaar met een late run.","ESPN, BBC, Flashscore, Sporting Life","API-Football, Sportmonks"],
+ ["Blessures en schorsingen","middel","Voedt poort 7 (context), die nu op t = −2,9 verliezers tegenhoudt. Het verlies van Fotmob raakt deze poort ook.","Transfermarkt (grijs), Sportsgambler, RotoWire","API-Football, Sportmonks (sidelined)"],
+ ["Spelersminuten en spelers-xG","middel","Weegt een afwezige speler naar zijn aandeel in de xG van de ploeg, in plaats van naar marktwaarde.","—","Sportmonks"],
+ ["Elo-ratings","laag–middel","Stabiele voorkennis vroeg in het seizoen en bij interlands. Is geen derde methode zonder meting.","clubelo.com, eloratings.net","—"],
+ ["Marktwaarde selectie","laag–middel","Een goede maat voor de sterkte van een ploeg, en voor hoe zwaar een afwezige speler weegt.","Transfermarkt (grijs)","—"],
+ ["Rustdagen en reisafstand","laag","Gratis uit te rekenen uit fixtures en stadionlocaties. Een deel staat al in het contextblok.","zelf rekenen","—"],
+ ["Scheidsrechter","laag","Alleen nuttig voor kaartmarkten, en die speelt de routine niet.","football-data.co.uk (alleen Engeland)","API-Football, Sportmonks"],
+ ["Corners, kaarten","laag","Idem: hoort bij markten buiten de routine.","football-data.co.uk","API-Football"],
+ ["Weer","laag","Effect op doelpunten is klein en lastig te meten.","met.no; Open-Meteo zit vol vanuit de container","Open-Meteo-sleutel"],
+ ["Trainerwissels, publiek","laag","Anekdotisch, en te weinig gevallen om te ijken.","Transfermarkt, ESPN","—"]
+];
+const W={"hoog":"aan","middel":"test","laag–middel":"nee","laag":"nee"};
+document.getElementById("kinds").innerHTML=kinds.map(r=>`<tr><td data-l="Soort"><b>${r[0]}</b></td><td data-l="Waarde"><span class="v ${W[r[1]]}">${r[1]}</span></td><td data-l="Oplevert">${r[2]}</td><td data-l="Gratis">${r[3]}</td><td data-l="Betaald">${r[4]}</td></tr>`).join("");
+}
+</script>
