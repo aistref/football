@@ -316,7 +316,7 @@ def integriteit(states: dict, picks: list[dict], shadow: list[dict],
     # in de lijst: een controle die aanslaat op correcte namen leert je hem te negeren.
     bekend = {"edge", "odds", "data", "tweede_methode", "robuustheid", "context", "underdog",
               "underdog_ruw", "doelpunten_onder", "herijking", "herijking_omgekeerd",
-              "lijstlengte", "anticirc", "tier"}
+              "lijstlengte", "anticirc", "tier", "meetstand"}   # meetstand: 7 dec 2026, §3
     vreemd = {g: n for g, n in
               Counter(r.get("failed_gate") for r in shadow if r.get("failed_gate")).items()
               if g not in bekend}

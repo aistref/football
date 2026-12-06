@@ -112,6 +112,10 @@ als de reeks de ~30 afgewikkelde gevallen van §6d haalt **en** het teken standh
 - **Je eigen afwezigheid is het gat dat niemand ziet.** Als Run D zelf niet draait, merkt niets
   dat op — dezelfde blinde vlek die Run C vijftien dagen onzichtbaar hield. Noem in élke
   notificatie over welke week het gaat, zodat een ontbrekende week opvalt.
+- **Meetstand sinds 7 dec 2026** (§3 "Meetstand"). Run A en B publiceren niets; de reeks staat in
+  `shadow.jsonl` onder `failed_gate = "meetstand"`, met een slotkoers op de rijen met `meten: true`.
+  Lees `closing.py stats --shadow` naast de verwachting uit de backtest (CLV rond −1,4%) en meld
+  het aantal gemarkeerde rijen per dag (≤ 10). Nul bets is in deze stand geen gat.
 - **Slotkoersen zijn er sinds 3 dec 2026.** Run A, B en C leggen in Stage 0 per pick een
   `closing`-blok vast (`scripts/closing.py`, §3 Stage 0). Daarmee is dit de eerste analyse
   geworden, zoals hier vooraf stond: zet `closing.py stats` in het rapport **direct na de

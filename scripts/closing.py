@@ -310,8 +310,10 @@ def read_close(event: dict, sel: dict, kickoff: datetime) -> dict:
 class Fetcher:
     """Historische aanroepen met een creditplafond en een cache op (sportkey, tijdstip)."""
 
-    def __init__(self, cap: int):
+    def __init__(self, cap: int, reserve: int = 0):
         self.guard = oddsapi.CreditGuard(cap=cap)
+        self.reserve = reserve
+        self.low = False                 # stand onder de reserve: na deze pick stoppen
         self._events: dict[tuple[str, str], list] = {}
 
     def _call(self, url: str, cost: int, what: str):
@@ -324,6 +326,8 @@ class Fetcher:
         resp = oddsapi.OddsResponse(json.loads(body), int(float(rem)) if rem else None, None,
                                     cost=int(headers.get("x-requests-last", 0) or 0))
         self.guard.record(resp, what)
+        if resp.requests_remaining is not None and resp.requests_remaining < self.reserve:
+            self.low = True
         return resp.data
 
     def events(self, sk: str, ts: str) -> list:
@@ -415,19 +419,87 @@ def due(pick: dict, since: date, now: datetime) -> bool:
         return False
 
 
+# ------------------------------------------------------------ schaduwrijen (meetstand)
+#
+# Sinds 6 dec 2026 (meetstand, §3 Stage 0 en "Meetstand" in _shared-rules.md) krijgen ook
+# schaduwrijen een slotkoers, maar alleen de rijen die de run met `meten: true` heeft gemarkeerd
+# (de sterkste selecties van de dag, met een plafond per dag). Zo'n rij draagt dezelfde velden als
+# een pick: `home`, `away`, `kickoff`, `competition`, `market_base` (een van de zes markten uit
+# het pickschema), `selection` en `odds`.
+
+SHADOW_FIELDS = ("home", "away", "kickoff", "competition", "market_base", "selection", "odds")
+
+
+def as_pick(row: dict) -> dict | None:
+    """Een gemarkeerde schaduwrij als pick-achtige dict, of None als er een veld ontbreekt."""
+    if not row.get("meten") or any(row.get(f) in (None, "") for f in SHADOW_FIELDS):
+        return None
+    if row["market_base"] not in MARKET_KEYS:
+        return None
+    return {"id": row["id"], "run": row.get("run"), "run_date": row.get("date"),
+            "competition": row["competition"], "home": row["home"], "away": row["away"],
+            "kickoff": row["kickoff"], "market": row["market_base"],
+            "selection": row["selection"], "odds": row["odds"], "closing": row.get("closing")}
+
+
+DEFAULT_RESERVE = 2500
+"""Onder deze stand haalt `capture` geen slotkoersen meer op, zodat de runs zelf altijd hun
+koersen kunnen inkopen. Besluit van de gebruiker, 6 dec 2026: "zodat ik het haal binnen de
+credits". Bij een maandbudget van 20.000 blijft er zo altijd ruim een maand inkoop over."""
+
+
+def _shadow_module():
+    try:
+        from . import shadow as mod          # als pakket
+    except ImportError:
+        import shadow as mod                 # type: ignore[no-redef]  # als los script
+    return mod
+
+
+def remaining_credits() -> int | None:
+    """De stand zonder credits uit te geven (/v4/sports kost 0)."""
+    status, headers, _ = oddsapi._get(f"{oddsapi.BASE}/sports/?apiKey={oddsapi._api_key()}")
+    rem = headers.get("x-requests-remaining")
+    return int(float(rem)) if status == 200 and rem else None
+
+
 def cmd_capture(args) -> int:
-    picks = ledger.load_picks()
     now = datetime.now(timezone.utc)
     since = date.fromisoformat(args.since) if args.since else CAPTURE_FROM
-    todo = [p for p in picks if due(p, since, now)]
-    if args.run:
-        todo = [p for p in todo if p.get("run") == args.run]
+    if args.shadow:
+        shadow_mod = _shadow_module()
+        rows = shadow_mod.load()
+        pairs = [(r, as_pick(r)) for r in rows]
+        todo_pairs = [(r, p) for r, p in pairs if p and due(p, since, now)]
+        if args.run:
+            todo_pairs = [(r, p) for r, p in todo_pairs if r.get("run") == args.run]
+        todo = [p for _, p in todo_pairs]
+
+        def save():
+            for r, p in todo_pairs:
+                if p.get("closing"):
+                    r["closing"] = p["closing"]
+            shadow_mod.save(rows)
+        soort = "gemarkeerde schaduwrij(en)"
+    else:
+        picks = ledger.load_picks()
+        todo = [p for p in picks if due(p, since, now)]
+        if args.run:
+            todo = [p for p in todo if p.get("run") == args.run]
+
+        def save():
+            ledger.save_picks(picks)
+        soort = "pick(s)"
     est = sum(1 + 10 * len(MARKET_KEYS[p["market"]]) for p in todo)
-    print(f"{len(todo)} pick(s) zonder slotkoers sinds {since}; geschat ≤ {est} credits "
-          f"(plafond {args.cap}).")
+    print(f"{len(todo)} {soort} zonder slotkoers sinds {since}; geschat ≤ {est} credits "
+          f"(plafond {args.cap}, reserve {args.reserve}).")
     if args.dry_run or not todo:
         return 0
-    fetch = Fetcher(cap=args.cap)
+    rem = remaining_credits()
+    if rem is not None and rem < args.reserve:
+        print(f"  niet gestart: stand {rem} ligt onder de reserve van {args.reserve} credits.")
+        return 0
+    fetch = Fetcher(cap=args.cap, reserve=args.reserve)
     done = 0
     # Tussentijds wegschrijven, en altijd bij het afsluiten. Aanleiding 6 dec 2026: de eerste
     # terugwerkende run schreef pas aan het eind weg, werd na ~15 picks gestopt en verloor zo
@@ -449,9 +521,12 @@ def cmd_capture(args) -> int:
                 f"  CLV markt {c['clv_markt']:+.1%}" if "clv_markt" in c else "")
             print(f"  {pick['id'][:70]:70} {c['status']}{clv}", flush=True)
             if done % 20 == 0:
-                ledger.save_picks(picks)
+                save()
+            if fetch.low:
+                print(f"  gestopt: stand onder de reserve van {args.reserve} credits.")
+                break
     finally:
-        ledger.save_picks(picks)
+        save()
         print(f"{done} vastgelegd. {fetch.guard.report()}", flush=True)
     return 0
 
@@ -475,13 +550,18 @@ def _summary(vals: list[float]) -> str:
 
 
 def cmd_stats(args) -> int:
-    picks = [p for p in ledger.load_picks() if p.get("closing")]
+    if args.shadow:
+        shadow_mod = _shadow_module()
+        picks = [p for p in (as_pick(r) for r in shadow_mod.load()) if p and p.get("closing")]
+    else:
+        picks = [p for p in ledger.load_picks() if p.get("closing")]
     if args.run:
         picks = [p for p in picks if p.get("run") == args.run]
     status = {}
     for p in picks:
         status[p["closing"].get("status")] = status.get(p["closing"].get("status"), 0) + 1
-    print(f"SLOTKOERSEN — {len(picks)} pick(s) met een `closing`-blok")
+    print(f"SLOTKOERSEN — {len(picks)} {'gemarkeerde schaduwrij(en)' if args.shadow else 'pick(s)'} "
+          f"met een `closing`-blok")
     print("  status: " + ", ".join(f"{k} {v}" for k, v in sorted(status.items(), key=lambda t: -t[1])))
     pin = [p for p in picks if "clv" in p["closing"] and not (p["closing"].get("pinnacle") or {}).get("oud")]
     mkt = [p for p in picks if "clv_markt" in p["closing"]]
@@ -537,8 +617,13 @@ def main() -> int:
     c.add_argument("--cap", type=int, default=DEFAULT_CAP, help="creditplafond voor deze aanroep")
     c.add_argument("--run", choices=("A", "B", "C"))
     c.add_argument("--dry-run", action="store_true", help="alleen tellen en de kosten schatten")
+    c.add_argument("--shadow", action="store_true",
+                   help="schaduwrijen met `meten: true` in plaats van picks (meetstand)")
+    c.add_argument("--reserve", type=int, default=DEFAULT_RESERVE,
+                   help=f"stop onder deze creditstand (standaard {DEFAULT_RESERVE})")
     s = sub.add_parser("stats", help="CLV over de reeks")
     s.add_argument("--run", choices=("A", "B", "C"))
+    s.add_argument("--shadow", action="store_true", help="de gemarkeerde schaduwrijen")
     sub.add_parser("selftest", help="parser en rekencontroles, zonder netwerk")
     args = parser.parse_args()
 

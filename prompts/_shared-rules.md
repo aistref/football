@@ -1531,6 +1531,67 @@ dag waarop er niets te zeggen valt — "zes van de tien gewonnen, alle zes op we
 een halve goal van de voorspelling bleven" is een volledige reflectie. Het verschil met de oude
 situatie is dat de uitslag zelf wordt gelezen in plaats van alleen geteld.
 
+### Meetstand — geldt vanaf 7 dec 2026 tot de gebruiker hem opheft (Run A en B)
+
+**Besluit van de gebruiker, 6 dec 2026**, na drie metingen op één dag:
+
+- Fotmob geeft sinds 2 dec 401, dus de xG-methode van §1 heeft geen invoer en poort 5 is niet te
+  halen.
+- De terugwerkende slotkoersen geven een CLV van −1,9% over 528 bets (t = −5,9).
+  Zie `runs/2026-12-06-slotkoersen-terugwerkend.md`.
+- De backtest van de gratis route geeft geen enkele opzet met een CLV ≥ 0 na marge.
+  Zie `runs/2026-12-06-backtest-gratis-route.md`.
+
+Zijn woorden: *"B en C parallel"*, *"doe maar 1 en 2 en zodat ik het haal binnen de credits"*.
+
+**Wat de meetstand is.** Run A en B draaien weer, maar **publiceren niets**. Ze rekenen één methode
+door, leggen wat de lat haalt vast in de schaduw, en laten van de sterkste selecties de slotkoers
+ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
+
+1. **Niets in `picks.jsonl`.** Ook niet als een selectie alle andere poorten haalt. Het dagrapport
+   zegt bovenaan "Meetstand — geen bets" en verwijst naar deze paragraaf.
+2. **Kansen.** `scripts/meetstand.py`:
+   - `xg_proxy_probs(comp, thuis, uit, dag)` **selecteert**. Dat is de schoten-xG-methode,
+     uitweg (c).
+   - `split_probs(...)` wordt **ernaast gelogd** (`p_split` → `edge_split`). Dat is de
+     splitsmethode, uitweg (b). De backtest liet zien dat die geen informatie draagt; ze telt
+     daarom niet mee voor de selectie, maar staat in elke rij zodat Run D haar live kan
+     naleggen.
+   - Competities zonder schoten bij football-data.co.uk (KKD, CZE, HRV, HUN en de extra
+     bestanden) rekent de meetstand **niet** door. Label ze `meetstand: geen schoten`. Dat is een
+     gat in de meting, geen storing en geen actiepunt.
+3. **Fixtures en prijzen.** Fixtures via BetExplorer en The Odds API `/events` (0 credits), omdat
+   Fotmob dicht is. Prijzen zoals altijd (§1a): The Odds API bulk, BetExplorer voor 1X2 waar geen
+   sportkey is.
+4. **Lat en poorten.**
+   - Edge op de schoten-xG-methode ≥ `meetstand.LAT_PP` (12,0 pp): één methode, dus vier punten
+     boven §0.
+   - Koersband 1,30–6,00 zoals altijd.
+   - Poort 5 krijgt het label `niet meetbaar (meetstand)`; poort 7 (context) idem zolang Fotmob
+     dicht is.
+   - Hoogstens één rij per duel: de hoogste `selection_score`.
+5. **Wegschrijven.** Elke rij via `meetstand.shadow_row(...)` naar `data/shadow.jsonl`, met
+   `failed_gate = "meetstand"`. Daarna `meetstand.mark_top(rijen_van_deze_run)`: de beste
+   `MAX_METEN_PER_RUN` (5) krijgen `meten: true`. Alleen die rijen krijgen een slotkoers.
+6. **Stage 0 van de volgende run**, na het afwikkelen:
+
+   ```bash
+   python3 scripts/closing.py capture            # echte picks (er komen er geen bij, maar oude kunnen openstaan)
+   python3 scripts/closing.py capture --shadow   # de gemarkeerde schaduwrijen
+   python3 scripts/closing.py stats --shadow     # de meetreeks, in het runrapport
+   ```
+
+7. **Credits.** ~10 gemarkeerde rijen per dag × ~16 credits is ~160 per dag, plus ~50 voor de
+   gewone inkoop. Tot eind december is dat ~5.000 van de 9.351 die er op 6 dec over waren.
+   `closing.py` stopt vanzelf onder een stand van 2.500 (`DEFAULT_RESERVE`), zodat de runs hun
+   eigen koersen altijd kunnen blijven inkopen. Op 1 januari staat het weer op 20.000.
+8. **Wat je ermee meet.** De backtest voorspelt voor de schoten-xG-selectie een CLV rond −1,4%,
+   en rond 0% alleen bij edges van 16 pp en meer. Ligt de live reeks na ~30 gemarkeerde rijen
+   daar duidelijk boven, dan is dat nieuws. Ligt hij erop of eronder, dan bevestigt het de
+   backtest. Leg de vraag wat daarna in beide gevallen één keer voor aan de gebruiker (§9, rem 3).
+9. **Opheffen doet alleen de gebruiker.** Komt Fotmob terug, ga dan **niet** stil terug naar
+   publiceren: meld het en laat de meetstand staan tot er een besluit is.
+
 ### Stage 1 — Fixtures van vandaag
 Bepaal zelf de actuele datum. Haal fixtures op; probeer meerdere bronnen (zie
 `data/source-health.json` voor wat laatst werkte).
