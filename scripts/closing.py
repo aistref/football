@@ -353,8 +353,10 @@ def match_event(pick: dict, events: list, kickoff: datetime) -> dict | None:
             continue
         if abs(ct - kickoff) <= timedelta(minutes=10):
             near.append(e)
-    scored = sorted(((_sim(pick["home"], e["home_team"]) + _sim(pick["away"], e["away_team"])) / 2, e)
-                    for e in near)[::-1] if near else []
+    # Sorteren op alleen de score: bij een gelijke stand vergeleek `sorted` anders de event-dicts
+    # zelf (TypeError) — 7 van de 623 picks bij de terugwerkende run van 6 dec 2026.
+    scored = sorted((((_sim(pick["home"], e["home_team"]) + _sim(pick["away"], e["away_team"])) / 2, e)
+                     for e in near), key=lambda t: t[0], reverse=True)
     if not scored:
         return None
     best, ev = scored[0]
