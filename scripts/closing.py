@@ -427,25 +427,30 @@ def cmd_capture(args) -> int:
         return 0
     fetch = Fetcher(cap=args.cap)
     done = 0
-    for pick in todo:
-        try:
-            pick["closing"] = capture_one(pick, fetch)
-        except oddsapi.BudgetExhausted as exc:
-            print(f"  gestopt: {exc}")
-            break
-        except oddsapi.QuotaWarning as exc:
-            print(f"  gestopt: {exc}")
-            break
-        except oddsapi.OddsApiError as exc:
-            pick["closing"] = {"captured_at": now.isoformat(timespec="seconds"),
-                               "status": "fout", "fout": str(exc)[:200]}
-        done += 1
-        c = pick["closing"]
-        clv = f"  CLV {c['clv']:+.1%}" if "clv" in c else (
-            f"  CLV markt {c['clv_markt']:+.1%}" if "clv_markt" in c else "")
-        print(f"  {pick['id'][:70]:70} {c['status']}{clv}")
-    ledger.save_picks(picks)
-    print(f"{done} vastgelegd. {fetch.guard.report()}")
+    # Tussentijds wegschrijven, en altijd bij het afsluiten. Aanleiding 6 dec 2026: de eerste
+    # terugwerkende run schreef pas aan het eind weg, werd na ~15 picks gestopt en verloor zo
+    # 243 credits aan opgehaalde maar niet bewaarde slotkoersen. Eén time-out op ~1.250
+    # aanroepen had hetzelfde gedaan, want alleen HTTP-fouten werden opgevangen.
+    try:
+        for pick in todo:
+            try:
+                pick["closing"] = capture_one(pick, fetch)
+            except (oddsapi.BudgetExhausted, oddsapi.QuotaWarning) as exc:
+                print(f"  gestopt: {exc}")
+                break
+            except Exception as exc:          # netwerk, time-out, onverwachte respons
+                pick["closing"] = {"captured_at": now.isoformat(timespec="seconds"),
+                                   "status": "fout", "fout": f"{type(exc).__name__}: {str(exc)[:180]}"}
+            done += 1
+            c = pick["closing"]
+            clv = f"  CLV {c['clv']:+.1%}" if "clv" in c else (
+                f"  CLV markt {c['clv_markt']:+.1%}" if "clv_markt" in c else "")
+            print(f"  {pick['id'][:70]:70} {c['status']}{clv}", flush=True)
+            if done % 20 == 0:
+                ledger.save_picks(picks)
+    finally:
+        ledger.save_picks(picks)
+        print(f"{done} vastgelegd. {fetch.guard.report()}", flush=True)
     return 0
 
 
@@ -534,6 +539,11 @@ def main() -> int:
     s.add_argument("--run", choices=("A", "B", "C"))
     sub.add_parser("selftest", help="parser en rekencontroles, zonder netwerk")
     args = parser.parse_args()
+
+    def _stop(signum, frame):            # SIGTERM wordt een gewone onderbreking, zodat
+        raise KeyboardInterrupt          # `finally` in cmd_capture nog wegschrijft
+    import signal
+    signal.signal(signal.SIGTERM, _stop)
     return {"capture": cmd_capture, "stats": cmd_stats, "selftest": cmd_selftest}[args.cmd](args)
 
 
