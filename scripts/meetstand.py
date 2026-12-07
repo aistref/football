@@ -108,6 +108,16 @@ def resolve(name: str, teams: list[str]) -> str | None:
     hits = [t for t in teams if teamnames.is_abbreviation(name, t)]
     if len(hits) == 1:
         return hits[0]
+    # Eén naam is de andere plus een plaatsnaam. Toegevoegd 7 dec 2026 (Run B), en het is weer
+    # dezelfde stille faalvorm als `footballdata.NAME_ALIASES` en het Serie B-id: The Odds API
+    # noemt de Griekse ploegen "Panetolikos Agrinio" en "Atromitos Athens", football-data.co.uk
+    # noemt ze "Panetolikos" en "Atromitos". De difflib-stap hieronder komt daar net niet aan:
+    # de verhouding is 0,733 tegen de grens van 0,75. Gevolg zonder deze stap is GEEN foutmelding
+    # maar "ploeg niet gevonden", en dat is onder de meetstand niet te onderscheiden van een
+    # competitie die deze bron werkelijk niet dekt.
+    hits = [t for t in teams if (w := teamnames.norm(t)) and (n.startswith(w + " ") or w.startswith(n + " "))]
+    if len(hits) == 1:
+        return hits[0]
     scored = sorted(((difflib.SequenceMatcher(None, n, teamnames.norm(t)).ratio(), t) for t in teams),
                     reverse=True)
     if scored and scored[0][0] >= 0.75 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.08):
@@ -273,6 +283,15 @@ def _selftest() -> int:
     p2, why2 = split_probs("Keuken Kampioen Divisie (NED)", "FC Dordrecht", "Vitesse", date(2026, 12, 7))
     print(f"Dordrecht – Vitesse: {why2}")
     fails += p2 is not None
+    teams = ["Panetolikos", "Atromitos", "Panathinaikos", "AEK", "Aris"]
+    for gegeven, verwacht in (("Panetolikos Agrinio", "Panetolikos"),
+                              ("Atromitos Athens", "Atromitos"),
+                              ("Panetolikos", "Panetolikos"),
+                              ("Olympiakos Piraeus", None)):
+        got = resolve(gegeven, teams)
+        ok = got == verwacht
+        fails += not ok
+        print(f"resolve({gegeven!r}) -> {got!r} ({'goed' if ok else f'VERWACHT {verwacht!r}'})")
     rows = [shadow_row(day=date(2026, 12, 7), run="A", competition="X", home=f"H{i}", away=f"A{i}",
                        kickoff="2026-12-07T20:00:00Z", market_base="1X2", selection="1 (H wint)",
                        odds=2.0 + i / 10, my_prob=0.62, data_tier="FULL") for i in range(8)]

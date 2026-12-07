@@ -1,0 +1,142 @@
+"""Stage 5 stap 4 — vergelijking, edge en selectie. Run B 7 dec 2026, MEETSTAND (§3).
+
+De vier regels van de meetstand, en niets erbij:
+  1. edge op de schoten-xG-methode >= meetstand.LAT_PP (12,0 pp)
+  2. koersband 1,30-6,00 op de prijs NA commissie (oddsapi.net_price)
+  3. poort 5 en poort 7 krijgen het label 'niet meetbaar (meetstand)'
+  4. hoogstens een rij per duel: de hoogste selection_score
+
+Poort 6/8/9 staan hier NIET in, en dat is met opzet: de backtest van 6 dec (de reeks waartegen
+deze meting wordt gelegd) selecteerde op precies deze vier regels. Een extra rem zou de live
+reeks onvergelijkbaar maken met de -1,4% die daar voor deze methode is voorspeld.
+"""
+import json
+from datetime import date, datetime, timezone
+from scripts import meetstand, model, oddsapi, teamnames
+
+DAY = date(2026, 12, 7)
+MIN_ODDS, MAX_ODDS = 1.30, 6.00
+TIER = "LIGHT"   # één bron (football-data.co.uk); schoten en splits zijn twee doorsnedes
+                 # van dezelfde meting, dus geen twee ONAFHANKELIJKE inputs (§4).
+
+probs = json.load(open("tmp-run/rb_dec07_probs.json"))
+odds_all = json.load(open("tmp-run/rb_dec07_odds.json"))
+
+BACKTEST_MARKTEN = {"1X2", "Over/Under"}   # wat de backtest van 6 dec werkelijk heeft gemeten
+
+
+def find_event(events, home, away):
+    h, a = teamnames.norm(home), teamnames.norm(away)
+    for ev in events:
+        if teamnames.norm(ev.get("home_team", "")) == h and teamnames.norm(ev.get("away_team", "")) == a:
+            return ev
+    for ev in events:
+        if (teamnames.is_abbreviation(home, ev.get("home_team", "")) or
+                teamnames.is_abbreviation(ev.get("home_team", ""), home)):
+            return ev
+    return None
+
+
+alles, per_duel, markets_checked = [], {}, {}
+for key, rec in probs.items():
+    comp, match = key.split("|", 1)
+    if not rec["xg_proxy"]:
+        markets_checked[key] = {m: "niet opgevraagd — meetstand rekent deze competitie niet door "
+                                   "(geen schoten bij football-data.co.uk)"
+                                for m in ("1X2", "DC", "DNB", "AH", "OU", "BTTS")}
+        continue
+    px, _ = meetstand.xg_proxy_probs(comp, rec["home"], rec["away"], DAY)
+    ps, _ = meetstand.split_probs(comp, rec["home"], rec["away"], DAY)
+    grid = px.grid
+    bucket = odds_all["per_comp"].get(comp)
+    if not bucket:
+        markets_checked[key] = {m: "geen prijzen ingekocht voor deze competitie" for m in ("1X2","DC","DNB","AH","OU","BTTS")}
+        continue
+    ev = find_event(bucket["events"], rec["home"], rec["away"])
+    if ev is None:
+        markets_checked[key] = {m: "event niet in de bulk-respons" for m in ("1X2","DC","DNB","AH","OU","BTTS")}
+        print(f"GEEN EVENT  {match}")
+        continue
+
+    cands, mc = [], {}
+
+    def add(market_base, selection, raw, book, p_model, p_split=None, line=None):
+        net = oddsapi.net_price(raw, book)
+        if not (MIN_ODDS <= net <= MAX_ODDS):
+            return
+        edge = (p_model - 1 / net) * 100
+        cands.append({"market_base": market_base, "selection": selection, "line": line,
+                      "odds_raw": round(raw, 4), "odds": round(net, 4), "book": book,
+                      "is_exchange": oddsapi.is_exchange(book),
+                      "my_prob": round(p_model, 5), "edge_pp": round(edge, 2),
+                      "p_split": None if p_split is None else round(p_split, 5),
+                      "edge_split": None if p_split is None else round((p_split - 1 / net) * 100, 2),
+                      "score": round(model.selection_score(edge, p_model, TIER), 4),
+                      "in_backtest_populatie": market_base in BACKTEST_MARKTEN})
+
+    # --- 1X2 (beste prijs uit de bulk, §1a) ---
+    h2h = oddsapi.best_h2h(ev)
+    if len(h2h) == 3:
+        mc["1X2"] = f"{len(ev.get('bookmakers', []))} boeken"
+        for side, lbl, pm, pspl in (("home", f"1 ({rec['home']} wint)", px.home, ps.home if ps else None),
+                                    ("draw", "X (gelijkspel)", px.draw, ps.draw if ps else None),
+                                    ("away", f"2 ({rec['away']} wint)", px.away, ps.away if ps else None)):
+            raw, book = h2h[side]
+            add("1X2", lbl, raw, book, pm, pspl)
+    else:
+        mc["1X2"] = "geen volledige h2h in de respons"
+
+    # --- spreads: Asian Handicap + Draw No Bet (0.0) + Double Chance (+-0.5) ---
+    spreads = oddsapi.best_by_line(ev, "spreads")
+    mc["AH"] = f"{len({l for _, l in spreads})} lijn(en)" if spreads else "geen spreads bij The Odds API"
+    mc["DNB"] = "uit de 0.0-lijn van spreads" if any(l == 0.0 for _, l in spreads) else "geen 0.0-lijn in spreads"
+    mc["DC"] = "uit de +-0.5-lijn van spreads" if any(l in (0.5, -0.5) for _, l in spreads) else "geen +-0.5-lijn in spreads"
+    for (name, line), (raw, book) in spreads.items():
+        if line is None:
+            continue
+        side = "home" if teamnames.norm(name) == teamnames.norm(ev["home_team"]) else "away"
+        who = rec["home"] if side == "home" else rec["away"]
+        pm = model.asian_prob(grid, line, side, oddsapi.net_price(raw, book))
+        pspl = model.asian_prob(ps.grid, line, side, oddsapi.net_price(raw, book)) if ps else None
+        if line == 0.0:
+            add("Draw No Bet", f"{who} (DNB)", raw, book, pm, pspl, line)
+        elif line == 0.5:
+            add("Double Chance", f"{who} of gelijkspel (AH +0.5)", raw, book, pm, pspl, line)
+        else:
+            add("Asian Handicap", f"{who} {line:+g}", raw, book, pm, pspl, line)
+
+    # --- totals: Over/Under op elke lijn ---
+    totals = oddsapi.best_by_line(ev, "totals")
+    mc["OU"] = f"{len({l for _, l in totals})} lijn(en)" if totals else "geen totals bij The Odds API"
+    for (name, line), (raw, book) in totals.items():
+        if line is None:
+            continue
+        side = "over" if name.lower().startswith("over") else "under"
+        pm = model.totals_prob(grid, line, side, oddsapi.net_price(raw, book))
+        pspl = model.totals_prob(ps.grid, line, side, oddsapi.net_price(raw, book)) if ps else None
+        add("Over/Under", f"{'Over' if side == 'over' else 'Under'} {line:g}", raw, book, pm, pspl, line)
+
+    mc["BTTS"] = "niet opgevraagd — 2 credits per duel, en de meetstand publiceert niets (§1a stap 2)"
+    markets_checked[key] = mc
+
+    cands.sort(key=lambda c: -c["score"])
+    boven = [c for c in cands if c["edge_pp"] >= meetstand.LAT_PP]
+    per_duel[key] = {"competition": comp, "match": match, "home": rec["home"], "away": rec["away"],
+                     "kickoff_utc": rec["kickoff_utc"], "kickoff_nl": rec["kickoff_nl"],
+                     "n_selecties": len(cands), "beste": cands[0] if cands else None,
+                     "boven_de_lat": boven, "alle": cands}
+    alles.extend([dict(c, match=match, competition=comp) for c in cands])
+
+    print(f"\n{rec['kickoff_nl']}  {comp} · {match}  ({len(cands)} selecties in de koersband)")
+    for c in cands[:4]:
+        vlag = "  <= BOVEN DE LAT" if c["edge_pp"] >= meetstand.LAT_PP else ""
+        print(f"    {c['market_base']:14s} {c['selection'][:34]:34s} @{c['odds']:.4f} {c['book'][:12]:12s} "
+              f"kans {c['my_prob']*100:5.1f}%  edge {c['edge_pp']:+6.2f} pp  score {c['score']:6.3f}{vlag}")
+
+json.dump({"per_duel": per_duel, "markets_checked": markets_checked, "tier": TIER,
+           "lat_pp": meetstand.LAT_PP}, open("tmp-run/rb_dec07_select.json", "w"), indent=1, ensure_ascii=False)
+
+tot = sum(v["n_selecties"] for v in per_duel.values())
+bov = sum(len(v["boven_de_lat"]) for v in per_duel.values())
+print(f"\n{len(per_duel)} duels doorgerekend, {tot} selecties in de koersband, "
+      f"{bov} boven de lat van {meetstand.LAT_PP} pp in {sum(1 for v in per_duel.values() if v['boven_de_lat'])} duel(s)")
