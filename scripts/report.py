@@ -47,6 +47,12 @@ STATUS_CHIP = {
     "GEEN WEDSTRIJD": ("none", "geen wedstrijd"),
     "BUITEN DATADEKKING": ("gap", "geen cijfers"),
     "AFGEKAPT": ("gap", "afgekapt"),
+    # Toegevoegd 7 dec 2026. Deze status bestaat sinds 18 nov 2026 (§5, de zes bekers in de
+    # eerste seizoenshelft) maar stond hier niet, dus viel hij door de `.get(...)`-terugval heen
+    # en kwam `BUITEN DE RUNLIJST` in kapitalen op de pagina te staan — precies dezelfde stille
+    # vorm van jargon als de vijf poortnamen op 27 nov. De status zelf verandert NIET: §5 eist
+    # die naam in de dekkingstabel van het runrapport.
+    "BUITEN DE RUNLIJST": ("none", "niet op mijn lijst vandaag"),
 }
 
 GLOSSARY = [
@@ -1151,11 +1157,23 @@ def render_near_misses(state: dict, labels: dict) -> str:
             n_sel = sum(len(m.get("all_candidates") or [])
                         for _c, _r in normalise_competitions(state).items()
                         for m in (_r.get("matches") or []))
+            # 7 dec 2026 — DE SLOTBIJZIN DEED EEN UITSPRAAK OVER DE ADMINISTRATIE DIE NIET ALTIJD
+            # WAAR IS. Hij zei "onder die ondergrens bewaar ik ze niet eens voor mijn eigen
+            # metingen", en dat gold zolang een kandidaat zonder `near_miss` ook nergens anders
+            # werd vastgelegd. Op de eerste dag van de meetstand (§3) is dat niet zo: die run legt
+            # alle 77 doorgerekende selecties volledig in `all_candidates` vast en schrijft met
+            # opzet géén `near_miss`, omdat `shadow.py collect` daar een schaduwrij van maakt en
+            # een kandidaat van ÉÉN methode dan in de reeksen van TWEE methodes belandt (§1e,
+            # §5b). De pagina beweerde dus dat de cijfers weg waren terwijl ze er stonden — een
+            # onware mededeling op precies de plek die twee soorten stilte moet scheiden, en de
+            # prose erboven sprak haar twee alinea's later tegen. De tekst leidt nu af wat er
+            # werkelijk bewaard is in plaats van het aan te nemen.
             waarom = (f'ik heb {n_sel} mogelijkheden doorgerekend over '
                       f'{doorgerekend} wedstrijd{"en" if doorgerekend > 1 else ""}, en geen ervan '
                       'liet genoeg voordeel zien om hier als afgewezen kandidaat te worden '
-                      'opgeschreven — onder die ondergrens bewaar ik ze niet eens voor mijn '
-                      'eigen metingen')
+                      f'opgeschreven. De cijfers van alle {n_sel} staan wel bewaard, dus er is '
+                      'niets verloren — ze haalden alleen de ondergrens niet waarboven ik een '
+                      'afgewezen kandidaat apart meeweeg in mijn metingen')
         else:
             waarom = ('er is vandaag niets doorgerekend, dus er is ook niets dat ergens op '
                       'afgewezen kón worden')
