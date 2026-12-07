@@ -1085,6 +1085,12 @@ GATE_LABEL = {
     "herijking": "haalt het alleen zonder mijn correctie op uitslagen",
     "herijking_omgekeerd": "haalt het alleen mét mijn correctie op uitslagen",
     "lijstlengte": "goed genoeg, maar de lijst was al vol",
+    # Aangevuld 7 dec 2026, de eerste dag van de meetstand (§3). Zelfde reden als de vijf namen
+    # hierboven: zonder label komt de interne sleutel op de pagina te staan, en §6c verbiedt
+    # jargon in het dagrapport. De sleutels zelf veranderen NIET — ze zijn de naam van een
+    # meetreeks in `data/shadow.jsonl`.
+    "meetstand_lat": "voordeel onder de meetlat van de meetstand",
+    "meetstand": "gemeten, niet gespeeld — de meetstand publiceert niets",
 }
 
 

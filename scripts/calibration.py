@@ -83,6 +83,14 @@ METHODS = (("p_xg", "xG-methode (standaard shrink)"),
            ("p_xg_shrink08", "xG-methode (shrink 0.8, oude standaard)"),
            ("p_split", "splitsmethode"),
            ("p_xg_understat", "xG-methode op Understat (2e xG-model)"),
+           # Toegevoegd 7 dec 2026, de eerste dag van de meetstand (§3). Dit is de schoten-xG-
+           # methode op football-data.co.uk (`meetstand.xg_proxy_probs`), en ze krijgt met opzet
+           # een EIGEN sleutel in plaats van onder `p_xg` mee te liften. `p_xg` is in dit logboek
+           # de Fotmob-xG-methode over 10.005 waarnemingen sinds 22 aug; een andere methode onder
+           # die naam wegschrijven maakt die reeks stil onleesbaar — dezelfde fout die §1e bij
+           # `underdog_ruw` en §5b bij `lijstlengte` benoemen, nu op een kalibratiearm. Zolang
+           # Fotmob 401 geeft is dit de enige arm die een run nog kan vullen.
+           ("p_xg_schoten", "schoten-xG op football-data.co.uk (meetstand)"),
            ("p_mean", "gemiddelde van beide (= my_prob)"))
 
 # De dag waarop `model.DEFAULT_SHRINK` van 0.80 naar 1.00 ging. Daarvóór is de 0.8-arm het veld
@@ -135,7 +143,7 @@ def _rows_from_state(state: dict, run: str, day: str) -> list[dict]:
             if len(market) != 3:
                 continue
             probs = {k: cal[k] for k in ("p_xg", "p_xg_noshrink", "p_xg_shrink08",
-                                         "p_split", "p_xg_understat")
+                                         "p_split", "p_xg_understat", "p_xg_schoten")
                      if isinstance(cal.get(k), list) and len(cal[k]) == 3}
             if "p_xg" in probs and "p_split" in probs:
                 probs["p_mean"] = [(a + b) / 2 for a, b in zip(probs["p_xg"], probs["p_split"])]
