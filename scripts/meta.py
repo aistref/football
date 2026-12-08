@@ -316,7 +316,14 @@ def integriteit(states: dict, picks: list[dict], shadow: list[dict],
     # in de lijst: een controle die aanslaat op correcte namen leert je hem te negeren.
     bekend = {"edge", "odds", "data", "tweede_methode", "robuustheid", "context", "underdog",
               "underdog_ruw", "doelpunten_onder", "herijking", "herijking_omgekeerd",
-              "lijstlengte", "anticirc", "tier", "meetstand"}   # meetstand: 7 dec 2026, §3
+              "lijstlengte", "anticirc", "tier", "meetstand",   # meetstand: 7 dec 2026, §3
+              # `meetstand_lat` is de poortnaam van de meetlat zelf (§3, 12,0 pp) en hoort hier
+              # net zo goed in als `meetstand`: hij staat sinds 7 dec 2026 in de `poorten`-kaart
+              # van elke doorgerekende selectie en in `report.GATE_LABEL`. Zonder deze regel
+              # meldt de controle hieronder hem elke week als afwijkende spelling naast
+              # `robuust`, en dan leert een lezer de melding te negeren — precies het bezwaar dat
+              # drie regels hierboven staat. Bijgeschreven 8 dec 2026.
+              "meetstand_lat"}
     vreemd = {g: n for g, n in
               Counter(r.get("failed_gate") for r in shadow if r.get("failed_gate")).items()
               if g not in bekend}
