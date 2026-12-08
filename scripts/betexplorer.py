@@ -18,11 +18,13 @@ Alleen de standaardbibliotheek.
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 TIMEOUT = 45
 HEADERS = {
@@ -51,6 +53,53 @@ class MatchOdds:
     bookmakers: int = 0  # aantal boeken achter het gemiddelde; 0 = niet gevonden
 
 
+_WHEN_REL_RE = re.compile(r"^(Today|Tomorrow)\s+(\d{1,2}):(\d{2})$")
+_WHEN_DMY_RE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})$")
+_WHEN_DM_RE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.\s+(\d{1,2}):(\d{2})$")
+
+
+def kickoff_nl(when: str, day: "dt.date") -> "dt.datetime | None":
+    """Het `when`-label als aftrap met tijdzone, of None als het label onbruikbaar is.
+
+    `when` kent **drie** vormen, en een run die er zelf een regex op zet mist er doorgaans één:
+
+    | vorm | voorbeeld | wanneer |
+    |---|---|---|
+    | relatief | `"Today 12:30"`, `"Tomorrow 20:00"` | de eerstvolgende twee dagen |
+    | dag-maand | `"12.12. 15:00"` | verder vooruit, binnen hetzelfde jaar |
+    | dag-maand-JAAR | `"23.01.2027 17:00"` | over de jaargrens |
+
+    Die derde vorm is op 8 dec 2026 gevonden op de Austrian Bundesliga, waar de winterstop tot
+    23 januari duurt. Een parser die alleen de eerste twee kent, laat zo'n rij stil wegvallen —
+    hier onschuldig (het duel ligt ver buiten elk inzetvenster), maar het is dezelfde stille
+    faalvorm als het Serie B-id: geen foutmelding, alleen een kortere lijst.
+
+    De tijd staat in CET/CEST; zie punt 2 in de docstring van `fetch_league_fixtures` voor de
+    meting waarop dat rust. `day` is de rundag, nodig om "Today" en een `DD.MM.`-label zonder
+    jaar te kunnen plaatsen.
+    """
+    label = (when or "").strip()
+    if not label:
+        return None
+    tz = ZoneInfo("Europe/Amsterdam")      # zelfde offset als CET/CEST, mét zomertijdregel
+    m = _WHEN_REL_RE.match(label)
+    if m:
+        base = day if m.group(1) == "Today" else day + dt.timedelta(days=1)
+        return dt.datetime(base.year, base.month, base.day,
+                           int(m.group(2)), int(m.group(3)), tzinfo=tz)
+    m = _WHEN_DMY_RE.match(label)
+    if m:
+        d, mo, y, hh, mi = (int(g) for g in m.groups())
+        return dt.datetime(y, mo, d, hh, mi, tzinfo=tz)
+    m = _WHEN_DM_RE.match(label)
+    if m:
+        d, mo, hh, mi = (int(g) for g in m.groups())
+        # Geen jaar in het label: een maand vóór de rundag hoort bij het volgende jaar.
+        year = day.year if mo >= day.month else day.year + 1
+        return dt.datetime(year, mo, d, hh, mi, tzinfo=tz)
+    return None
+
+
 _FIX_ROW_RE = re.compile(r"<tr[^>]*>(?:(?!</tr>).)*?</tr>", re.S)
 _WHEN_RE = re.compile(r'class="table-main__datetime"[^>]*>([^<]*)<')
 _BOOKS_RE = re.compile(r'class="table-main__bs"[^>]*>(\d+)<')
@@ -75,9 +124,25 @@ def fetch_league_fixtures(url: str, *, retries: int = 3, retry_pause: float = 1.
        systematisch lager dan een edge tegen de beste prijs. Vergelijk daarom nooit een 1X2 uit
        deze bron met een handicap uit The Odds API alsof ze op dezelfde schaal staan —
        `_shared-rules.md` §1a legt uit hoe dat wél moet.
-    2. De tijd in `when` is **UK-tijd**, net als elders op BetExplorer: "Today 12:30" hoort bij een
-       aftrap van 13:30 Nederlandse tijd. Gebruik voor de aftrap dus Fotmob en niet dit label; het
-       label is er om op de juiste speeldag te filteren, niet om de tijd te rapporteren.
+    2. De tijd in `when` staat in **CET/CEST** — Nederlandse tijd — en NIET in UK-tijd.
+
+       Hier stond tot 8 dec 2026 het omgekeerde ("UK-tijd: 'Today 12:30' hoort bij een aftrap van
+       13:30 NL"), zonder meting eronder, en die regel is fout. Gemeten op 7 dec 2026 (Run B, 2
+       duels) en nagemeten op 8 dec 2026 (Run B, **70 duels over tien competities**) door elk
+       label naast de `commence_time` van The Odds API `/events` te leggen: **70 van 70 komen
+       uit op CET, nul op UK.** Dat geldt over alle drie de labelvormen en ook in de competities
+       waar UK-tijd het meest voor de hand zou liggen — English League One (7) en League Two (8)
+       — plus MLS (2), Serie B (15), Segunda División (11), 2. Bundesliga (7), Eliteserien (7),
+       Swiss Super League (5), Greek Super League (4) en Austrian Bundesliga (4).
+
+       Waarom dit meer is dan een slordigheid in een docstring. Voor vijf competities van de Run
+       B-runlijst (Tsjechië, Kroatië, Hongarije, Roemenië, Keuken Kampioen Divisie) heeft The Odds
+       API géén sportkey, dus daar is dit label de **enige** aftraptijd die een run heeft — en
+       Fotmob, waar deze regel naar doorverwees, geeft sinds 2 dec 2026 HTTP 401. Een run die er
+       een uur bij optelt, schuift elk duel in de band 00:00–08:00 NL naar de verkeerde rundag.
+       Dat is precies de fout die op 24 sep 2026 een hele MLS-speelronde kostte (§3 Stage 1).
+
+       Gebruik `kickoff_nl(when, day)` hieronder in plaats van het label zelf te parseren.
 
     DERDE FAALMODUS, gemeten 23 sep 2026 (Run B): dezelfde URL geeft **wisselend** twee versies
     van dezelfde pagina terug — één mét `data-odd` en één zonder, met verder identieke inhoud.
@@ -306,7 +371,53 @@ KNOWN_LEAGUE_URLS: dict[str, str] = {
 }
 
 
+def _selftest_kickoff_nl() -> int:
+    """De tien gevallen van `kickoff_nl`. Geen netwerk nodig.
+
+    Toegevoegd 8 dec 2026 (Run B), samen met de functie zelf. De drie labelvormen zijn op die
+    datum alle drie in het wild gezien (Serie B: "Today"/"Tomorrow", Czech First League:
+    "12.12.", Austrian Bundesliga: "23.01.2027"), en de tijdzone is op 70 duels nagemeten.
+    """
+    day = dt.date(2026, 12, 8)
+    tz = ZoneInfo("Europe/Amsterdam")
+    gevallen = [
+        ("Today 12:30", dt.datetime(2026, 12, 8, 12, 30, tzinfo=tz)),
+        ("Today 19:30", dt.datetime(2026, 12, 8, 19, 30, tzinfo=tz)),
+        ("Tomorrow 20:00", dt.datetime(2026, 12, 9, 20, 0, tzinfo=tz)),
+        ("12.12. 15:00", dt.datetime(2026, 12, 12, 15, 0, tzinfo=tz)),
+        ("13.12. 17:15", dt.datetime(2026, 12, 13, 17, 15, tzinfo=tz)),
+        # over de jaargrens, zonder jaar in het label: 11 < 12, dus volgend jaar
+        ("11.01. 20:30", dt.datetime(2027, 1, 11, 20, 30, tzinfo=tz)),
+        # mét jaar: de winterstopvorm van de Austrian Bundesliga, 8 dec 2026
+        ("23.01.2027 17:00", dt.datetime(2027, 1, 23, 17, 0, tzinfo=tz)),
+        # zomertijd: de offset komt uit zoneinfo en niet uit een vaste +01:00
+        ("15.05. 20:00", dt.datetime(2027, 5, 15, 20, 0, tzinfo=tz)),
+        ("", None),             # leeg tijdlabel (gezien op 9 nov 2026, spain/laliga2)
+        ("Today", None),        # label zonder tijd
+    ]
+    fails = 0
+    for label, verwacht in gevallen:
+        uit = kickoff_nl(label, day)
+        ok = uit == verwacht
+        fails += 0 if ok else 1
+        print(f"  {'goed' if ok else 'FOUT'}  {label!r:20s} -> {uit}")
+    # een zomertijdlabel hoort op +02:00 uit te komen, een winterlabel op +01:00
+    zomer = kickoff_nl("15.05. 20:00", day)
+    winter = kickoff_nl("Today 20:00", day)
+    for naam, got, want in (("zomertijd", zomer.utcoffset(), dt.timedelta(hours=2)),
+                            ("wintertijd", winter.utcoffset(), dt.timedelta(hours=1))):
+        ok = got == want
+        fails += 0 if ok else 1
+        print(f"  {'goed' if ok else 'FOUT'}  {naam}: offset {got} (verwacht {want})")
+    print("kickoff_nl: " + ("zelftest geslaagd" if not fails else f"{fails} FOUT"))
+    return fails
+
+
 if __name__ == "__main__":
+    import sys
+    if "selftest" in sys.argv[1:]:
+        raise SystemExit(1 if _selftest_kickoff_nl() else 0)
+
     # Zelftest: haalt de Eredivisie op. Let op: "Next matches" toont alleen wedstrijden die nog
     # niet zijn afgetrapt, dus welke specifieke wedstrijden erin zitten hangt af van het moment
     # van draaien — controleer daarom de vorm van de respons, niet één vaste wedstrijd.

@@ -323,7 +323,15 @@ def integriteit(states: dict, picks: list[dict], shadow: list[dict],
               # meldt de controle hieronder hem elke week als afwijkende spelling naast
               # `robuust`, en dan leert een lezer de melding te negeren — precies het bezwaar dat
               # drie regels hierboven staat. Bijgeschreven 8 dec 2026.
-              "meetstand_lat"}
+              "meetstand_lat",
+              # `robuust` is de OUDERE spelling van `robuustheid` (poort 6) en staat zo in twaalf
+              # run-states van augustus/september. Beide namen horen bij één reeks; hem hier
+              # bijschrijven voorkomt dat de controle elke week dezelfde twaalf meldt zonder dat
+              # er iets te repareren valt. Het samenvoegen van de twee sleutels in de oude
+              # bestanden is géén werk dat dit script hoort te doen: die run-states zijn de
+              # administratie van een dag die al voorbij is. Bijgeschreven 8 dec 2026 (Run B),
+              # als afronding van punt 3 van de to-do van 7 dec.
+              "robuust"}
     vreemd = {g: n for g, n in
               Counter(r.get("failed_gate") for r in shadow if r.get("failed_gate")).items()
               if g not in bekend}
