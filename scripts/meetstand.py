@@ -118,6 +118,31 @@ def resolve(name: str, teams: list[str]) -> str | None:
     hits = [t for t in teams if (w := teamnames.norm(t)) and (n.startswith(w + " ") or w.startswith(n + " "))]
     if len(hits) == 1:
         return hits[0]
+    # Hetzelfde geval, maar met het extra woord VOORAAN of in het midden. De stap hierboven eist
+    # dat de kortere naam een begin of een eind van de langere is, en dat is precies de helft van
+    # de gevallen. Gevonden op 9 dec 2026 (Run B), op de Serie B-daglijst: The Odds API noemt
+    # twee van de vijf duels "Hellas Verona" en "US Catanzaro 1929" waar football-data.co.uk
+    # "Verona" en "Catanzaro" schrijft. Het extra woord staat daar vóór de plaatsnaam, dus geen
+    # van de stappen hierboven pakte het en difflib bleef op 0,67 en 0,57 steken. Zonder deze
+    # stap vielen twee van de acht duels van die dag uit de meting met de reden "ploeg niet
+    # gevonden" — de stille faalvorm van het Serie B-id, want dat is onder de meetstand niet te
+    # onderscheiden van een competitie die de bron werkelijk niet dekt.
+    #
+    # De regel is de woordverzameling, niet de tekst: alle woorden van de kortere naam komen in
+    # de langere voor. Twee remmen, want anders koppelt "Celta B" aan elke ploeg met "celta"
+    # erin: er moet precies één ploeg in de tabel passen, en de overlap moet minstens één woord
+    # van vier tekens of langer bevatten (een losse "b", "fc" of "us" is geen naam).
+    nw = set(n.split())
+    hits = []
+    for t in teams:
+        tw = set(teamnames.norm(t).split())
+        if not tw or not nw:
+            continue
+        gemeen = nw & tw
+        if (tw <= nw or nw <= tw) and any(len(w) >= 4 for w in gemeen):
+            hits.append(t)
+    if len(hits) == 1:
+        return hits[0]
     scored = sorted(((difflib.SequenceMatcher(None, n, teamnames.norm(t)).ratio(), t) for t in teams),
                     reverse=True)
     if scored and scored[0][0] >= 0.75 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.08):
@@ -289,6 +314,19 @@ def _selftest() -> int:
                               ("Panetolikos", "Panetolikos"),
                               ("Olympiakos Piraeus", None)):
         got = resolve(gegeven, teams)
+        ok = got == verwacht
+        fails += not ok
+        print(f"resolve({gegeven!r}) -> {got!r} ({'goed' if ok else f'VERWACHT {verwacht!r}'})")
+    # Het extra woord vooraan of in het midden (9 dec 2026, Serie B-daglijst). "Celta B" is de
+    # rem: dat zou zonder de vier-tekens-eis aan "Celta Vigo" blijven hangen.
+    serieb = ["Verona", "Catanzaro", "Avellino", "Cesena", "Virtus Entella", "Sudtirol", "Celta B"]
+    for gegeven, verwacht in (("Hellas Verona", "Verona"),
+                              ("US Catanzaro 1929", "Catanzaro"),
+                              ("Virtus Entella", "Virtus Entella"),
+                              ("Cesena FC", "Cesena"),
+                              ("B", None),
+                              ("FC", None)):
+        got = resolve(gegeven, serieb)
         ok = got == verwacht
         fails += not ok
         print(f"resolve({gegeven!r}) -> {got!r} ({'goed' if ok else f'VERWACHT {verwacht!r}'})")
