@@ -144,7 +144,10 @@ for naam in rl["mee"]:
                  "edge_pp": c["edge_pp"], "edge_xg": c["edge_pp"], "edge_split": c["edge_split"],
                  "p_split": c["p_split"], "edge_robust_min": None,
                  "score": c["score"], "line": c["line"],
-                 "failed_gate": "meetstand_lat",
+                 # Alleen een selectie die de meetlat NIET haalt, is op die lat gesneuveld.
+                 # Haalt hij hem wel, dan is er niets dat hem tegenhield (de meetstand
+                 # publiceert niet, dat is §3 en geen poort) en hoort `failed_gate` leeg.
+                 "failed_gate": None if c["edge_pp"] >= meetstand.LAT_PP else "meetstand_lat",
                  "in_backtest_populatie": c["in_backtest_populatie"],
                  "poorten": {"odds": True, "tweede_methode": None, "context": None,
                              "robuustheid": None, "meetstand_lat": c["edge_pp"] >= meetstand.LAT_PP},
