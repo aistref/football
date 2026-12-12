@@ -1095,7 +1095,12 @@ GATE_LABEL = {
     # hierboven: zonder label komt de interne sleutel op de pagina te staan, en §6c verbiedt
     # jargon in het dagrapport. De sleutels zelf veranderen NIET — ze zijn de naam van een
     # meetreeks in `data/shadow.jsonl`.
-    "meetstand_lat": "voordeel onder de meetlat van de meetstand",
+    # INGEKORT 12 DEC 2026. Dit label stond als zeven woorden in elke regel van de
+    # rangschikking van §5, en onder de meetstand is dat de reden waarop vrijwel ALLES
+    # afvalt: op 12 dec 37 van de 50 regels, samen 259 woorden van dezelfde zeven. De
+    # tabel is een rangschikking en geen uitleg; wat de meetlat is, staat in "Wat al dat
+    # jargon betekent". Zie §6c, "Minder tekst".
+    "meetstand_lat": "onder de meetlat",
     "meetstand": "gemeten, niet gespeeld — de meetstand publiceert niets",
 }
 

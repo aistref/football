@@ -3143,12 +3143,19 @@ Elke run, ook een run met nul bets:
    waarnemingen per ploeg, topspelers, weer en het weekoverzicht vóór en ná de rundag (met de
    Europese duels apart). Draai dit **na** `toplist.py` — pas dan is bekend wélke duels een bet
    zijn. Zie §6c, "Elke gepubliceerde bet krijgt een VOORBESCHOUWING". Geen credits.
-5j. **Stijlcontrole op de voorbeschouwingen** → `python3 scripts/prosecheck.py --date <datum>
-   --run <a|b|c>`, elke run met minstens één bet. Zie §6c, "Geen tussenkopjes en minder
-   AI-tells"; neem de uitvoer op in het runrapport onder de topselectie. Dit is een
-   **hulpmiddel en geen poort** — anders dan `progress.py verify` houdt het niets tegen, want
-   het kan geen sjabloon zien dat met andere woorden is geschreven. Bij nul bets zijn er geen
-   voorbeschouwingen en valt er niets te meten.
+5j. **Stijlcontrole op het prosebestand** → `python3 scripts/prosecheck.py --date <datum>
+   --run <a|b|c>`, **elke run, ook bij nul bets** (gewijzigd 12 dec 2026). Zie §6c, "Minder
+   tekst" en "Geen tussenkopjes en minder AI-tells"; neem de uitvoer op in het runrapport onder
+   de topselectie. Dit is een **hulpmiddel en geen poort** — anders dan `progress.py verify`
+   houdt het niets tegen, want het kan geen sjabloon zien dat met andere woorden is geschreven,
+   en het kan niet zien of een korte tekst ook een leesbare tekst is.
+
+   **Hier stond tot 12 dec 2026 "elke run met minstens één bet" en "bij nul bets valt er niets
+   te meten", en dat was onwaar.** Het script las alleen `bets[*].why`, dus onder de meetstand —
+   waar er per ontwerp nooit bets zijn — meette het nooit iets en gaf het afsluitcode 0 terug
+   over een prosebestand van 3843 woorden. De verhalende secties (`verdict`, `settled_note`,
+   `coverage_notes`, `finding`, `next_best`, `todo`, `sources`) vallen sindsdien onder
+   `prosecheck.SECTIE_NORM` en worden **altijd** gemeten.
 
 5h. **Marktvormlogboek** → een `marktvorm`-blok per doorgerekende wedstrijd in
    `data/run-state/`, via `marketform.match_block(...)`. Zie §4, "Hoe vaak ging deze markt eerder
@@ -3908,6 +3915,94 @@ python3 scripts/preview.py selftest      # 27 controles, geen netwerk nodig
 **En de harde grens van §2 geldt onverkort.** Niets uit dit blok gaat in `my_prob` of in
 `prob_sources`. `insights` is per ontwerp een selectie van feiten die Fotmob interessant vindt —
 andermans redactie — en de h2h is historie. Een voorbeschouwing beschrijft; ze rekent niet.
+
+##### Minder tekst — de hele pagina, niet alleen de voorbeschouwingen (12 dec 2026, op verzoek van de gebruiker; BINDT VANAF 13 DEC 2026)
+
+**De gebruiker, na het dagrapport van Run A van 12 december:**
+
+> *"Kun je vanaf morgen in alle runs minder tekst gebruiken. Ik vind het veel om te lezen, maar
+> lees ook veel AI-tells. Lukt het je om de rapporten in te korten en beter leesbaar te maken?"*
+
+**Het verwijt is nagerekend op het dagrapport van die dag en het klopt.** Nulmeting over de zeven
+verhalende secties van `2026-12-12-run-a.prose.json`:
+
+| | eerste versie | norm vanaf 13 dec |
+|---|---|---|
+| woorden prose | **3843** | 1400 |
+| woorden op de gerenderde pagina | **7244** | — (de tabellen domineren) |
+| em-dashes | **38** | 6 |
+| vetgedrukte stukken | **19** | 8 |
+| *"precies"* | 7 | in `TELLS` |
+| *"en dat is…"* als afsluiter | 7 | in `TELLS` |
+| *"dat is geen…"* | 4 | in `TELLS` |
+| meta-aankondigingen | 4 | in `TELLS` |
+
+**Waarom de bestaande stijlregel dit niet ving, en dat is de eigenlijke bevinding.** De regel van
+7 november hieronder bestond, `prosecheck.py` bestond, en samen dekten ze uitsluitend
+`bets[*].why` — de voorbeschouwing per gepubliceerde bet. **Onder de meetstand zijn er nooit bets,
+dus was er nooit een voorbeschouwing, dus meette het script niets** en gaf het *"geen
+voorbeschouwingen (nul bets)"* met afsluitcode 0. Alles wat de gebruiker wél leest — `verdict`,
+`settled_note`, `coverage_notes`, `finding`, `next_best`, `todo`, `sources` — viel buiten elke
+norm én buiten elke meting. Dezelfde stille faalstand als `calibration.py settle` (§6b-5c), het
+Serie B-id en `why` naast `preview` op 8 november: een controle die niet kan afgaan, staat groen.
+
+Wat daarmee vastligt:
+
+1. **Woordplafond per sectie** (`prosecheck.SECTIE_NORM`): `verdict` 170 · `settled_note` 110 ·
+   `coverage_notes` 140 · `finding` **200 per bevinding** · `next_best` 190 · `todo` **80 per
+   actiepunt** (titel + `action` + `detail`) · `sources` 110. Plus **1400 woorden voor het
+   geheel**, maximaal **3 bevindingen**, maximaal **6 em-dashes** en **8 vetgedrukte stukken** over
+   het hele bestand (`prosecheck.TOTAAL_NORM`). Het zijn plafonds en geen streefwaarden: een sectie
+   die niets te melden heeft, hoort één regel te zijn.
+2. **Het totaalplafond moet halen wat de sectieplafonds toestaan.** Bij twee bevindingen en drie
+   actiepunten is de som 1360, dus staat het totaal op 1400. Bij de eerste poging stond het op 1200
+   tegen een som van 1480: **een norm die niet te halen is zonder een sectie te laten vallen, leert
+   je hem te negeren.** `prosecheck.py selftest` pint deze rekensom vast, zodat een latere
+   verlaging van één plafond de norm niet stil onhaalbaar maakt.
+3. **Vier tells zijn bijgeschreven**, alle vier gemeten op 12 december en alle vier dezelfde tic —
+   de tekst vertelt de lezer hoe hij de volgende zin moet wegen in plaats van hem op te schrijven:
+   - *"…, en dat is de hele vraag / en dat is geen toeval / en dat is precies waarom"* als
+     afsluiter;
+   - zelf aangekondigde eerlijkheid: *"een getal dat ik niet mooier ga maken"*, *"dat hoort hier te
+     staan"*, *"dat is het eerlijke verhaal"*;
+   - *"lees dit erbij"*, *"lees dat naast"*, *"maar lees dit"* als aankondiging van een voorbehoud.
+     **Schrijf het voorbehoud op; kondig het niet aan.**
+   - *"dat is de kern"*, *"dat is de hele conclusie"*, *"en dat is het punt"*.
+4. **Maximaal één tell per sectie** (`TOTAAL_NORM["tells_per_sectie"]`), tegen de drie per
+   voorbeschouwing die de regel van 7 november toestaat. Een sectie van 110 woorden heeft minder
+   ruimte voor een tic dan een tekst van 500.
+5. **De voorbeschouwingen houden hun eigen norm.** 300–600 woorden per bet, minstens drie kopjes,
+   maximaal twee em-dashes (§6c, 7 en 18 nov 2026). Die staat náást deze en wordt er niet door
+   vervangen: `TOTAAL_NORM` rekent `bets` niet mee.
+6. **Dit geldt óók voor het markdown-runrapport**, voor zover het de *toelichting* betreft. De
+   secties die §5 en §6b voorschrijven blijven er allemaal in staan met al hun cijfers — dat
+   document is het bewijsstuk van de run en mag lang zijn. Wat eruit gaat zijn de tells van punt 3
+   en het drie keer uitleggen van hetzelfde. Er is geen woordplafond op dat bestand, omdat de
+   gebruiker het niet leest (§6c, eerste alinea).
+
+**Wat de norm NIET mag worden, en lees dit voordat je gaat schrappen.** Korter is geen reden om
+een ongemakkelijk cijfer weg te laten. Alle harde inhoudelijke eisen staan er nog: de
+dekkingsrapportage mag niet doen alsof de dekking volledig is (§5), "Net niet" en de rangschikking
+houden ook bij nul kandidaten een uitgeschreven lege stand (§5, 19 nov 2026), een reeks onder ~30
+afgewikkelde gevallen mag niet gelezen worden (§6d), elk actiepunt draagt een `owner` en een
+`action` (§6c, 27 sep 2026), en een frequentie die een bet tegenspreekt staat vooraan (§4 punt 2).
+**Schrappen doe je in de toelichting, niet in de waarneming.** Wie onder het budget komt door een
+voorbehoud te laten vallen, heeft het budget verkeerd begrepen — en dat is een verslechtering, ook
+al meet `prosecheck.py` hem groen.
+
+**Hoe je het narekent.** `python3 scripts/prosecheck.py --date YYYY-MM-DD --run <a|b|c>` meet nu
+beide: de voorbeschouwingen (als er bets zijn) én de verhalende secties (altijd). Het blijft een
+**hulpmiddel en geen poort** — het telt woorden en letterlijke formuleringen, en het kan niet zien
+of een korte tekst ook een leesbare tekst is. Neem de uitvoer elke run op in het runrapport
+(§6b-5j), ook bij nul bets; dat laatste is nieuw, want tot 12 december was er bij nul bets niets
+te melden.
+
+**De eerste toepassing is Run A van 12 december zelf**, op verzoek van de gebruiker
+(*"Test het met die van dag van run A"*). Het dagrapport van die dag is herschreven van 3843 naar
+**1333** woorden met dezelfde waarnemingen, nul em-dashes en nul tells, en opnieuw gepubliceerd op
+dezelfde Artifact-URL. Dat is de enige keer dat een gepubliceerd dagrapport met terugwerkende
+kracht is herschreven; de regel geldt vanaf 13 december, en oudere rapporten blijven zoals ze zijn
+gepubliceerd.
 
 ##### Geen tussenkopjes en minder AI-tells (toegevoegd 7 nov 2026, op verzoek van de gebruiker; BINDT VANAF 8 NOV 2026)
 

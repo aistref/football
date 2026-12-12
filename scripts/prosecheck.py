@@ -62,6 +62,68 @@ NORM = {
 #: hermeting van de voorbeschouwingen van 7 t/m 17 november hoort op de oude norm te lopen.
 KOPJES_BINDS_FROM = "2026-11-19"
 
+#: Vanaf deze dag gelden `SECTIE_NORM` en `TOTAAL_NORM` — de verhalende secties van het
+#: prosebestand, niet alleen de voorbeschouwingen. Zie `VERHAAL_BINDT` hieronder.
+VERHAAL_BINDS_FROM = "2026-12-13"
+
+#: Woordbudget per verhalende sectie van `<datum>-run-<x>.prose.json`, en voor het geheel.
+#: Gemeten op Run A van 12 dec 2026: 3843 woorden prose, 7244 woorden op de gerenderde pagina.
+#: Deze norm is ongeveer een derde daarvan. Het zijn PLAFONDS en geen streefwaarden: korter mag
+#: altijd, en een sectie die niets te melden heeft hoort één regel te zijn.
+SECTIE_NORM = {
+    "verdict": 170,
+    "settled_note": 110,
+    "coverage_notes": 140,
+    "finding": 200,          # PER bevinding, niet voor alle bevindingen samen
+    "next_best": 190,
+    "todo": 80,              # PER actiepunt (titel + action + detail samen)
+    "sources": 110,
+}
+
+#: Voor het hele prosebestand samen, voorbeschouwingen NIET meegerekend (die hebben hun eigen
+#: norm van 300-600 woorden per bet). Plus de twee tellers die op 12 dec het hardst uit de band
+#: liepen: 38 em-dashes en 19 vetgedrukte stukken over het hele bestand.
+#: `woorden` moet HALEN wat `SECTIE_NORM` toestaat, anders is de norm zichzelf tegen te spreken.
+#: Bij twee bevindingen en drie actiepunten is de som van de sectieplafonds
+#: 170 + 110 + 140 + 190 + 110 + 2x200 + 3x80 = 1360, dus 1400 is het eerste ronde getal dat
+#: een volle dag toelaat zonder dat een sectie binnen haar eigen plafond tóch te lang is. Bij de
+#: eerste poging stond hier 1200 tegen een somplafond van 1480: dat is een norm die niet te
+#: halen is zonder een sectie te laten vallen, en zo'n norm leert je hem te negeren.
+TOTAAL_NORM = {
+    "woorden": 1400,
+    "em_dash": 6,
+    "vet": 8,
+    "tells_per_sectie": 1,
+    "max_bevindingen": 3,
+}
+
+VERHAAL_BINDT = """De stijlregel geldt vanaf 13 dec 2026 voor het HELE prosebestand, niet alleen
+voor de voorbeschouwingen. Besluit van de gebruiker, 12 dec 2026:
+
+> *"Kun je vanaf morgen in alle runs minder tekst gebruiken. Ik vind het veel om te lezen, maar
+> lees ook veel AI-tells. Lukt het je om de rapporten in te korten en beter leesbaar te maken?"*
+
+**Waarom dit script het tot nu toe niet zag.** `check_bestand` las uitsluitend `bets[*].why`.
+Op een dag met nul bets - en onder de meetstand zijn dat ALLE dagen - meette het dus niets en gaf
+het "geen voorbeschouwingen (nul bets)" met afsluitcode 0. De stijlregel van 7 november bestond,
+de controle erop bestond, en samen dekten ze precies de tekst die er op zo'n dag niet is. Alles
+wat de gebruiker wél las - verdict, settled_note, coverage_notes, finding, next_best, todo,
+sources - viel buiten elke norm en buiten elke meting. Dezelfde stille faalstand als
+`calibration.py settle` (§6b-5c) en als `why` naast `preview` op 8 november.
+
+**De nulmeting waarop deze norm is geschreven** is Run A van 12 december 2026: 3843 woorden
+prose over zeven secties, 7244 woorden op de gerenderde pagina, 38 em-dashes, 19 vetgedrukte
+stukken, 7x "precies", 7x "en dat is", 4x "dat is geen", 4 meta-aankondigingen. Nul bets, dus
+nul voorbeschouwingen en dus niets dat de oude controle kon tellen.
+
+**Wat de norm NIET mag worden.** Korter is geen reden om een ongemakkelijk cijfer weg te laten.
+De harde inhoudelijke eisen van §5 en §6c staan er nog allemaal: de dekkingsrapportage mag niet
+doen alsof de dekking volledig is, "Net niet" moet ook bij nul kandidaten een uitgeschreven lege
+stand hebben, een reeks onder ~30 gevallen mag niet gelezen worden, en een actiepunt draagt een
+`owner` en een `action`. Schrappen doe je in de TOELICHTING, niet in de waarneming. Wie onder het
+budget wil komen door een voorbehoud te laten vallen, heeft het budget verkeerd begrepen.
+"""
+
 KOPJES_OMGEDRAAID = """De kopjesregel is op 18 nov 2026 OMGEDRAAID, op besluit van de gebruiker.
 
 > *"Daarnaast wil ik dat je, vanaf dat je weer weddenschappen hebt, in de voorbeschouwing werkt
@@ -128,6 +190,17 @@ TELLS = {
     "gemanieerde-versterker": r"bijna komisch|griezelig|onaangenaam precies|vernietigend|"
                               r"ongebruikelijk eenduidig",
     "precies-als-stopwoord": r"\bprecies\b",
+    # Bijgeschreven 12 dec 2026 op de meting van Run A van die dag. Alle vier zijn vormen van
+    # dezelfde tic: de tekst vertelt de lezer hoe hij de volgende zin moet wegen in plaats van
+    # hem gewoon op te schrijven.
+    "en-dat-is-als-afsluiter": r"[,.] en dat is (de|het|geen|precies|dus|waarom)",
+    "zelf-aangekondigde-eerlijkheid": r"dat ik niet mooier ga maken|niet mooier ga maken|"
+                                      r"hoort hier te staan|zet ik hier|en dat is de moeite|"
+                                      r"dat is het eerlijke verhaal|eerlijk gezegd",
+    "lees-dit-erbij": r"[Ll]ees dit erbij|[Ll]ees dat erbij|[Ll]ees (dit|dat) naast|"
+                      r"[Ll]ees dit voordat|[Mm]aar lees dit",
+    "kern-van-de-zaak": r"dat is de kern|dat is de hele|is de kern van de zaak|"
+                        r"en dat is het punt",
 }
 
 # Woorden die §6c sinds 17 okt 2026 uit een voorbeschouwing verbiedt (rekenverslag-taal).
@@ -315,6 +388,94 @@ def rapport(metingen: dict[str, dict], herhaald: dict) -> tuple[list[str], list[
     return uit, fout
 
 
+def _tekst_van(waarde) -> str:
+    """Plat de prose-waarde naar tekst: str, lijst of dict (een bevinding heeft `paragraphs`)."""
+    if isinstance(waarde, str):
+        return waarde
+    if isinstance(waarde, list):
+        return "\n\n".join(_tekst_van(x) for x in waarde)
+    if isinstance(waarde, dict):
+        return "\n\n".join(_tekst_van(v) for k, v in waarde.items() if k != "_doc")
+    return ""
+
+
+def verhalende_secties(prose: dict) -> dict[str, str]:
+    """De secties die de gebruiker leest, elk als één stuk tekst.
+
+    `finding` en `todo` worden per ITEM uitgesplitst, want hun norm geldt per item. De sleutels
+    die geen proza zijn (`_doc`, `coverage_labels`, de twee links, `truncated`, `bets`) blijven
+    buiten de meting: `bets` heeft zijn eigen norm van 300-600 woorden per voorbeschouwing.
+    """
+    uit: dict[str, str] = {}
+    for naam in ("verdict", "settled_note", "coverage_notes", "next_best", "sources"):
+        if prose.get(naam):
+            uit[naam] = _tekst_van(prose[naam])
+    for i, b in enumerate(prose.get("finding") or [], 1):
+        uit[f"finding[{i}]"] = (b.get("title", "") + "\n\n" + _tekst_van(b.get("paragraphs", ""))
+                                if isinstance(b, dict) else _tekst_van(b))
+    for i, t in enumerate(prose.get("todo") or [], 1):
+        if isinstance(t, dict):
+            uit[f"todo[{i}]"] = "\n\n".join(str(t.get(k, "")) for k in ("title", "action", "detail"))
+        else:
+            uit[f"todo[{i}]"] = _tekst_van(t)
+    return uit
+
+
+def _norm_voor(naam: str) -> int | None:
+    """Het woordplafond voor een sectienaam; `finding[2]` valt onder `finding`."""
+    return SECTIE_NORM.get(naam.split("[")[0])
+
+
+def check_verhaal(prose: dict, *, datum: str | None = None) -> tuple[list[str], list[str]]:
+    """Meet de verhalende secties tegen SECTIE_NORM en TOTAAL_NORM.
+
+    Geeft (regels om af te drukken, overtredingen). Net als de rest van dit script is het een
+    hulpmiddel en geen poort: het telt woorden en letterlijke formuleringen, en het kan niet zien
+    of een korte tekst ook een leesbare tekst is.
+    """
+    secties = verhalende_secties(prose)
+    uit = ["", "VERHALENDE SECTIES (§6c, 'Minder tekst', bindt vanaf "
+           f"{VERHAAL_BINDS_FROM})"]
+    if datum and datum < VERHAAL_BINDS_FROM:
+        uit.append(f"  LET OP: {datum} ligt vóór de ingangsdatum — gemeten, niet bindend.")
+    if not secties:
+        uit.append("  Geen verhalende secties in dit bestand.")
+        return uit, []
+
+    fout: list[str] = []
+    tot_w = tot_em = tot_vet = 0
+    bevindingen = sum(1 for k in secties if k.startswith("finding["))
+    uit.append(f"  {'sectie':18s} {'woorden':>8s} {'norm':>6s} {'em':>4s} {'vet':>4s}  tells")
+    for naam, tekst in secties.items():
+        m = meet(tekst)
+        vet = len(re.findall(r"\*\*[^*]+\*\*", tekst))
+        norm = _norm_voor(naam)
+        tot_w += m["woorden"]
+        tot_em += m["em_dash"]
+        tot_vet += vet
+        vlag = ""
+        if norm and m["woorden"] > norm:
+            vlag = "  <-- TE LANG"
+            fout.append(f"{naam}: {m['woorden']} woorden — norm {norm}")
+        if m["tells_totaal"] > TOTAAL_NORM["tells_per_sectie"]:
+            fout.append(f"{naam}: {m['tells_totaal']} tells "
+                        f"({', '.join(sorted(m['tells']))}) — norm "
+                        f"{TOTAAL_NORM['tells_per_sectie']}")
+        uit.append(f"  {naam:18s} {m['woorden']:8d} {str(norm or '—'):>6s} {m['em_dash']:4d} "
+                   f"{vet:4d}  {', '.join(sorted(m['tells'])) or '-'}{vlag}")
+
+    uit.append(f"  {'TOTAAL':18s} {tot_w:8d} {TOTAAL_NORM['woorden']:6d} {tot_em:4d} {tot_vet:4d}")
+    if tot_w > TOTAAL_NORM["woorden"]:
+        fout.append(f"totaal: {tot_w} woorden — norm {TOTAAL_NORM['woorden']}")
+    if tot_em > TOTAAL_NORM["em_dash"]:
+        fout.append(f"totaal: {tot_em} em-dashes — norm {TOTAAL_NORM['em_dash']}")
+    if tot_vet > TOTAAL_NORM["vet"]:
+        fout.append(f"totaal: {tot_vet} vetgedrukte stukken — norm {TOTAAL_NORM['vet']}")
+    if bevindingen > TOTAAL_NORM["max_bevindingen"]:
+        fout.append(f"{bevindingen} bevindingen — norm {TOTAAL_NORM['max_bevindingen']}")
+    return uit, fout
+
+
 def check_bestand(pad: Path) -> int:
     prose = json.loads(pad.read_text())
     bets = prose.get("bets") or {}
@@ -335,11 +496,22 @@ def check_bestand(pad: Path) -> int:
         if not tekst:
             continue
         metingen[pid] = meet(tekst)
-    if not metingen:
-        print(f"{pad}: geen voorbeschouwingen (nul bets) — niets te meten.")
-        return 0
-    uit, fout = rapport(metingen, herhaalde_vormen(metingen))
-    print("\n".join(uit))
+    # DE VERHALENDE SECTIES ERBIJ OP 12 DEC 2026 (zie `VERHAAL_BINDT`). Hier stond een
+    # `return 0` bij nul voorbeschouwingen, en dat maakte dit script op elke dag zonder bets
+    # blind voor precies de tekst die de gebruiker wél leest.
+    datum = None
+    m_datum = re.search(r"(\d{4}-\d{2}-\d{2})", pad.name)
+    if m_datum:
+        datum = m_datum.group(1)
+    v_uit, v_fout = check_verhaal(prose, datum=datum)
+
+    uit, fout = ([], [])
+    if metingen:
+        uit, fout = rapport(metingen, herhaalde_vormen(metingen))
+    else:
+        uit = [f"{pad}: geen voorbeschouwingen (nul bets) — niets te meten aan de bets."]
+    print("\n".join(uit + v_uit))
+    fout = fout + v_fout
     if fout:
         print(f"  BOVEN DE NORM — {len(fout)} punt(en):")
         for f in fout:
@@ -440,9 +612,54 @@ def _selftest() -> int:
     eis("slotregel wordt overgeslagen",
         meet("Een gewone alinea.\n\n*De vorm van de dag was anders.*")["label_openers"], [])
 
+    # --- de verhalende secties (toegevoegd 12 dec 2026, zie VERHAAL_BINDT) ---
+    # Dit blok dekt de faalstand die het script tot vandaag had: een prosebestand met NUL bets
+    # kwam er met afsluitcode 0 door, terwijl alle tekst die de gebruiker leest ongemeten bleef.
+    _, fout = check_verhaal({"verdict": " ".join(["woord"] * 400), "bets": {}})
+    eis("nul bets: verdict wordt nu wel gemeten", any("verdict" in f for f in fout), True)
+    eis("te lange verdict valt op", any("400 woorden" in f for f in fout), True)
+
+    # Een bestand dat de norm haalt, komt schoon door.
+    _, fout = check_verhaal({"verdict": " ".join(["woord"] * 100),
+                             "settled_note": " ".join(["woord"] * 50),
+                             "sources": " ".join(["woord"] * 50),
+                             "finding": [{"title": "kop",
+                                          "paragraphs": [" ".join(["woord"] * 150)]}],
+                             "todo": [{"title": "kop", "owner": "u", "action": "doe iets",
+                                       "detail": " ".join(["woord"] * 50)}],
+                             "bets": {}})
+    eis("binnen de norm: geen overtreding", fout, [])
+
+    # `finding` en `todo` worden PER ITEM gemeten en niet als som.
+    _, fout = check_verhaal({"finding": [{"title": "a", "paragraphs": [" ".join(["w"] * 150)]},
+                                         {"title": "b", "paragraphs": [" ".join(["w"] * 150)]}],
+                             "bets": {}})
+    eis("twee bevindingen van 150 woorden zijn elk binnen de norm", fout, [])
+
+    # Het totaalplafond moet HALEN wat de sectieplafonds toestaan, anders is de norm niet te
+    # halen zonder een sectie te laten vallen. Dat is de fout die bij de eerste poging is
+    # gemaakt: 1200 totaal tegen 1480 aan sectieplafonds.
+    som = (SECTIE_NORM["verdict"] + SECTIE_NORM["settled_note"] + SECTIE_NORM["coverage_notes"]
+           + SECTIE_NORM["next_best"] + SECTIE_NORM["sources"]
+           + 2 * SECTIE_NORM["finding"] + 3 * SECTIE_NORM["todo"])
+    eis(f"totaalnorm haalt de som van de sectieplafonds ({som})",
+        TOTAAL_NORM["woorden"] >= som, True)
+
+    # De em-dashnorm moet de nulmeting van 12 dec afkeuren (die stond op 38).
+    _, fout = check_verhaal({"verdict": "a — b — c — d — e — f — g — h "
+                                        + " ".join(["w"] * 50), "bets": {}})
+    eis("acht em-dashes boven de norm", any("em-dash" in f for f in fout), True)
+
+    # De vier tells die op 12 dec zijn bijgeschreven moeten ook echt tellen.
+    eis("en-dat-is-als-afsluiter telt",
+        "en-dat-is-als-afsluiter" in meet("Het werd 1-0, en dat is de hele vraag.")["tells"], True)
+    eis("zelf-aangekondigde-eerlijkheid telt",
+        "zelf-aangekondigde-eerlijkheid" in meet("Een getal dat ik niet mooier ga maken.")["tells"],
+        True)
+
     for f in fouten:
         print("FOUT:", f)
-    print(f"{26 - len(fouten)} van 26 controles goed.")
+    print(f"{35 - len(fouten)} van 35 controles goed.")
     return 1 if fouten else 0
 
 
