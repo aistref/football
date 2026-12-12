@@ -128,6 +128,24 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # Belediyespor), football-data.co.uk "Erzurumspor". {erzurum, bb} tegen {erzurumspor} deelt
     # geen enkel token, en difflib blijft onder de grens omdat "bb" de verhouding omlaag haalt.
     "erzurum bb": "erzurumspor",
+    # 12 dec 2026 (Run B), drie gevallen op één dag en alle drie dezelfde stille faalvorm als
+    # hierboven: `meetstand.resolve` gaf "ploeg niet gevonden", en dat is onder de meetstand niet
+    # te onderscheiden van een competitie die football-data.co.uk werkelijk niet dekt.
+    #   - Las Palmas – "Celta Fortuna" (Segunda División): football-data.co.uk schrijft "Celta B".
+    #     Geen enkel gemeenschappelijk token, en de woordverzamelingsstap van `resolve` komt er
+    #     niet aan omdat {celta, b} tegen {celta, fortuna} in geen van beide richtingen een
+    #     deelverzameling is. Let op: de rem in `resolve` ("minstens één gemeenschappelijk woord
+    #     van vier tekens") is er juist om "Celta B" NIET aan "Celta Vigo" te laten hangen, dus
+    #     dit hoort in een alias en niet in een versoepeling.
+    "celta fortuna": "celta b",
+    #   - "Peterborough United" (English League One): football-data.co.uk schrijft "Peterboro".
+    #     {peterborough} tegen {peterboro} deelt geen token en difflib blijft op 0,94 maar valt af
+    #     op de unieke-beste-eis tegenover "Peterborough" elders — een afkorting hoort in een alias.
+    "peterborough united": "peterboro",
+    #   - "Rapid Wien" (Austrian Bundesliga): football-data.co.uk schrijft "SK Rapid". Raakt hier
+    #     alleen de splitsmethode, want Oostenrijk zit in een extra bestand zonder schoten; de
+    #     alias staat er zodat de meting niet stil een duel mist zodra die bron er wél is.
+    "rapid wien": "sk rapid",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen
