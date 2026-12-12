@@ -8,7 +8,7 @@ prose = {
    "dekkingstabel, de stand van het logboek, de twee dagranglijsten en de 'Net niet'-tabel",
    "komen automatisch uit picks.jsonl en data/run-state/ — niet overtypen."
  ],
- "started": "03:09 CET (zaterdag). Eén sessie, geen onderbreking en geen hervatting.",
+ "started": "03:09 CET (zaterdag), afgerond 03:38 — looptijd 29 minuten. Eén sessie, geen onderbreking en geen hervatting.",
  "truncated": "0",
  "coverage_labels": {
    "GEANALYSEERD": "doorgerekend",
