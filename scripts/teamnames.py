@@ -113,6 +113,21 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # deze regel ten onrechte de promovendi-omrekening in, die voor een ploeg uit de hoogste
     # divisie niets kán opleveren (er is geen divisie boven Ligue 1) en dus op NONE uitkomt.
     "psg": "paris saint germain",
+    # 12 dec 2026 (Run A): de OMGEKEERDE richting van de regel hierboven, en onder de meetstand
+    # kost die net zoveel. The Odds API schrijft de clubnaam voluit als "Paris Saint Germain",
+    # football-data.co.uk kort hem af tot "Paris SG" — na _DROP blijft {paris, saint, germain}
+    # tegen {paris, sg} over, en dat is in geen van beide richtingen een deelverzameling. De
+    # regel "psg" -> "paris saint germain" helpt hier niet: die gaat van de afkorting naar de
+    # voluitnaam en de daglijst draagt juist de voluitnaam. Zonder deze regel geeft
+    # `meetstand.resolve` "ploeg niet gevonden (Paris Saint Germain)", en dat is onder de
+    # meetstand niet te onderscheiden van een competitie die deze bron werkelijk niet dekt —
+    # dezelfde stille faalvorm als bij de Griekse ploegen op 7 dec en Hellas Verona op 9 dec.
+    # Het kostte PSG – Paris FC, het duel met de laagste thuiskoers van de hele Ligue 1-dag.
+    "paris saint germain": "paris sg",
+    # Zelfde dag, zelfde soort: The Odds API schrijft "Erzurum BB" (voor Büyüksehir
+    # Belediyespor), football-data.co.uk "Erzurumspor". {erzurum, bb} tegen {erzurumspor} deelt
+    # geen enkel token, en difflib blijft onder de grens omdat "bb" de verhouding omlaag haalt.
+    "erzurum bb": "erzurumspor",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen
