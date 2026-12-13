@@ -296,6 +296,38 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # Alleen de KALE stad krijgt de alias: "Artis Brno" koppelt op zijn eigen genormaliseerde
     # naam en wordt hier dus niet door geraakt.
     "brno": "fc zbrojovka brno",
+    # 13 dec 2026 (Run A) — VIER gevallen op één ochtend, en alle vier onder de meetstand, waar
+    # football-data.co.uk de ENIGE bron is: valt de koppeling, dan is er geen kans en geen prijs,
+    # en het duel valt stil uit de analyse met "ploeg niet gevonden". Dat is niet te onderscheiden
+    # van een competitie die de bron werkelijk niet dekt, en dat is precies de val die §3 Stage 1
+    # en `marketform` beschrijven. Ze kostten vandaag samen vier van de 41 duels.
+    #
+    # Alle vier dezelfde oorzaak in een andere gedaante: football-data.co.uk draagt een OUDERE of
+    # KORTERE clubnaam dan The Odds API, zonder één gedeeld token na `_DROP`.
+    #
+    # 1. "Atlético Madrid" tegen "Ath Madrid": de tabel kort "Atlético" af tot "Ath", en na `norm`
+    #    is dat {atletico, madrid} tegen {ath, madrid} — "ath" is geen voorvoegsel van "atletico"
+    #    op woordniveau, dus `is_abbreviation` haalt hem niet. Het duurste van de vier: Atlético
+    #    Madrid - Valencia was een duel in de La Liga-ronde van vandaag.
+    # 2. "Vitória SC" tegen "Guimaraes": de club heet voluit Vitória Sport Clube uit Guimarães, en
+    #    de twee bronnen kiezen elk een andere helft van die naam. Er is dus GEEN gedeeld token;
+    #    "sc" valt bovendien weg in `_DROP`, zodat er aan de ene kant alleen {vitoria} overblijft.
+    # 3. "Union Saint-Gilloise" tegen "St. Gilloise": de tabel laat "Union" weg en kort "Saint" af
+    #    tot "St". Na `norm` is {union, saint, gilloise} tegen {st, gilloise} in geen van beide
+    #    richtingen een deelverzameling.
+    # 4. "Basaksehir" tegen "Buyuksehyr": de tabel draagt nog de naam van vóór de omdoping van
+    #    İstanbul Büyükşehir Belediyespor naar İstanbul Başakşehir. Twee volledig verschillende
+    #    woorden voor dezelfde club, dus geen enkele tokenregel of afstandsmaat raakt hem.
+    #
+    # Beide kanten, want `resolve` leest de tabel sinds 9 okt in twee richtingen.
+    "atletico madrid": "ath madrid",
+    "ath madrid": "atletico madrid",
+    "vitoria sc": "guimaraes",
+    "guimaraes": "vitoria sc",
+    "union saint gilloise": "st gilloise",
+    "st gilloise": "union saint gilloise",
+    "basaksehir": "buyuksehyr",
+    "buyuksehyr": "basaksehir",
 }
 
 
