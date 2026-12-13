@@ -146,6 +146,15 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     #     alleen de splitsmethode, want Oostenrijk zit in een extra bestand zonder schoten; de
     #     alias staat er zodat de meting niet stil een duel mist zodra die bron er wél is.
     "rapid wien": "sk rapid",
+    # 13 dec 2026 (Run B): "Sporting Gijón" (Segunda División) heet bij football-data.co.uk
+    # "Sp Gijon". Dezelfde stille faalvorm, nu via de AFKORTING van het eerste woord:
+    # {sporting, gijon} tegen {sp, gijon} is in geen van beide richtingen een deelverzameling,
+    # `is_abbreviation` eist een voorvoegsel op woordniveau, en difflib blijft op 0,727 tegen de
+    # grens van 0,75 in `meetstand.resolve`. Zonder deze regel viel SD Eibar – Sporting Gijón uit
+    # de meting met de reden "ploeg niet gevonden" — niet te onderscheiden van een competitie die
+    # de bron werkelijk niet dekt, terwijl Segunda División juist wél schoten heeft.
+    "sporting gijon": "sp gijon",
+    "sp gijon": "sporting gijon",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen
