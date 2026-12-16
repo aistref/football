@@ -64,6 +64,12 @@ SPORT_KEYS: dict[str, str] = {
     "Segunda División (ESP)": "soccer_spain_segunda_division",
     "Ligue 2 (FRA)": "soccer_france_ligue_two",
     "Coppa Italia (ITA)": "soccer_italy_coppa_italia",  # bevestigd 14 aug 2026 via api_check.py
+    # Toegevoegd 16 dec 2026, toen de gebruiker de bekers vanaf die dag op de runlijst zette
+    # (`cups.EARLY_START`). Beide bevestigd via /sports?all=true (0 credits): Copa del Rey actief,
+    # FA Cup bestaat maar stond die dag op inactief (eerstvolgende ronde januari). De KNVB Beker
+    # heeft GEEN sportkey bij The Odds API: daar is dus geen Pinnacle en geen prijsjacht mogelijk.
+    "Copa del Rey (ESP)": "soccer_spain_copa_del_rey",
+    "FA Cup (ENG)": "soccer_fa_cup",
     # De drie Europese toernooien stonden hier niet, terwijl ze in de runlijst van `run-a.md`
     # staan en elke dag in de /sports/-lijst. Ze kostten niets, omdat de runscripts hun sleutel
     # zelf meegaven — maar dan staat de sleutel in een script van één dag in plaats van op de

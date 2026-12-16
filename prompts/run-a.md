@@ -29,6 +29,10 @@ Markten: 1X2, Double Chance, Draw No Bet, Asian Handicap, Over/Under, BTTS.
 - UEFA Europa League
 - UEFA Conference League
 
+**Uitzondering dit seizoen (besluit gebruiker, 16 dec 2026): de zes bekers hieronder doen al mee
+vanaf 16 december 2026**, niet pas vanaf 1 januari 2027 (`cups.EARLY_START`). Volgend seizoen geldt
+weer 1 januari.
+
 **Toernooien die alleen in de TWEEDE SEIZOENSHELFT meedoen** (1 januari t/m 30 juni) — zie
 "De zes bekers doen alleen in de tweede seizoenshelft mee" hieronder:
 - FA Cup (ENG)
@@ -77,7 +81,7 @@ Vier dingen die daarbij vastliggen:
 2. **De Copa del Rey is op dezelfde dag aan deze lijst toegevoegd, mét die grens.** Hij speelde op
    18 november zes duels terwijl alle eenentwintig andere competities van deze runlijst leeg waren,
    en dat was de aanleiding. Fotmob-id **138**, sportkey `soccer_spain_copa_del_rey`. Hij doet dus
-   voor het eerst mee op 1 januari 2027.
+   voor het eerst mee op 1 januari 2027 — sinds het besluit van 16 dec 2026 al op 16 december 2026.
 3. **Een beker die buiten de lijst valt, is géén `GEEN WEDSTRIJD`.** Er wordt wél gespeeld; het
    staat alleen niet op de runlijst. Gebruik `cups.reason(...)` voor de regel in de dekkingstabel.
    Een toernooi dat buiten de lijst valt als "niets op de kalender" opschrijven is hetzelfde

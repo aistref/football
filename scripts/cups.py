@@ -93,6 +93,13 @@ BINDS_FROM_PER_COMPETITION: dict[str, date] = {
 }
 
 
+#: **Uitzondering voor dit seizoen: de bekers doen al mee vanaf 16 december 2026**, niet pas vanaf
+#: 1 januari 2027. Besluit van de gebruiker op 16 dec 2026: *"Vanaf 16 december (vandaag) mogen ook
+#: de bekertoernooien mee. Dus niet meer vanaf 1 januari 2027."* Alleen dit seizoen (t/m 30 juni
+#: 2027); volgend seizoen geldt weer de gewone grens van 1 januari, tot de gebruiker anders beslist.
+EARLY_START: tuple[date, date] = (date(2026, 12, 16), date(2027, 6, 30))
+
+
 def binds_from(competition: str) -> date:
     """Vanaf welke dag bindt de grens voor deze beker?"""
     return BINDS_FROM_PER_COMPETITION.get(competition, BINDS_FROM)
@@ -114,6 +121,8 @@ def active(competition: str, day: date) -> bool:
         return True
     if day < binds_from(competition):
         return True
+    if EARLY_START[0] <= day <= EARLY_START[1]:
+        return True
     return in_second_half(day)
 
 
@@ -131,7 +140,8 @@ def reason(competition: str, day: date) -> str | None:
             "alleen mee in de tweede seizoenshelft (1 jan t/m 30 jun), omdat de vroege rondes "
             "lage-divisieploegen bevatten waarvoor geen kansinput bestaat en die dus toch op "
             "`data_tier = NONE` uitkomen. Eerstvolgende keer dat hij meedoet: "
-            f"1 januari {day.year + (0 if day.month <= 6 else 1)}.")
+            + ("16 december 2026 (uitzondering van de gebruiker voor dit seizoen)."
+               if day < EARLY_START[0] else f"1 januari {day.year + (0 if day.month <= 6 else 1)}."))
 
 
 def filter_runlist(runlist: dict[str, int], day: date) -> tuple[dict[str, int], dict[str, str]]:
@@ -181,7 +191,13 @@ def _selftest() -> int:
 
     # De reden is geen `GEEN WEDSTRIJD` en noemt wanneer hij terugkomt.
     r = reason("FA Cup (ENG)", d(2026, 12, 4))
-    assert r and "BUITEN DE RUNLIJST" in r and "1 januari 2027" in r, r
+    assert r and "BUITEN DE RUNLIJST" in r and "16 december 2026" in r, r
+    # Uitzondering van 16 dec 2026: vanaf vandaag doen alle zes mee, alleen dit seizoen.
+    for naam in SECOND_HALF_ONLY:
+        assert not active(naam, d(2026, 12, 15)), naam
+        assert active(naam, d(2026, 12, 16)), naam
+        assert active(naam, d(2026, 12, 31)), naam
+        assert not active(naam, d(2027, 12, 16)), naam      # volgend seizoen weer de gewone grens
     assert reason("FA Cup (ENG)", d(2027, 2, 1)) is None
     r2 = reason("Coppa Italia (ITA)", d(2027, 11, 20))
     assert r2 and "1 januari 2028" in r2, r2
