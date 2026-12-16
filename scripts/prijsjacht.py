@@ -201,6 +201,7 @@ def mark_top(rows: list[dict], n: int = MAX_METEN_PER_RUN) -> list[dict]:
 BETS_PER_RUN = 3          # maximaal 6 per dag over Run A en Run B
 MAX_UUR = 36              # alleen duels die binnen 36 uur na het meten beginnen
 INZET_EENHEDEN = 1.0
+EENHEID_EURO = 5.0        # testbudget €500, eenheid 1% (besluit van de gebruiker, 16 dec 2026)
 
 CLUSTER_ADVIES = ("Ook te zetten bij Betcity, Hommerson en Oranje Casino (lopen meestal gelijk met "
                   "Unibet, volgens de gebruiker). Bij Holland Casino, bet365, Circus en Toto zelf de "
@@ -242,7 +243,7 @@ def to_picks(sigs: list[dict], *, day, run: str, competition_of, captured_at: st
             "shortlisted": True, "result": "pending", "settled_at": None,
             "strategie": "prijsjacht", "ev": s["ev"], "book": s["book"], "bron_eerlijk": s["bron_eerlijk"],
             "notes": (f"Prijsjacht: {s['book']} {s['price']:.2f} is {s['ev']:+.1%} boven eerlijk "
-                      f"({s['bron_eerlijk']}). Inzet {INZET_EENHEDEN:g} eenheid. "
+                      f"({s['bron_eerlijk']}). Inzet {INZET_EENHEDEN:g} eenheid (€{INZET_EENHEDEN * EENHEID_EURO:g}). "
                       + CLUSTER_ADVIES.format(tijd=captured_at)),
         })
     return out

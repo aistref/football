@@ -1650,8 +1650,9 @@ vóór regel 1 en 12 van de meetstand, maar **alleen voor prijsjacht**. Schoten-
 
     De overige signalen gaan als schaduw met `meten: true` door (regel 10). Een duel dat een bet
     wordt, komt niet óók als schaduwrij in het logboek.
-15. **Vaste inzet: 1 eenheid per bet.** Wat een eenheid in euro is, bepaalt de gebruiker; het
-    voorstel was 1% van zijn testbudget. Maximaal 6 bets per dag over Run A en B. Geen hogere inzet
+15. **Vaste inzet: 1 eenheid per bet = €5.** Besluit van de gebruiker, 16 dec 2026: testbudget €500,
+    eenheid 1%. Toon in het dagrapport en de notificatie bij elke bet "inzet €5", en de lopende stand
+    in eenheden én euro (1 eenheid = €5). De verliesgrens van regel 18 is dus −50 eenheden = −€250. Maximaal 6 bets per dag over Run A en B. Geen hogere inzet
     bij een groter signaal.
 16. **In het dagrapport**, bovenaan: de bets met duel, selectie, prijs bij Unibet NL, hoeveel boven
     eerlijk, en de clusterzin van regel 11. Zet er ook bij dat de prijs gemeten is om het tijdstip
