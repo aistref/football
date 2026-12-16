@@ -1572,7 +1572,8 @@ ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
    - Hoogstens één rij per duel: de hoogste `selection_score`.
 5. **Wegschrijven.** Elke rij via `meetstand.shadow_row(...)` naar `data/shadow.jsonl`, met
    `failed_gate = "meetstand"`. Daarna `meetstand.mark_top(rijen_van_deze_run)`: de beste
-   `MAX_METEN_PER_RUN` (5) krijgen `meten: true`. Alleen die rijen krijgen een slotkoers.
+   `MAX_METEN_PER_RUN` (3 sinds 16 dec 2026, was 5) krijgen `meten: true`. Alleen die rijen
+   krijgen een slotkoers.
 6. **Stage 0 van de volgende run**, na het afwikkelen:
 
    ```bash
@@ -1581,8 +1582,9 @@ ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
    python3 scripts/closing.py stats --shadow     # de meetreeks, in het runrapport
    ```
 
-7. **Credits.** ~10 gemarkeerde rijen per dag × ~16 credits is ~160 per dag, plus ~50 voor de
-   gewone inkoop. Tot eind december is dat ~5.000 van de 9.351 die er op 6 dec over waren.
+7. **Credits.** Sinds 16 dec 2026 (prijsjacht erbij): tot 3 + 8 gemarkeerde rijen per run, dus tot
+   ~22 per dag × ~13 credits is ~290 per dag, plus ~50 voor de gewone inkoop. Dat is ~10.500 per
+   maand van de 20.000.
    `closing.py` stopt vanzelf onder een stand van 2.500 (`DEFAULT_RESERVE`), zodat de runs hun
    eigen koersen altijd kunnen blijven inkopen. Op 1 januari staat het weer op 20.000.
 8. **Wat je ermee meet.** De backtest voorspelt voor de schoten-xG-selectie een CLV rond −1,4%,
@@ -1591,6 +1593,39 @@ ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
    backtest. Leg de vraag wat daarna in beide gevallen één keer voor aan de gebruiker (§9, rem 3).
 9. **Opheffen doet alleen de gebruiker.** Komt Fotmob terug, ga dan **niet** stil terug naar
    publiceren: meld het en laat de meetstand staan tot er een besluit is.
+
+#### Prijsjacht — tweede spoor van de meetstand, sinds 16 dec 2026 het hoofdexperiment
+
+**Besluit van de gebruiker, 16 dec 2026** (*"Bouw je dan ook de vertaler?"*), na de eerste meting:
+44 signalen waar Unibet NL ≥ 2% boven de eerlijke Pinnacle-prijs zat, CLV +2,8% (t = 3,1), oplopend
+met de edge. Zie `runs/2026-12-16-prijsjacht-unibet-nl.md`. Geen eigen voorspelling.
+
+10. **Wat de run doet.** Op de koersen die de run toch al koopt (bulk `h2h,spreads,totals`, regio
+    `eu`), voor elk duel:
+
+    ```python
+    from scripts import prijsjacht
+    sigs  = [s for ev in events for s in prijsjacht.signals(ev)]   # Unibet NL ≥ 2% boven eerlijk
+    rows  = prijsjacht.shadow_rows(sigs, day=DAG, run=RUN, competition=COMP)   # max. 1 per duel
+    prijsjacht.mark_top(rows)        # de 8 hoogste EV per run krijgen meten: true
+    # rows erbij in data/shadow.jsonl
+    ```
+
+    De eerlijke prijs komt van Pinnacle als die precies dezelfde markt en lijn noteert. Anders komt
+    hij van `scripts/vertaler.py`, die λ thuis/uit fit op de Pinnacle-prijzen en daarmee elke lijn
+    prijst. Gemeten op 99 duels: afwijking 0,3 pp van Pinnacle's eigen handicap.
+11. **Alleen Unibet NL.** Van de Nederlandse bookmakers van de gebruiker staat alleen `unibet_nl` in
+    The Odds API, en die levert daar alleen 1X2 en Over/Under. Zet in het dagrapport bij de
+    signalen deze waarneming van de gebruiker: **Betcity, Hommerson en Oranje Casino lopen meestal
+    gelijk met Unibet; bij Holland Casino, bet365, Circus en Toto zelf kijken.**
+12. **Niets publiceren, wel tonen.** Het blijft de meetstand: niets in `picks.jsonl`. Het dagrapport
+    toont de prijsjachtsignalen van de dag wél in een kort lijstje: duel, selectie, prijs, hoeveel
+    boven eerlijk. Bovenaan staat "meetsignalen, geen advies". De gebruiker beslist zelf wat hij
+    ermee doet.
+13. **Meten.** De slotkoers gaat via dezelfde `closing.py capture --shadow` als het eerste spoor.
+    Run D leest de twee sporen apart: `methode = "prijsjacht"` tegen `methode = "schoten_xg"`.
+    De verwachting uit de meting van 16 dec: CLV rond +2 à +3%. Let op: die meting gebruikte prijzen
+    van 08:00 UTC, en de runs draaien rond 02:30–03:30 UTC.
 
 ### Stage 1 — Fixtures van vandaag
 Bepaal zelf de actuele datum. Haal fixtures op; probeer meerdere bronnen (zie

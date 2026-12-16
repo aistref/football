@@ -53,7 +53,7 @@ LAT_PP = 12.0
 
 # Per run maximaal zoveel rijen met een slotkoers. Twee runs per dag geeft ~10 per dag, ~16 credits
 # per rij: ~160 credits per dag, ~3.900 tot eind december. Zie DEFAULT_RESERVE in closing.py.
-MAX_METEN_PER_RUN = 5
+MAX_METEN_PER_RUN = 3   # was 5; sinds 16 dec 2026 krijgt prijsjacht (prijsjacht.MAX_METEN_PER_RUN = 8) voorrang
 
 MIN_HOME_AWAY = 4   # minstens zoveel thuis- én uitduels in het lopende seizoen
 

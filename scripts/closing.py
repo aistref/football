@@ -439,7 +439,8 @@ def as_pick(row: dict) -> dict | None:
     return {"id": row["id"], "run": row.get("run"), "run_date": row.get("date"),
             "competition": row["competition"], "home": row["home"], "away": row["away"],
             "kickoff": row["kickoff"], "market": row["market_base"],
-            "selection": row["selection"], "odds": row["odds"], "closing": row.get("closing")}
+            "selection": row["selection"], "odds": row["odds"], "closing": row.get("closing"),
+            "methode": row.get("methode", "onbekend")}
 
 
 DEFAULT_RESERVE = 2500
@@ -572,6 +573,10 @@ def cmd_stats(args) -> int:
         print("\n  per markt (Pinnacle)")
         for m in sorted({p["market"] for p in pin}):
             print(f"    {m:16} {_summary([p['closing']['clv'] for p in pin if p['market'] == m])}")
+        if args.shadow:
+            print("  per methode (Pinnacle) — prijsjacht en schoten-xG apart lezen")
+            for me in sorted({p.get("methode", "onbekend") for p in pin}):
+                print(f"    {me:16} {_summary([p['closing']['clv'] for p in pin if p.get('methode') == me])}")
         print("  per run (Pinnacle)")
         for r in sorted({p["run"] for p in pin}):
             print(f"    Run {r:12} {_summary([p['closing']['clv'] for p in pin if p['run'] == r])}")
