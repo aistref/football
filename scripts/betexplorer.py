@@ -262,6 +262,16 @@ KNOWN_LEAGUE_URLS: dict[str, str] = {
     "Scottish Premiership (SCO)": "https://www.betexplorer.com/football/scotland/premiership/",
     "Coppa Italia (ITA)": "https://www.betexplorer.com/football/italy/coppa-italia/",
     "League Cup (ENG)": "https://www.betexplorer.com/football/england/efl-cup/",
+    # Toegevoegd 16 dec 2026 (Run A), de eerste dag waarop de zes bekers op de runlijst staan
+    # (`cups.EARLY_START`). Alle vier gemeten op die dag, niet overgenomen: knvb-beker 4 rijen /
+    # 3 vandaag, copa-del-rey 11 / 7, dfb-pokal 4 / 0, fa-cup 32 / 0. Zonder deze slugs gaf
+    # `KNOWN_LEAGUE_URLS.get(...)` stil `None` en viel de tweede fixturebron weg voor vier van de
+    # zes bekers — en voor de KNVB Beker is BetExplorer de ENIGE oddsbron, want die heeft geen
+    # sportkey bij The Odds API. Dezelfde stille faalvorm als de Scottish-Premiership-sleutel.
+    "KNVB Beker (NED)": "https://www.betexplorer.com/football/netherlands/knvb-beker/",
+    "Copa del Rey (ESP)": "https://www.betexplorer.com/football/spain/copa-del-rey/",
+    "DFB Pokal (GER)": "https://www.betexplorer.com/football/germany/dfb-pokal/",
+    "FA Cup (ENG)": "https://www.betexplorer.com/football/england/fa-cup/",
     # 10 aug 2026: 'denmark/superliga' werkt, 'denmark/superligaen' geeft HTTP 200 met 0 rijen.
     "Danish Superliga (DEN)": "https://www.betexplorer.com/football/denmark/superliga/",
     # Bevestigd tijdens Run B van 9 aug 2026:
