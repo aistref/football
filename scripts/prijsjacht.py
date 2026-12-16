@@ -191,6 +191,63 @@ def mark_top(rows: list[dict], n: int = MAX_METEN_PER_RUN) -> list[dict]:
     return top
 
 
+# ------------------------------------------------------------------ echte bets
+#
+# Besluit van de gebruiker, 16 dec 2026: *"Direct. Dat wil ik. Zodat we in het restant van december
+# gaan testen met echte bets."* De sterkste prijsjachtsignalen worden echte picks, met een vaste
+# inzet van 1 eenheid (wat een eenheid in euro is, bepaalt de gebruiker zelf; voorstel 1% van het
+# testbudget). De rest blijft schaduw met slotkoersmeting, zoals in regel 10–13 van de meetstand.
+
+BETS_PER_RUN = 3          # maximaal 6 per dag over Run A en Run B
+MAX_UUR = 36              # alleen duels die binnen 36 uur na het meten beginnen
+INZET_EENHEDEN = 1.0
+
+CLUSTER_ADVIES = ("Ook te zetten bij Betcity, Hommerson en Oranje Casino (lopen meestal gelijk met "
+                  "Unibet, volgens de gebruiker). Bij Holland Casino, bet365, Circus en Toto zelf de "
+                  "prijs vergelijken. Prijs gemeten om {tijd}; hij kan sindsdien bewogen zijn.")
+
+
+def to_picks(sigs: list[dict], *, day, run: str, competition_of, captured_at: str,
+             n: int = BETS_PER_RUN) -> list[dict]:
+    """De n sterkste signalen (max. één per duel) als picks in de vorm van `schema/pick.schema.json`.
+
+    `competition_of(signal)` geeft de competitienaam zoals de runlijst hem schrijft.
+    """
+    try:
+        from . import teamnames
+    except ImportError:
+        import teamnames    # type: ignore[no-redef]
+    from datetime import datetime, timedelta
+    t0 = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    # Alleen het inzetvenster: een prijs voor een duel over twee weken beweegt nog alle kanten op en
+    # is geen bet van vandaag. 36 uur dekt vandaag en morgen vanaf een nachtelijke run.
+    binnen = [s for s in best_per_event(sigs)
+              if t0 < datetime.fromisoformat(s["kickoff"].replace("Z", "+00:00")) <= t0 + timedelta(hours=MAX_UUR)]
+    out = []
+    for s in binnen[:n]:
+        comp = competition_of(s)
+        implied = round(1 / s["price"], 4)
+        my_prob = s["my_prob"]
+        slug = teamnames.norm(f"{comp} {s['home']} {s['away']} {s['selection']}").replace(" ", "-")[:110]
+        out.append({
+            "id": f"{day.isoformat()}-prijsjacht-{slug}",
+            "run": run.upper(), "run_date": day.isoformat(), "kickoff": s["kickoff"],
+            "competition": comp, "home": s["home"], "away": s["away"],
+            "market": s["market_base"], "selection": s["selection"], "odds": s["price"],
+            "odds_source": f"The Odds API ({'Unibet NL' if s['book'] == 'unibet_nl' else s['book']})",
+            "odds_captured_at": captured_at, "implied_prob": implied, "my_prob": my_prob,
+            "edge_pp": round((my_prob - implied) * 100, 2), "data_tier": "FULL", "confidence": "Medium",
+            "prob_sources": [f"Eerlijke prijs: {'Pinnacle zonder marge' if s['bron_eerlijk'] == 'Pinnacle' else 'scripts/vertaler.py op Pinnacle-prijzen'}"
+                             " (prijsjacht, geen eigen voorspelling; §2 uitzondering prijsjacht)"],
+            "shortlisted": True, "result": "pending", "settled_at": None,
+            "strategie": "prijsjacht", "ev": s["ev"], "book": s["book"], "bron_eerlijk": s["bron_eerlijk"],
+            "notes": (f"Prijsjacht: {s['book']} {s['price']:.2f} is {s['ev']:+.1%} boven eerlijk "
+                      f"({s['bron_eerlijk']}). Inzet {INZET_EENHEDEN:g} eenheid. "
+                      + CLUSTER_ADVIES.format(tijd=captured_at)),
+        })
+    return out
+
+
 def _selftest() -> int:
     ev = {"id": "x", "home_team": "H", "away_team": "A", "commence_time": "2026-12-20T15:00:00Z",
           "bookmakers": [
@@ -215,6 +272,17 @@ def _selftest() -> int:
     rows = shadow_rows(s, day=date(2026, 12, 20), run="A", competition="Test")
     top = mark_top(rows)
     fails += len(rows) != 1 or not top[0]["meten"] or top[0]["methode"] != "prijsjacht"
+    try:
+        from . import ledger
+    except ImportError:
+        import ledger    # type: ignore[no-redef]
+    picks = to_picks(s, day=date(2026, 12, 20), run="A", competition_of=lambda x: "Test (TST)",
+                     captured_at="2026-12-20T03:00:00+00:00")
+    schema = json.loads(ledger.SCHEMA.read_text())
+    errs = [e for p in picks for e in ledger.validate_pick(p, schema, "test") + ledger.semantic_checks(p, "test")]
+    for e in errs:
+        print("  ", e)
+    fails += bool(errs) or len(picks) != 1
     print(f"selftest: {'goed' if not fails else f'{fails} fout(en)'}")
     return 1 if fails else 0
 

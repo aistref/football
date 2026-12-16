@@ -1261,6 +1261,14 @@ market movement" als invoer voor zijn "Model probability" — daarom staat die b
 op zichzelf. Twijfel je over een bron? Zoek de "methodology"/"how it works"-pagina op en lees hem,
 net zo goed als je bij een cijfer de bron leest.
 
+**Uitzondering: prijsjacht (besluit van de gebruiker, 16 dec 2026).** Prijsjacht voorspelt niets
+zelf. Het vergelijkt de prijs van een Nederlandse bookmaker met de eerlijke prijs van Pinnacle, en
+die vergelijking ís de methode. Voor picks met `strategie = "prijsjacht"` geldt deze paragraaf
+daarom niet. `ledger.py` keurt ze op hun eigen regels (`_prijsjacht_checks`): ev ≥ 2%, koersband
+1,30–6,00, en `book` en `bron_eerlijk` ingevuld. Voor alle andere picks blijft §2 onverkort staan.
+Prijsjacht mag ook nooit een uitweg worden om een modelpick langs §2 te krijgen: een pick is óf
+prijsjacht (eerlijke prijs van Pinnacle of de vertaler, geen eigen kans) óf model.
+
 ---
 
 ## 3. Pipeline — filter vóór de analyse, niet erna
@@ -1626,6 +1634,40 @@ met de edge. Zie `runs/2026-12-16-prijsjacht-unibet-nl.md`. Geen eigen voorspell
     Run D leest de twee sporen apart: `methode = "prijsjacht"` tegen `methode = "schoten_xg"`.
     De verwachting uit de meting van 16 dec: CLV rond +2 à +3%. Let op: die meting gebruikte prijzen
     van 08:00 UTC, en de runs draaien rond 02:30–03:30 UTC.
+
+#### Prijsjacht met echte bets — vanaf 17 dec 2026 (besluit van de gebruiker, 16 dec 2026)
+
+*"Direct. Dat wil ik. Zodat we in het restant van december gaan testen met echte bets."* Dit gaat
+vóór regel 1 en 12 van de meetstand, maar **alleen voor prijsjacht**. Schoten-xG blijft schaduw.
+
+14. **Welke signalen een bet worden.** Na regel 10:
+
+    ```python
+    picks = prijsjacht.to_picks(sigs, day=DAG, run=RUN, competition_of=..., captured_at=NU_ISO)
+    # max. 3 per run (BETS_PER_RUN), max. één per duel, alleen duels binnen 36 uur, hoogste ev eerst
+    # via scripts/ledger.py add naar data/picks.jsonl (die keurt ze op _prijsjacht_checks)
+    ```
+
+    De overige signalen gaan als schaduw met `meten: true` door (regel 10). Een duel dat een bet
+    wordt, komt niet óók als schaduwrij in het logboek.
+15. **Vaste inzet: 1 eenheid per bet.** Wat een eenheid in euro is, bepaalt de gebruiker; het
+    voorstel was 1% van zijn testbudget. Maximaal 6 bets per dag over Run A en B. Geen hogere inzet
+    bij een groter signaal.
+16. **In het dagrapport**, bovenaan: de bets met duel, selectie, prijs bij Unibet NL, hoeveel boven
+    eerlijk, en de clusterzin van regel 11. Zet er ook bij dat de prijs gemeten is om het tijdstip
+    in `odds_captured_at` en dat hij sindsdien bewogen kan zijn: **de gebruiker zet alleen in als
+    de prijs bij zijn bookmaker nog minstens even hoog is.** In de notificatie (§7) komen de bets
+    als eerste regel.
+17. **Afwikkelen en meten** gaat zoals bij elke pick: `ledger.py settle` en `closing.py capture`
+    (de slotkoers van een prijsjachtpick wordt dus vanzelf opgehaald). `closing.py stats` toont
+    `per strategie`: prijsjacht apart van het oude model.
+18. **Stop- en doorgaregel, één keer voorleggen (§9, rem 3):**
+    - Zodra er **30 afgewikkelde prijsjachtpicks met een slotkoers** zijn: is de gemiddelde CLV tegen
+      Pinnacle **onder 0**, leg de gebruiker dan voor om te stoppen. Ligt hij erboven: doorgaan.
+    - **Verliesgrens:** komt de lopende stand van de prijsjachtpicks op **−50 eenheden** (de helft van
+      een testbudget van 100 eenheden), meld dat dan direct bovenaan het dagrapport en in de
+      notificatie, los van de CLV.
+    - Rendement over minder dan ~100 bets is ruis (rem 1 van §9). Lees dus de CLV, niet de winst.
 
 ### Stage 1 — Fixtures van vandaag
 Bepaal zelf de actuele datum. Haal fixtures op; probeer meerdere bronnen (zie

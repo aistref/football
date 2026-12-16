@@ -291,6 +291,10 @@ def integriteit(states: dict, picks: list[dict], shadow: list[dict],
              ("context", "§6c"), ("calibration", "§6b-5c"))
     mist = defaultdict(list)
     for p in week_picks:
+        # Prijsjachtbets (sinds 17 dec 2026) hebben geen modelblokken: er is geen eigen voorspelling,
+        # dus ook geen voorbeschouwing, marktvorm of context om te eisen (§3 Meetstand, regel 14).
+        if p.get("strategie") == "prijsjacht":
+            continue
         st = states.get((p.get("run_date"), str(p.get("run", "")).lower()))
         if not st:
             continue

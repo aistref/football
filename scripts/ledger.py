@@ -125,8 +125,35 @@ def validate_pick(pick: dict, schema: dict, where: str) -> list[str]:
     return errors
 
 
+PRIJSJACHT_MIN_EV = 0.02
+
+
+def _prijsjacht_checks(pick: dict, where: str) -> list[str]:
+    """Eigen regels voor een prijsjachtbet (sinds 16 dec 2026, §2 uitzondering prijsjacht).
+
+    Een prijsjachtbet heeft per definitie een marktprijs als basis — dat is de hele methode — dus de
+    anti-circulariteitscontrole en de edgedrempel van het model gelden hier niet. Wat wel moet:
+    genoeg boven eerlijk, binnen de koersband, en de bron van de eerlijke prijs vastgelegd.
+    """
+    errors: list[str] = []
+    odds, implied, ev = pick.get("odds"), pick.get("implied_prob"), pick.get("ev")
+    if isinstance(odds, (int, float)) and isinstance(implied, (int, float)):
+        if abs(implied - 1 / odds) > 0.005:
+            errors.append(f"{where}: implied_prob {implied} wijkt af van 1/odds ({1 / odds:.4f})")
+    if not isinstance(ev, (int, float)) or ev < PRIJSJACHT_MIN_EV:
+        errors.append(f"{where}: prijsjacht met ev {ev!r} onder {PRIJSJACHT_MIN_EV:.0%}")
+    if isinstance(odds, (int, float)) and not (1.30 <= odds <= 6.00):
+        errors.append(f"{where}: odds {odds} buiten de band 1.30-6.00")
+    for veld in ("book", "bron_eerlijk"):
+        if not pick.get(veld):
+            errors.append(f"{where}: prijsjacht zonder `{veld}`")
+    return errors
+
+
 def semantic_checks(pick: dict, where: str) -> list[str]:
     """Regels die het schema niet kan uitdrukken maar die de routine wel eist."""
+    if pick.get("strategie") == "prijsjacht":
+        return _prijsjacht_checks(pick, where)
     errors: list[str] = []
     odds, implied = pick.get("odds"), pick.get("implied_prob")
     my_prob, edge = pick.get("my_prob"), pick.get("edge_pp")

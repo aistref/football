@@ -573,6 +573,10 @@ def cmd_stats(args) -> int:
         print("\n  per markt (Pinnacle)")
         for m in sorted({p["market"] for p in pin}):
             print(f"    {m:16} {_summary([p['closing']['clv'] for p in pin if p['market'] == m])}")
+        if not args.shadow:
+            print("  per strategie (Pinnacle) — sinds 16 dec 2026: prijsjacht apart van het oude model")
+            for st in sorted({p.get("strategie", "model") for p in pin}):
+                print(f"    {st:16} {_summary([p['closing']['clv'] for p in pin if p.get('strategie', 'model') == st])}")
         if args.shadow:
             print("  per methode (Pinnacle) — prijsjacht en schoten-xG apart lezen")
             for me in sorted({p.get("methode", "onbekend") for p in pin}):

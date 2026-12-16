@@ -112,6 +112,10 @@ als de reeks de ~30 afgewikkelde gevallen van §6d haalt **en** het teken standh
 - **Je eigen afwezigheid is het gat dat niemand ziet.** Als Run D zelf niet draait, merkt niets
   dat op — dezelfde blinde vlek die Run C vijftien dagen onzichtbaar hield. Noem in élke
   notificatie over welke week het gaat, zodat een ontbrekende week opvalt.
+- **Prijsjacht met echte bets sinds 17 dec 2026** (§3 Meetstand, regels 14–18). Lees
+  `closing.py stats` per strategie: `prijsjacht` apart van `model`. Toets regel 18: bij 30
+  afgewikkelde prijsjachtpicks met slotkoers en een gemiddelde CLV onder 0 is er één besluitpunt
+  (stoppen). Meld ook de lopende stand in eenheden tegen de verliesgrens van −50.
 - **Meetstand sinds 7 dec 2026** (§3 "Meetstand"). Run A en B publiceren niets; de reeks staat in
   `shadow.jsonl` onder `failed_gate = "meetstand"`, met een slotkoers op de rijen met `meten: true`.
   Lees `closing.py stats --shadow` naast de verwachting uit de backtest (CLV rond −1,4%) en meld
