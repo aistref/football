@@ -52,8 +52,9 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone
 
 try:                        # als pakket: `from scripts import settling`
-    from . import fotmob, teamnames
+    from . import espn, fotmob, teamnames
 except ImportError:         # als los script: `python3 scripts/ledger.py`
+    import espn             # type: ignore[no-redef]
     import fotmob           # type: ignore[no-redef]
     import teamnames        # type: ignore[no-redef]
 
@@ -94,17 +95,48 @@ class DayIndex:
 
     def __init__(self) -> None:
         self._days: dict[date, dict] = {}
+        # `errors` betekent: er is voor die dag GEEN stand te krijgen, dus de aanroeper valt terug
+        # op de klok. Een dag die de tweede route wél heeft geleverd hoort daar dus niet in te
+        # staan — anders drukt `ledger.py open` een waarschuwing af die niet meer waar is. De fout
+        # van de eerste route blijft wel bewaard in `primaire_fouten`, zodat een runrapport kan
+        # melden dat Fotmob nog steeds dicht is.
         self.errors: dict[date, str] = {}
+        self.primaire_fouten: dict[date, str] = {}
+        self.bron: dict[date, str] = {}
 
     def _day(self, day: date) -> dict:
         if day in self._days or day in self.errors:
             return self._days.get(day, {})
         index: dict[tuple[str, str], dict] = {}
+        bron = "fotmob"
         try:
             fx = fotmob.fetch_fixtures(day)
         except Exception as exc:  # netwerk, HTTP, JSON — nooit fataal voor de aanroeper
+            # TWEEDE ROUTE, toegevoegd 18 dec 2026 (Run A). Tot die datum stopte deze methode hier
+            # en gaf ze een lege index terug. Voor `ledger.py open` en `shadow.py open` is dat
+            # dragelijk — die vallen terug op de klok van twee uur (§0) — maar `calibration.py
+            # settle` en `margins.attach_results` hebben geen terugval en stonden daardoor stil
+            # zodra de bron zweeg. Op 18 december stonden er 504 onafgewikkelde rijen in
+            # `data/calibration.jsonl` (420 van 12 en 13 december) en stond
+            # `recalibrate.load_fit().fitted_through` op 2026-12-01, zeventien dagen oud, terwijl
+            # §6b-5c eist dat dat getal op de vorige rundag staat of daarna.
+            #
+            # De ESPN site-API wordt sinds 6 december in élke run met de hand gebruikt om de picks
+            # en schaduwrijen van gisteren af te wikkelen. `scripts/espn.py` levert dezelfde vorm
+            # als `fotmob.fetch_fixtures`, dus hieronder verandert er niets. De fout van Fotmob
+            # blijft bewaard in `self.primaire_fouten`, zodat een run ziet dat de eerste route nog dicht is;
+            # `self.bron[day]` zegt welke route de stand heeft geleverd.
             self.errors[day] = f"{type(exc).__name__}: {exc}"
-            return {}
+            self.primaire_fouten[day] = f"{type(exc).__name__}: {exc}"
+            try:
+                fx = espn.fetch_fixtures(day)
+                bron = "espn"
+            except Exception:
+                return {}
+            if not (fx.get("leagues") or []):
+                return {}
+            self.errors.pop(day, None)
+        self.bron[day] = bron
         for lg in fx.get("leagues", []) or []:
             for m in lg.get("matches", []) or []:
                 st = m.get("status", {}) or {}

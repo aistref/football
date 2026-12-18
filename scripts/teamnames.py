@@ -337,6 +337,15 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     "st gilloise": "union saint gilloise",
     "basaksehir": "buyuksehyr",
     "buyuksehyr": "basaksehir",
+    # 18 dec 2026 (Run A): zelfde stille faalvorm als "Erzurum BB" van 12 december, en opnieuw in
+    # de Süper Lig. The Odds API schrijft "Amed SK", football-data.co.uk "Amedspor" — na _DROP
+    # blijft {amed, sk} tegen {amedspor} over, dus geen gedeeld token, en difflib blijft op 0,67
+    # steken tegen een vloer van 0,75. `meetstand.resolve` gaf daarom "ploeg niet gevonden
+    # (Amed SK)" bij Amed SK – Goztepe, en dat is onder de meetstand niet te onderscheiden van
+    # een competitie die deze bron werkelijk niet dekt. Het was één van de acht duels van de dag
+    # en de enige van de zeven doorrekenbare die uit de meting viel.
+    "amed sk": "amedspor",
+    "amedspor": "amed sk",
 }
 
 
