@@ -1,0 +1,556 @@
+<title>Run A — zaterdag 19 december 2026</title>
+<style>
+:root{
+  --ground:#EBEEF2; --surface:#FFFFFF; --surface-2:#F4F6F9;
+  --ink:#141A21; --ink-2:#3D4854; --muted:#68737F; --line:#D3DAE2; --line-soft:#E3E8EE;
+  --accent:#96620F; --accent-ink:#7A4F0B; --accent-wash:#F6EDDC;
+  --pos:#256B4E; --pos-wash:#E2EFE8;
+  --neg:#9E3B33; --neg-wash:#F6E5E3;
+  --hold:#5C6672; --hold-wash:#E7EBEF;
+  --shadow:0 1px 2px rgba(20,26,33,.06), 0 8px 24px -12px rgba(20,26,33,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+    --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+    --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+    --pos:#5FB48C; --pos-wash:#16281F;
+    --neg:#D77A70; --neg-wash:#2B1917;
+    --hold:#8B98A6; --hold-wash:#1D252E;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1117; --surface:#141B23; --surface-2:#1A222B;
+  --ink:#E6EBF1; --ink-2:#B9C3CE; --muted:#8593A2; --line:#2A343F; --line-soft:#212A34;
+  --accent:#D6A44B; --accent-ink:#E8BC6C; --accent-wash:#2A2313;
+  --pos:#5FB48C; --pos-wash:#16281F;
+  --neg:#D77A70; --neg-wash:#2B1917;
+  --hold:#8B98A6; --hold-wash:#1D252E;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.prose{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif; font-size:1.02rem; line-height:1.62; color:var(--ink-2)}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+.wrap{max-width:920px; margin:0 auto; padding:0 20px 80px}
+section{margin-top:56px}
+h1,h2,h3{text-wrap:balance; margin:0}
+h2{font-size:1.5rem; font-weight:750; letter-spacing:-.018em}
+p{margin:0}
+.stack{display:flex; flex-direction:column}
+.g16{gap:16px}
+.measure{max-width:64ch}
+
+.eyebrow{font-size:.7rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent)}
+.sectionhead{display:flex; flex-direction:column; gap:6px; padding-bottom:16px; border-bottom:2px solid var(--ink); margin-bottom:24px}
+
+header{padding:44px 0 0}
+.masthead{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; padding-bottom:20px; border-bottom:1px solid var(--line)}
+.masthead h1{font-size:clamp(1.9rem,5vw,2.6rem); font-weight:800; letter-spacing:-.032em; line-height:1.05}
+.masthead .date{font-size:.95rem; color:var(--muted); font-weight:500}
+.verdict{margin-top:22px; font-size:clamp(1.15rem,2.9vw,1.42rem); line-height:1.42; font-weight:600; letter-spacing:-.014em; max-width:34ch}
+.verdict b{color:var(--accent-ink); font-weight:800}
+/* 18 nov 2026: `verdict` en de voorbeschouwingen gaan door `prose_blocks`, dus een witregel in de
+   prose is nu echt een alinea. Daarvoor liep alles in één <p> en stond er dus één lap tekst. */
+.verdict p{margin:0 0 .5em; font-size:inherit; line-height:inherit; font-weight:inherit; max-width:none}
+.verdict p:last-child{margin-bottom:0}
+.verdict strong{color:var(--accent-ink); font-weight:800}
+.verdict h3{margin:.7em 0 .3em; font-size:.8em; letter-spacing:-.01em}
+/* De kopjes in een voorbeschouwing (§6c, besluit gebruiker 18 nov 2026: kopjes in plaats van een
+   lap tekst). Ze staan in de tekst zelf en zijn iets anders dan de twee kopjes die `bet_data`
+   boven de gegevensblokken zet. */
+.why .prose-kop{margin:14px 0 -2px; font-size:.95rem; font-weight:700; letter-spacing:-.01em;
+  text-transform:none; color:var(--ink)}
+.why .prose-kop:first-child{margin-top:0}
+.why p.slot{color:var(--muted); font-size:.92rem}
+
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden; margin-top:30px}
+.fact{background:var(--surface); padding:14px 16px; display:flex; flex-direction:column; gap:3px}
+.fact .v{font-size:1.5rem; font-weight:780; letter-spacing:-.03em}
+.fact .l{font-size:.74rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.fact .s{font-size:.66rem; color:var(--muted); font-weight:500}
+
+.bet{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+.bet + .bet{margin-top:20px}
+.bet-top{padding:20px 22px 18px; display:flex; flex-wrap:wrap; gap:14px 20px; align-items:flex-start; justify-content:space-between}
+.bet-id{display:flex; flex-direction:column; gap:5px; min-width:min(100%,260px)}
+.bet-meta{font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.03em; text-transform:uppercase}
+.bet-match{font-size:1.22rem; font-weight:760; letter-spacing:-.02em; line-height:1.25}
+.bet-pick{display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:4px;
+  background:var(--accent-wash); color:var(--accent-ink); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:5px 11px; border-radius:6px; font-size:.9rem; font-weight:700}
+.price{text-align:right; display:flex; flex-direction:column; gap:2px; margin-left:auto}
+.price .odds{font-size:2.1rem; font-weight:800; letter-spacing:-.04em; line-height:1}
+.price .book{font-size:.8rem; color:var(--muted); font-weight:600}
+/* 28 nov 2026 — de bruto koers bij een beurskoers (§5 eist beide getallen). Zie exchange_note. */
+.price .book.exchange{font-weight:500; max-width:17rem; line-height:1.25; text-wrap:balance}
+
+.probrow{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft)}
+.prob{background:var(--surface-2); padding:13px 16px; display:flex; flex-direction:column; gap:2px}
+.prob .l{font-size:.72rem; color:var(--muted); font-weight:650; letter-spacing:.02em}
+.prob .v{font-size:1.28rem; font-weight:750; letter-spacing:-.025em}
+.prob.hl .v{color:var(--accent-ink)}
+
+.why{padding:18px 22px 22px; display:flex; flex-direction:column; gap:12px}
+.why h4{margin:0; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+.ctx{margin:0; display:grid; gap:6px; font-size:.86rem}
+.ctx-row{display:grid; grid-template-columns:minmax(90px,max-content) 1fr; gap:10px}
+.ctx dt{font-weight:650; color:var(--ink-2)}
+.ctx dd{margin:0; color:var(--ink-2); overflow-wrap:anywhere}
+@media (max-width:520px){.ctx-row{grid-template-columns:1fr; gap:0}}
+/* De voetnoot onder de marktvorm-telling (17 okt 2026): kleiner dan de telling zelf, want ze
+   zegt wat de cijfers NIET zijn en hoort de telling niet te overschreeuwen. */
+.prose.micro{font-size:.78rem; color:var(--muted); margin:2px 0 0}
+.risk{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:650; color:var(--ink-2)}
+.dot{width:8px; height:8px; border-radius:50%; flex:none}
+.dot.med{background:var(--accent)} .dot.high{background:var(--neg)}
+
+.chip{display:inline-block; padding:3px 9px; border-radius:5px; font-size:.73rem; font-weight:700; white-space:nowrap}
+.chip.ok{background:var(--pos-wash); color:var(--pos)}
+/* De groene markering van §5: deze wedstrijd haalde alle poorten en zijn drempel, en alleen de
+   lengte van de lijst hield hem tegen (besluit van de gebruiker, 18 nov 2026). */
+tr.qualified{background:var(--pos-wash)}
+tr.qualified td{border-top-color:var(--pos)}
+tr.qualified .sl-match{color:var(--pos)}
+.chip.none{background:var(--hold-wash); color:var(--hold)}
+.chip.gap{background:var(--neg-wash); color:var(--neg)}
+.chip.low{background:var(--pos-wash); color:var(--pos)}
+.chip.med{background:var(--accent-wash); color:var(--accent-ink)}
+.chip.high{background:var(--neg-wash); color:var(--neg)}
+/* een getal onder de drempel: de reden dat de bet er niet is, dus visueel te vinden */
+.num.below{color:var(--neg); font-weight:600}
+
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:.9rem; min-width:520px}
+th{text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700;
+   padding:11px 16px; background:var(--surface-2); border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:11px 16px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.comp{font-weight:640; white-space:nowrap}
+td.note{color:var(--ink-2); font-size:.86rem}
+
+/* Topselectie: de rangschikking van §5, zodat "welke zou ik spelen" een antwoord krijgt. */
+table.shortlist{min-width:640px}
+table.shortlist td{vertical-align:middle}
+td.rank{font-size:1.05rem; font-weight:700; color:var(--accent-ink); width:1%}
+.sl-match{display:block; font-weight:660; letter-spacing:-.01em}
+.sl-pick{display:block; font-size:.82rem; color:var(--muted); margin-top:3px}
+.wrap-callout{max-width:var(--measure, 68ch); margin:24px auto 0}
+
+.todo{display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.task{background:var(--surface); padding:16px 18px; display:flex; gap:14px; align-items:flex-start}
+.tick{width:22px; height:22px; border-radius:5px; border:2px solid var(--line); flex:none; margin-top:1px; display:grid; place-items:center; color:var(--muted); font-size:.72rem; font-weight:800}
+.tick.done{background:var(--pos-wash); border-color:var(--pos); color:var(--pos)}
+.task .body{display:flex; flex-direction:column; gap:4px}
+.task .t{font-weight:680; letter-spacing:-.008em}
+.task .d{font-size:.88rem; color:var(--ink-2)}
+.when{font-size:.74rem; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); padding:2px 8px; border-radius:4px; align-self:flex-start; margin-top:2px}
+.act{font-size:.87rem; margin-top:8px; padding:9px 12px; border-radius:7px; border-left:3px solid var(--line); background:var(--surface-2); color:var(--ink)}
+.act strong{font-weight:800}
+.act.you{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.you strong{color:var(--accent-ink)}
+.act.decide{border-left-color:var(--accent); background:var(--accent-wash); color:var(--accent-ink)}
+.act.me{border-left-color:var(--line); background:var(--surface-2); color:var(--muted)}
+.act.act-missing{border-left-color:var(--neg); background:var(--neg-wash); color:var(--neg)}
+
+.gloss{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:10px; overflow:hidden}
+.term{background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:6px}
+.term dt{font-weight:720; font-size:.95rem; letter-spacing:-.01em}
+.term dd{margin:0; font-size:.88rem; color:var(--ink-2); line-height:1.55}
+.term dd em{color:var(--muted); font-style:normal}
+
+.callout{border-left:3px solid var(--accent); background:var(--surface); padding:18px 20px; border-radius:0 10px 10px 0; display:flex; flex-direction:column; gap:10px}
+.callout.warn{border-left-color:var(--neg)}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+footer .disc{font-size:.92rem; color:var(--ink-2); font-style:italic; max-width:62ch}
+footer .meta{font-size:.78rem; color:var(--muted)}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="masthead">
+    <h1>Run A</h1>
+    <span class="date">zaterdag 19 december 2026 · gedraaid om 03:10 CET (zaterdag), door de geplande taak zelf aangezet. Eén sessie, geen hervatting.</span>
+  </div>
+
+  <div class="verdict"><p class="prose">Drie weddenschappen vandaag, vijf euro per stuk. Gelijkspel bij Liverpool tegen Tottenham tegen 4,10, Sparta Rotterdam wint bij Fortuna Sittard tegen 2,70, en Fulham wint bij Leeds tegen 4,80. Alle drie bij Unibet NL.</p>
+      <p class="prose">Die prijzen heb ik om half vier vannacht gemeten. De vroegste aftrap is vier uur &#x27;s middags, dus zet alleen in als de prijs bij uw bookmaker dan nog minstens even hoog staat. Betcity, Hommerson en Oranje Casino lopen volgens u meestal gelijk met Unibet; bij Holland Casino, bet365, Circus en Toto moet u zelf vergelijken.</p>
+      <p class="prose">Het was een volle zaterdag: 44 wedstrijden in het venster, verdeeld over tien competities. Vier daarvan lieten een prijsverschil zien dat mijn ondergrens haalt, en er mogen er drie per run. Het vierde, Excelsior thuis tegen AZ, viel daardoor af en gaat als meting mee.</p></div>
+
+  <div class="facts">
+    <div class="fact"><span class="v num">3</span><span class="l">bets gepubliceerd</span></div>
+    <div class="fact"><span class="v num">44</span><span class="l">wedstrijden bekeken</span></div>
+    <div class="fact"><span class="v num">10</span><span class="l">competities actief</span></div>
+    <div class="fact"><span class="v num">0</span><span class="l">wedstrijden afgekapt</span></div>
+    <div class="fact"><span class="v num">267 / 303 / 66</span><span class="l">record tot nu toe</span><span class="s">(winst / verlies / inzet terug)</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Het antwoord</span>
+    <h2>De 3 bets</h2>
+  </div>
+  <div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Eredivisie · aftrap 18:45</span>
+        <span class="bet-match">Fortuna Sittard – Sparta Rotterdam</span>
+        <span class="bet-pick">2 (Sparta Rotterdam wint)</span>
+      </div>
+      <div class="price">
+        <span class="odds num">2.70</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">37,0%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">38,4%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+1,3</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Sparta kreeg dit seizoen 39 doelpunten tegen</h5>
+      <p class="prose">Dat is het cijfer dat deze inzet het hardst tegenspreekt, en het hoort dus bovenaan. Sparta Rotterdam staat op drie zeges, vier gelijke spelen en acht nederlagen, met 24 doelpunten voor en 39 tegen. Dat doelsaldo van min vijftien is het slechtste van de ploegen die ik vandaag bekijk. Twee weken geleden verloren ze thuis met 0-3 van Nijmegen, daarvoor thuis met 1-5 van AZ. Dit is geen ploeg in vorm.</p>
+      <h5 class="prose-kop">Maar Fortuna wint bijna nooit thuis</h5>
+      <p class="prose">En daar zit het tegenwicht. Fortuna Sittard won dit seizoen acht thuiswedstrijden lang maar twee keer, en speelde er vier gelijk. Hun laatste drie thuisduels: 0-0 tegen Zwolle, 1-2 verloren van Heerenveen, 2-2 tegen Telstar. Sparta haalde buitenshuis juist twee van hun drie zeges, won in november met 2-3 bij Groningen en kwam eind november op 2-2 bij Cambuur. De uit-reeks van Sparta is beter dan hun thuisreeks, en bij Fortuna is het omgekeerd.</p>
+      <p class="prose">Dat is waarom de markt deze wedstrijd niet eenzijdig prijst. De scherpste aanbieder geeft Sparta ongeveer 38 procent kans op de zege, iets meer dan de 35,5 procent die hij de thuisploeg geeft. Fortuna is hier dus niet de favoriet, ook al staat Sparta onderin.</p>
+      <h5 class="prose-kop">Waarom deze inzet er staat</h5>
+      <p class="prose">Unibet NL vraagt 2,70 voor de uitzege. Dat betaalt uit alsof de kans 37 procent is, terwijl de scherpste aanbieder na aftrek van zijn marge op 38,4 procent uitkomt. Ruim drie en een half procent verschil, en dat verschil is de enige reden dat deze inzet er staat.</p>
+      <p class="prose">Mijn eigen rekenwerk zit hier aan dezelfde kant: de ene methode geeft Sparta 43,6 procent, de andere 41,3 procent, allebei boven de markt. Van de drie weddenschappen van vandaag is dit de enige waarbij beide methodes én de prijsvergelijking zonder uitzondering dezelfde kant op wijzen. Ik laat dat niet meewegen in de keuze, maar het is het vermelden waard.</p>
+      <h5 class="prose-kop">Waar dit op stukloopt</h5>
+      <p class="prose">De verdediging van Sparta. Een ploeg die gemiddeld tweeënhalf doelpunt per wedstrijd incasseert, heeft ook tegen een matige thuisploeg een probleem, en Fortuna scoorde er 22 in zestien duels. Het meest waarschijnlijke scenario blijft bovendien geen van beide zeges maar het gelijkspel: Fortuna speelde er zes, Sparta vier. Bij een prijs van 2,70 gaat dit in bijna twee op de drie gevallen mis, en dan kost het vijf euro.</p>
+      <p class="prose slot"><em>Deze inzet komt niet uit een voorspelling van mij. Ik vergelijk twee prijzen voor dezelfde uitzege en zet in waar de Nederlandse de hoogste is. Ik heb 2,70 om 03:25 gemeten; de aftrap is om kwart voor zeven &#x27;s avonds. Staat de prijs dan lager, dan vervalt de reden.</em></p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Fortuna Sittard</dt><dd>niets opgehaald</dd></div><div class="ctx-row"><dt>Sparta Rotterdam</dt><dd>niets opgehaald</dd></div></dl>
+      <span class="risk"><span class="dot med"></span>Verhoogd risico — dit lukt ongeveer 38 keer per 100</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Premier League · aftrap 18:30</span>
+        <span class="bet-match">Liverpool – Tottenham Hotspur</span>
+        <span class="bet-pick">X (gelijkspel)</span>
+      </div>
+      <div class="price">
+        <span class="odds num">4.10</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">24,4%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">25,5%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+1,1</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Liverpool verloor thuis maar drie keer in vijftien wedstrijden</h5>
+      <p class="prose">Dat cijfer hoort vooraan, want het spreekt een inzet op het gelijkspel tegen. Liverpool staat op zeven zeges, vijf gelijke spelen en drie nederlagen, met 21 doelpunten voor en 15 tegen. Thuis wonnen ze er drie van de acht. Tottenham komt met vijf zeges, vijf gelijke spelen en vijf nederlagen, en won buitenshuis maar twee van de zeven. Op papier is dit een duel dat Liverpool hoort te winnen, en de markt vindt dat ook: ruim de helft kans op de thuiszege.</p>
+      <h5 class="prose-kop">Tien gelijke spelen in dertig wedstrijden</h5>
+      <p class="prose">Maar beide ploegen delen opvallend vaak de punten. Vijf keer Liverpool, vijf keer Tottenham, samen tien van de dertig. Dat is een derde, terwijl de prijs van 4,10 uitgaat van ongeveer een kwart. En de laatste weken wijst dezelfde kant op: Liverpool speelde vorige week thuis 0-0 tegen Leeds, daarvoor 1-1 bij Everton. Tottenham kwam in december twee keer achter elkaar niet verder dan 1-1, tegen Fulham en tegen Arsenal.</p>
+      <p class="prose">Daar staat tegenover dat allebei de ploegen ook uitschieters laten zien. Liverpool won met 4-0 van Manchester United en verloor met 3-0 bij Chelsea; Tottenham verloor vijf dagen geleden met 2-0 bij Hull. Dit zijn geen twee ploegen die elke week dicht bij elkaar blijven.</p>
+      <h5 class="prose-kop">Waarom deze inzet er toch staat</h5>
+      <p class="prose">Niet vanwege die vormcijfers. Ik zet hier in omdat Unibet NL met 4,10 ruim vier procent boven de prijs zit die de scherpste aanbieder ter wereld voor hetzelfde gelijkspel vraagt. Die aanbieder komt na aftrek van zijn marge op ongeveer 25,5 procent kans uit; 4,10 betaalt uit alsof het er 24,4 is. Dat verschil is de hele reden, en het is het grootste dat ik vandaag over 44 wedstrijden heb gevonden.</p>
+      <p class="prose">Aardig is dat mijn eigen rekenwerk hier dezelfde kant op wijst. De ene methode komt op 27,6 procent kans op het gelijkspel, de andere op 40,2 procent, allebei dus hoger dan de markt. Dat laat ik niet meewegen, want dan kan ik de twee sporen niet meer los van elkaar beoordelen, maar het is wel een geruststelling dat ze elkaar niet tegenspreken.</p>
+      <h5 class="prose-kop">Het scenario waarin dit misgaat</h5>
+      <p class="prose">Een vroeg doelpunt van Liverpool. Zodra de thuisploeg voorkomt tegen een Tottenham dat uit maar twee van de zeven won, is het gelijkspel bijna weg, en Liverpool scoorde dit seizoen gemiddeld anderhalf doelpunt per wedstrijd. De kans dat dit misgaat is ongeveer drie op vier, en dat hoort bij een prijs van 4,10. Met vijf euro inzet is het verlies in dat geval vijf euro.</p>
+      <p class="prose slot"><em>Deze inzet komt niet uit een voorspelling van mij. Ik vergelijk twee prijzen voor hetzelfde gelijkspel en zet in waar de Nederlandse de hoogste is. Ik heb 4,10 om 03:25 gemeten; de aftrap is om half zeven &#x27;s avonds. Staat de prijs dan lager, dan vervalt de enige reden en zet u niet in.</em></p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Liverpool</dt><dd>niets opgehaald</dd></div><div class="ctx-row"><dt>Tottenham Hotspur</dt><dd>niets opgehaald</dd></div></dl>
+      <span class="risk"><span class="dot high"></span>Hoog risico — dit lukt ongeveer 25 keer per 100, en de markt is het stevig oneens</span>
+    </div>
+  </div>
+<div class="bet">
+    <div class="bet-top">
+      <div class="bet-id">
+        <span class="bet-meta">Premier League · aftrap 16:00</span>
+        <span class="bet-match">Leeds United – Fulham</span>
+        <span class="bet-pick">2 (Fulham wint)</span>
+      </div>
+      <div class="price">
+        <span class="odds num">4.80</span>
+        <span class="book">bij The Odds API</span>
+        
+      </div>
+    </div>
+    <div class="probrow">
+      <div class="prob"><span class="l">De bookmaker zegt</span><span class="v num">20,8%</span></div>
+      <div class="prob"><span class="l">Ik schat</span><span class="v num">21,5%</span></div>
+      <div class="prob hl"><span class="l">Verschil in mijn voordeel</span><span class="v num">+0,7</span></div>
+    </div>
+    <div class="why">
+      <h5 class="prose-kop">Fulham won dit seizoen één uitwedstrijd</h5>
+      <p class="prose">Eén, uit acht. Dat cijfer hoort vooraan, want het spreekt deze inzet harder tegen dan wat dan ook. Fulham staat op twee zeges, zeven gelijke spelen en zes nederlagen, met 15 doelpunten voor en 20 tegen. Vorige week verloren ze thuis met 0-2 van Brentford. Leeds won daarentegen vier van zijn zeven thuiswedstrijden, staat op zes zeges en drie nederlagen, en hield vorige week een punt over aan 0-0 bij Liverpool. Op vorm is dit geen wedstrijd waarin je op de bezoekers inzet.</p>
+      <h5 class="prose-kop">Zeven gelijke spelen in vijftien wedstrijden</h5>
+      <p class="prose">Wat Fulham wél doet, is zelden verliezen zonder te scoren. Van hun vijftien wedstrijden eindigden er zeven gelijk: 1-1 bij Tottenham, 2-2 bij Everton, 1-1 tegen Newcastle, 1-1 bij Manchester City. Dat is een ploeg die moeilijk te slaan is en moeilijk wint. Voor een inzet op de zege helpt dat niet; het verklaart wel waarom de markt ze niet volledig afschrijft en op ruim twintig procent kans uitkomt.</p>
+      <p class="prose">Leeds staat er daarbij minder stevig voor dan het aantal zeges doet vermoeden. Ze verloren begin december met 2-0 bij Manchester City en wonnen daarna thuis met 2-1 van Ipswich. Zes gelijke spelen in vijftien wedstrijden is voor een thuisfavoriet veel.</p>
+      <h5 class="prose-kop">Waarom deze inzet er staat, en waarom hij het hoogste risico draagt</h5>
+      <p class="prose">Unibet NL vraagt 4,80 voor de uitzege van Fulham, en dat is de hoogste prijs in de markt. De scherpste aanbieder komt na aftrek van zijn marge op 21,5 procent kans uit; 4,80 betaalt uit alsof het er 20,8 is. Ruim drie procent verschil, en dat is de reden.</p>
+      <p class="prose">Van de drie weddenschappen van vandaag is dit de enige waar mijn eigen rekenwerk zichzelf tegenspreekt. De ene methode geeft Fulham 33,7 procent kans, flink boven de markt; de andere komt op 13 procent, flink eronder. Onder mijn gewone regels was dat reden geweest om af te zien, maar die regel geldt voor voorspellingen en deze inzet is er geen. Ik noem het omdat het verschil tussen de twee methodes hier het grootst is van de drie.</p>
+      <h5 class="prose-kop">De keerzijde van 4,80</h5>
+      <p class="prose">Een ploeg die buitenshuis één keer won en gemiddeld één doelpunt per wedstrijd maakt, tegen een thuisploeg met het beste doelsaldo van de twee. Vier op de vijf keer gaat dit mis, en dat is wat een prijs van 4,80 zegt. Dit is de inzet met het hoogste risico van de drie, en met vijf euro is het verlies in dat geval vijf euro.</p>
+      <p class="prose slot"><em>Deze inzet komt niet uit een voorspelling van mij. Ik vergelijk twee prijzen voor dezelfde uitzege en zet in waar de Nederlandse de hoogste is. Ik heb 4,80 om 03:25 gemeten; de aftrap is om vier uur &#x27;s middags, de vroegste van de drie. Staat de prijs dan lager, dan vervalt de reden.</em></p>
+      <h4>Hoe de ploegen er nu voor staan</h4>
+      <dl class="ctx"><div class="ctx-row"><dt>Leeds United</dt><dd>niets opgehaald</dd></div><div class="ctx-row"><dt>Fulham</dt><dd>niets opgehaald</dd></div></dl>
+      <span class="risk"><span class="dot high"></span>Hoog risico — dit lukt ongeveer 22 keer per 100, en de markt is het stevig oneens</span>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Topselectie</span>
+    <h2>De beste 3 als u er maar een paar speelt</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Op vrijdag t/m zondag houd ik maximaal
+  <strong>5</strong> bets in de topselectie. De volgorde is die van de score hieronder: het
+  voordeel in procentpunten maal de kans dat het lukt, en gehalveerd als de cijfers zwakker zijn.
+  Dat weegt een hogere trefkans dus zwaarder dan een paar procentpunt extra voordeel.
+  <strong>De score rangschikt, het risico waarschuwt</strong> — een bet kan bovenaan staan én hoog
+  risico zijn.</p>
+
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Bet</th><th class="num">Koers</th>
+        <th class="num">Mijn kans</th><th class="num">Voordeel</th>
+        <th class="num">Score</th><th>Risico</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="num rank">1</td>
+          <td>
+            <span class="sl-match">Fortuna Sittard – Sparta Rotterdam</span>
+            <span class="sl-pick">2 (Sparta Rotterdam wint) · Eredivisie · aftrap 18:45</span>
+          </td>
+          <td class="num">2.70</td>
+          <td class="num">38,4%</td>
+          <td class="num">+1.3</td>
+          <td class="num">0.50</td>
+          <td><span class="chip med">gemiddeld</span></td>
+        </tr><tr>
+          <td class="num rank">2</td>
+          <td>
+            <span class="sl-match">Liverpool – Tottenham Hotspur</span>
+            <span class="sl-pick">X (gelijkspel) · Premier League · aftrap 18:30</span>
+          </td>
+          <td class="num">4.10</td>
+          <td class="num">25,5%</td>
+          <td class="num">+1.1</td>
+          <td class="num">0.28</td>
+          <td><span class="chip high">hoog</span></td>
+        </tr><tr>
+          <td class="num rank">3</td>
+          <td>
+            <span class="sl-match">Leeds United – Fulham</span>
+            <span class="sl-pick">2 (Fulham wint) · Premier League · aftrap 16:00</span>
+          </td>
+          <td class="num">4.80</td>
+          <td class="num">21,5%</td>
+          <td class="num">+0.7</td>
+          <td class="num">0.15</td>
+          <td><span class="chip high">hoog</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:18px">Er waren maar 3 bets, dus de lijst is korter dan de 5 plekken die er op vrijdag t/m zondag zijn. Hij wordt niet aangevuld om hem voller te laten lijken.</p>
+</section>
+
+<div class="wrap-callout"><div class="callout"><p class="prose">Excelsior thuis tegen AZ Alkmaar, de thuiszege tegen 4,50 bij Unibet NL, lag bijna drie procent boven de eerlijke prijs. Dat haalt mijn ondergrens ruim, en het is toch geen weddenschap geworden: er mogen er drie per run en dit was de vierde op volgorde van grootte. Hij gaat als meting mee en krijgt morgen een slotprijs, dus over een paar weken is te zien wat die vierde plek waard was.
+
+Grappig genoeg wijst mijn eigen rekenwerk bij diezelfde wedstrijd de andere kant aan: AZ wint tegen 1,82, en daar zijn beide rekenmethodes het over eens. Die kant haalde mijn ondergrens net niet.
+
+Verder was er van de 44 wedstrijden geen enkele waar Unibet NL nog boven de scherpste prijs uitkwam. De vijf wedstrijden die mijn rekenwerk aanwijst staan in de tabel hieronder.</p></div></div>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Net niet</span>
+    <h2>Wat er wél in beeld was</h2>
+  </div>
+
+  <p class="prose measure"><strong>Vandaag niets — en dat betekent hier iets heel precies.</strong>
+  In deze sectie staan normaal de weddenschappen die een echt voordeel lieten zien en toch zijn
+  afgewezen, met per rij het cijfer van elke toets en de reden waarop ze afvielen. Vandaag is er
+  geen enkele kandidaat geweest: ik heb 515 mogelijkheden doorgerekend over 44 wedstrijden, en geen ervan liet genoeg voordeel zien om hier als afgewezen kandidaat te worden opgeschreven. De cijfers van alle 515 staan wel bewaard, dus er is niets verloren — ze haalden alleen de ondergrens niet waarboven ik een afgewezen kandidaat apart meeweeg in mijn metingen.</p>
+
+  <p class="prose measure">Ik laat deze sectie met opzet staan in plaats van hem weg te halen. Een
+  dag waarop er niets te kiezen viel en een dag waarop drie kandidaten op een haar afvielen, zien
+  er anders allebei uit als stilte — en juist het verschil daartussen is wat je over meerdere dagen
+  wilt kunnen zien.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Actie</span>
+    <h2>Wat er nog moet gebeuren</h2>
+  </div>
+  <p class="prose">Van de 2 punten hieronder is er 1 iets voor jou; bij de rest staat erbij dat je niets hoeft te doen.</p>
+  <div class="todo">
+    <div class="task">
+      <span class="tick">1</span>
+      <span class="body">
+        <span class="t">De hoofdbron ligt er achttien dagen uit</span>
+        <span class="d">Zonder die bron zijn er geen schattingen op basis van verwachte doelpunten, geen blessurelijsten en geen onderlinge historie. De meetstand waarin de runs sinds 7 december draaien is daar het antwoord op en blijft staan tot u hem opheft.</span>
+        <span class="act me"><strong>Van jou is hier niets nodig:</strong> Niets — ik blijf hem elke run proberen en meld het zodra hij terug is.</span>
+        
+      </span>
+    </div><div class="task">
+      <span class="tick">2</span>
+      <span class="body">
+        <span class="t">Mijn eigen controle meldt een fout die er niet is</span>
+        <span class="d">Eén getal waarmee ik mijn kansschatting bijstel kan niet vooruit zolang de hoofdbron dicht is, omdat het twee rekenmethodes nodig heeft en er maar één draait. Mijn controlescript leidt daaruit af dat ik een stap heb overgeslagen. Dat klopt niet: die stap is gedraaid en wikkelde vannacht dertig waarnemingen af.</span>
+        <span class="act decide"><strong>Jouw besluit:</strong> Laat me weten of ik die controle mag bijstellen, dan meldt hij dit niet langer dagelijks als fout.</span>
+        
+      </span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De belangrijkste bevinding</span>
+    <h2>Bij twee van de drie weddenschappen wijst mijn eigen rekenwerk dezelfde kant op</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Deze drie weddenschappen komen niet uit een voorspelling. Ik vergelijk wat een Nederlandse bookmaker vraagt met wat de scherpste aanbieder ter wereld vraagt, en zet in waar het verschil groot genoeg is. Mijn eigen rekenwerk staat daar los van.</p>
+    <p class="prose">Vandaag vallen die twee bij twee van de drie samen. Op het gelijkspel bij Liverpool komen beide rekenmethodes hoger uit dan de markt, en op de uitzege van Sparta ook. Bij Leeds tegen Fulham spreken ze elkaar juist tegen: de ene methode ziet Fulham veel sterker dan de markt, de andere veel zwakker.</p>
+    <p class="prose">Dit is een waarneming en geen extra reden om in te zetten. Als ik de twee sporen zou laten meewegen, meet ik ze niet meer apart, en apart meten is het hele punt van deze maand. Ik noem het omdat het de eerste dag is waarop ze zo duidelijk samenvallen.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Ook uit deze run</span>
+    <h2>Mijn rekenwerk wijst vijf wedstrijden aan en de tweede methode is het vier keer oneens</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Naast de weddenschappen schrijf ik elke dag de wedstrijden weg waar mijn model het meest van de markt afwijkt. Vandaag zijn dat er vijf. Bij vier ervan geeft mijn tweede rekenmethode het omgekeerde antwoord, bij Roma tegen Juventus zelfs met bijna twintig punten verschil.</p>
+    <p class="prose">Onder de gewone regels waren die vier tegengehouden: ik eis normaal dat twee methodes elkaar bevestigen. Die eis staat sinds de storing op niet meetbaar, want er draait er maar één. Daarom schrijf ik ze als meting weg en niet als advies.</p>
+    <p class="prose">Nieuw is wel de soort. Tot nu toe waren het vrijwel altijd handicaps; vandaag zijn het vijf keer een gewone uitslag, en vier keer op de zwakkere ploeg. De drie sterkste krijgen morgen een slotprijs.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Ook uit deze run</span>
+    <h2>De twee Italiaanse wedstrijden van gisteren liepen volledig uit de hand</h2>
+  </div>
+  <div class="stack g16 measure">
+    <p class="prose">Lecce tegen Inter werd 1-5 en Frosinone tegen Lazio 2-6. Samen elf doelpunten, terwijl ik er bijna zeven verwachtte. Het waren de twee wedstrijden waar mijn rekenwerk een ruime handicap op de zwakkere ploeg uit koos, en beide verloren.</p>
+    <p class="prose">Bij Frosinone had ik de thuisploeg zelfs licht voor en verloor hij met vier goals verschil. Zo'n verschil valt buiten de marge waarin ik van een ongelukkige uitslag zou spreken; de wedstrijd is verkeerd ingeschat.</p>
+    <p class="prose">Twee wedstrijden zijn geen meting. Mijn lange reeks over ruim tweeduizend wedstrijden laat zien dat het model op het totaal aantal doelpunten zuiver staat en dat de afwijking in de selectie zit, niet in de rekenwijze. Ik heb op grond van gisteren niets veranderd.</p>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Dekkingsrapportage</span>
+    <h2>Wat er is bekeken, en wat niet</h2>
+  </div>
+
+  <p class="prose measure" style="margin-bottom:22px">Alle 22 competities uit de opdracht, elk met één status.</p>
+  <p class="prose measure" style="margin-bottom:14px">Vierenveertig wedstrijden in het inzetvenster en ik kon ze **alle vierenveertig** doorrekenen. Dat is op een volle speeldag niet eerder gelukt sinds de storing van begin december. Twee bronnen bevestigden de wedstrijdlijst onafhankelijk van elkaar, met dezelfde aftraptijden en zonder dat de een een wedstrijd had die de ander mist.</p>
+  <p class="prose measure" style="margin-bottom:14px">Eén wedstrijd viel er eerst uit, Elversberg tegen Hamburger SV, doordat twee bronnen de club anders spellen. Dat is verholpen; zonder die ingreep was de Bundesliga hier als vier van vijf verschenen.</p>
+  <p class="prose measure" style="margin-bottom:14px">De zes bekers staan sinds dinsdag op mijn lijst en spelen vandaag geen van alle. Dat is bij twee bronnen nagegaan.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Competitie</th><th>Status</th><th>Toelichting</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">Belgian Pro League</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">4 duel(s), 4 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Bundesliga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">5 duel(s), 5 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Championship</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">11 duel(s), 11 doorgerekend met de schoten-xG-methode; 2 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Eredivisie</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 duel(s), 3 doorgerekend met de schoten-xG-methode; 1 meetrij(en), 1 bet(s)</td></tr>
+        <tr><td class="comp">La Liga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">4 duel(s), 4 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Premier League</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">5 duel(s), 5 doorgerekend met de schoten-xG-methode; 1 meetrij(en), 2 bet(s)</td></tr>
+        <tr><td class="comp">Primeira Liga</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">2 duel(s), 2 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Scottish Premiership</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">4 duel(s), 4 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Serie A</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 duel(s), 3 doorgerekend met de schoten-xG-methode; 1 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Süper Lig</td><td><span class="chip ok">geanalyseerd</span></td><td class="note">3 duel(s), 3 doorgerekend met de schoten-xG-methode; 0 meetrij(en), 0 bet(s)</td></tr>
+        <tr><td class="comp">Copa del Rey</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">Coppa Italia</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">DFB Pokal</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">Danish Superliga</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">Ekstraklasa</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">FA Cup</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">KNVB Beker</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster; geen sportkey bij The Odds API, dus alleen op BetExplorer vastgesteld (0 rijen)</td></tr>
+        <tr><td class="comp">League Cup</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">Ligue 1</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">UEFA Champions League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">UEFA Conference League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+        <tr><td class="comp">UEFA Europa League</td><td><span class="chip none">geen wedstrijd</span></td><td class="note">niets in het inzetvenster [08:00 NL 19 dec, 08:00 NL 20 dec); bevestigd door The Odds API /events (0 in venster) en BetExplorer (0 in venster)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin:26px 0 14px">En dit zijn de <strong>41</strong> overige wedstrijden die ik heb bekeken, op geschiktheid gerangschikt in plaats van per competitie — de rechterkolom is dezelfde score waarmee ik de topselectie ordende. Geen daarvan is groen gemarkeerd: er was vandaag geen wedstrijd die alles haalde en alleen op de lengte van de lijst strandde. Een streepje in de rechterkolom betekent dat er niets te scoren was — geen bruikbare cijfers of geen prijzen, dus geen enkele doorgerekende selectie.</p>
+  <div class="tablewrap">
+    <table class="shortlist">
+      <thead><tr>
+        <th class="num">#</th><th>Wedstrijd</th><th>Beste mogelijkheid</th>
+        <th class="num">Score</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num rank">1</td><td><span class="sl-match">FC Utrecht – Heerenveen</span><span class="sl-pick">Eredivisie · FULL</span></td><td class="note">1X2 — 2 (Heerenveen wint) @ 2.30 </td><td class="num">9.35</td></tr><tr><td class="num rank">2</td><td><span class="sl-match">Norwich City – Wolverhampton Wanderers</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Norwich City wint) @ 3.22 </td><td class="num">8.59</td></tr><tr><td class="num rank">3</td><td><span class="sl-match">Augsburg – SC Paderborn</span><span class="sl-pick">Bundesliga · FULL</span></td><td class="note">1X2 — 1 (Augsburg wint) @ 1.68 · viel af op <strong>onder de meetlat</strong> </td><td class="num">7.41</td></tr><tr><td class="num rank">4</td><td><span class="sl-match">Bristol City – Cardiff City</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Bristol City wint) @ 2.84 </td><td class="num">6.90</td></tr><tr><td class="num rank">5</td><td><span class="sl-match">AS Roma – Juventus</span><span class="sl-pick">Serie A · FULL</span></td><td class="note">1X2 — 2 (Juventus wint) @ 4.21 </td><td class="num">6.87</td></tr><tr><td class="num rank">6</td><td><span class="sl-match">Excelsior – AZ Alkmaar</span><span class="sl-pick">Eredivisie · FULL</span></td><td class="note">1X2 — 2 (AZ Alkmaar wint) @ 1.82 · viel af op <strong>onder de meetlat</strong> </td><td class="num">5.83</td></tr><tr><td class="num rank">7</td><td><span class="sl-match">Alverca – Gil Vicente</span><span class="sl-pick">Primeira Liga · FULL</span></td><td class="note">1X2 — 2 (Gil Vicente wint) @ 3.20 · viel af op <strong>onder de meetlat</strong> </td><td class="num">4.58</td></tr><tr><td class="num rank">8</td><td><span class="sl-match">Derby County – Lincoln City</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Derby County wint) @ 2.50 · viel af op <strong>onder de meetlat</strong> </td><td class="num">4.16</td></tr><tr><td class="num rank">9</td><td><span class="sl-match">AC Milan – Como</span><span class="sl-pick">Serie A · FULL</span></td><td class="note">1X2 — 2 (Como wint) @ 2.84 · viel af op <strong>onder de meetlat</strong> </td><td class="num">3.97</td></tr><tr><td class="num rank">10</td><td><span class="sl-match">Birmingham City – West Ham United</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Birmingham City wint) @ 2.86 · viel af op <strong>onder de meetlat</strong> </td><td class="num">3.37</td></tr><tr><td class="num rank">11</td><td><span class="sl-match">Valencia – Espanyol</span><span class="sl-pick">La Liga · FULL</span></td><td class="note">1X2 — 2 (Espanyol wint) @ 3.70 · viel af op <strong>onder de meetlat</strong> </td><td class="num">3.29</td></tr><tr><td class="num rank">12</td><td><span class="sl-match">Wrexham AFC – Queens Park Rangers</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 2 (Queens Park Rangers wint) @ 3.30 · viel af op <strong>onder de meetlat</strong> </td><td class="num">3.21</td></tr><tr><td class="num rank">13</td><td><span class="sl-match">Lommel SK – RAAL La Louvière</span><span class="sl-pick">Belgian Pro League · FULL</span></td><td class="note">1X2 — 1 (Lommel SK wint) @ 2.64 · viel af op <strong>onder de meetlat</strong> </td><td class="num">2.73</td></tr><tr><td class="num rank">14</td><td><span class="sl-match">Torku Konyaspor – Eyüpspor</span><span class="sl-pick">Süper Lig · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 6.20 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">2.64</td></tr><tr><td class="num rank">15</td><td><span class="sl-match">Charleroi – Genk</span><span class="sl-pick">Belgian Pro League · FULL</span></td><td class="note">1X2 — 1 (Charleroi wint) @ 2.40 · viel af op <strong>onder de meetlat</strong> </td><td class="num">2.56</td></tr><tr><td class="num rank">16</td><td><span class="sl-match">Cercle Brugge KSV – SV Zulte-Waregem</span><span class="sl-pick">Belgian Pro League · FULL</span></td><td class="note">1X2 — 1 (Cercle Brugge KSV wint) @ 2.50 · viel af op <strong>onder de meetlat</strong> </td><td class="num">2.48</td></tr><tr><td class="num rank">17</td><td><span class="sl-match">Southampton – Blackburn Rovers</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 2 (Blackburn Rovers wint) @ 5.60 · viel af op <strong>onder de meetlat</strong> </td><td class="num">2.17</td></tr><tr><td class="num rank">18</td><td><span class="sl-match">Watford – Bolton Wanderers</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Watford wint) @ 2.54 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.94</td></tr><tr><td class="num rank">19</td><td><span class="sl-match">Sevilla – Real Racing Club de Santander</span><span class="sl-pick">La Liga · FULL</span></td><td class="note">1X2 — 2 (Real Racing Club de Santander wint) @ 6.00 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.92</td></tr><tr><td class="num rank">20</td><td><span class="sl-match">CA Osasuna – Villarreal</span><span class="sl-pick">La Liga · FULL</span></td><td class="note">1X2 — 2 (Villarreal wint) @ 2.29 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.80</td></tr><tr><td class="num rank">21</td><td><span class="sl-match">SK Beveren – KV Mechelen</span><span class="sl-pick">Belgian Pro League · FULL</span></td><td class="note">1X2 — 1 (SK Beveren wint) @ 2.00 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.46</td></tr><tr><td class="num rank">22</td><td><span class="sl-match">Brentford – Newcastle United</span><span class="sl-pick">Premier League · FULL</span></td><td class="note">1X2 — 2 (Newcastle United wint) @ 3.95 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.20</td></tr><tr><td class="num rank">23</td><td><span class="sl-match">RB Leipzig – Borussia Dortmund</span><span class="sl-pick">Bundesliga · FULL</span></td><td class="note">1X2 — 2 (Borussia Dortmund wint) @ 3.60 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.18</td></tr><tr><td class="num rank">24</td><td><span class="sl-match">Sassuolo – Parma</span><span class="sl-pick">Serie A · FULL</span></td><td class="note">1X2 — 2 (Parma wint) @ 4.60 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.17</td></tr><tr><td class="num rank">25</td><td><span class="sl-match">Galatasaray – Alanyaspor</span><span class="sl-pick">Süper Lig · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 8.60 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">1.15</td></tr><tr><td class="num rank">26</td><td><span class="sl-match">Hibernian – St Johnstone</span><span class="sl-pick">Scottish Premiership · FULL</span></td><td class="note">1X2 — 2 (St Johnstone wint) @ 4.70 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.11</td></tr><tr><td class="num rank">27</td><td><span class="sl-match">Burnley – Stoke City</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Burnley wint) @ 2.68 · viel af op <strong>onder de meetlat</strong> </td><td class="num">1.11</td></tr><tr><td class="num rank">28</td><td><span class="sl-match">Arouca – Casa Pia</span><span class="sl-pick">Primeira Liga · FULL</span></td><td class="note">1X2 — 2 (Casa Pia wint) @ 5.00 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.86</td></tr><tr><td class="num rank">29</td><td><span class="sl-match">Basaksehir – Erzurum BB</span><span class="sl-pick">Süper Lig · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 4.90 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.84</td></tr><tr><td class="num rank">30</td><td><span class="sl-match">Manchester City – Hull City</span><span class="sl-pick">Premier League · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 7.60 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">0.81</td></tr><tr><td class="num rank">31</td><td><span class="sl-match">Swansea City – Preston North End</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 1 (Swansea City wint) @ 1.60 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.78</td></tr><tr><td class="num rank">32</td><td><span class="sl-match">Bayer Leverkusen – Eintracht Frankfurt</span><span class="sl-pick">Bundesliga · FULL</span></td><td class="note">1X2 — 2 (Eintracht Frankfurt wint) @ 6.60 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">0.77</td></tr><tr><td class="num rank">33</td><td><span class="sl-match">Middlesbrough – Portsmouth</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 5.00 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.67</td></tr><tr><td class="num rank">34</td><td><span class="sl-match">FSV Mainz 05 – 1. FC Köln</span><span class="sl-pick">Bundesliga · FULL</span></td><td class="note">1X2 — 2 (1. FC Köln wint) @ 3.65 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.60</td></tr><tr><td class="num rank">35</td><td><span class="sl-match">Barcelona – Real Sociedad</span><span class="sl-pick">La Liga · FULL</span></td><td class="note">1X2 — X (gelijkspel) @ 12.00 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">0.55</td></tr><tr><td class="num rank">36</td><td><span class="sl-match">St Mirren – Falkirk F.C.</span><span class="sl-pick">Scottish Premiership · FULL</span></td><td class="note">1X2 — 2 (Falkirk F.C. wint) @ 3.30 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.53</td></tr><tr><td class="num rank">37</td><td><span class="sl-match">Motherwell – Dundee FC</span><span class="sl-pick">Scottish Premiership · FULL</span></td><td class="note">1X2 — 2 (Dundee FC wint) @ 4.30 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.51</td></tr><tr><td class="num rank">38</td><td><span class="sl-match">Bournemouth – Coventry City</span><span class="sl-pick">Premier League · FULL</span></td><td class="note">1X2 — 2 (Coventry City wint) @ 8.60 · viel af op <strong>koers buiten de toegestane band</strong> </td><td class="num">0.49</td></tr><tr><td class="num rank">39</td><td><span class="sl-match">Millwall – Charlton Athletic</span><span class="sl-pick">Championship · FULL</span></td><td class="note">1X2 — 2 (Charlton Athletic wint) @ 4.60 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.30</td></tr><tr><td class="num rank">40</td><td><span class="sl-match">Elversberg – Hamburger SV</span><span class="sl-pick">Bundesliga · FULL</span></td><td class="note">1X2 — 1 (Elversberg wint) @ 1.82 · viel af op <strong>onder de meetlat</strong> </td><td class="num">0.19</td></tr><tr><td class="num rank">41</td><td><span class="sl-match">Dundee United – Kilmarnock</span><span class="sl-pick">Scottish Premiership · FULL</span></td><td class="note">1X2 — 2 (Kilmarnock wint) @ 3.45 · viel af op <strong>onder de meetlat</strong> </td><td class="num">-0.05</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose measure" style="margin-top:20px">Er is <strong>niets weggelaten wegens tijdgebrek</strong>: er mogen er 55 per run diep worden bekeken en het waren er 44.</p>
+</section>
+
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">Eerlijke stand</span>
+    <h2>Hoe het tot nu toe gaat</h2>
+  </div>
+  <div class="tablewrap" style="margin-bottom:22px">
+    <table>
+      <thead><tr><th>Afgewikkelde bet</th><th>Uitslag</th><th>Resultaat</th></tr></thead>
+      <tbody>
+        <tr><td class="comp">SC Telstar – Willem II · 1X2: 2 (Willem II wint) (4,70) · Run A</td><td class="num">2–0</td><td><span class="chip gap">verloren</span></td></tr>
+        <tr><td class="comp">1. FC Nürnberg – VfL Osnabrück · 1X2: 2 (VfL Osnabrück wint) (4,25) · Run B</td><td class="num">2–2</td><td><span class="chip gap">verloren</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack g16 measure">
+    <div class="callout"><p class="prose">Beide weddenschappen van gisteren verloren. Telstar won met 2-0 van Willem II, en Nürnberg tegen Osnabrück werd 2-2 terwijl de inzet op een uitzege stond. Tien euro eraf; de teller staat na vijf afgewikkelde weddenschappen op tien euro winst.
+
+Toch verschillen die twee. Bij Nürnberg bewoog de prijs tot aan de aftrap bijna zes procent de goede kant op, bij Telstar anderhalf procent de verkeerde. Dat eerste is wat ik zoek: de prijs was te hoog en de markt gaf me gelijk, alleen de bal niet. Vijf gevallen zeggen nog niets; ik lees deze reeks pas vanaf dertig.</p></div>
+    <div class="callout warn"><p class="prose"><strong>De cijferregel om op te letten.</strong> Er is één getal dat op termijn zegt of dit werkt: of mijn kansinschatting scherper is dan die van de bookmaker. Op dit moment is die van de bookmaker beter (0.244 tegen mijn 0.262 — lager is beter). Bij 570 wedstrijden is dat ruis, maar het is de goede meter, en hij staat nu in het rood.</p></div>
+  </div>
+</section>
+<section>
+  <div class="sectionhead">
+    <span class="eyebrow">De termen</span>
+    <h2>Wat al dat jargon betekent</h2>
+  </div>
+  <dl class="gloss">
+    <div class="term"><dt>Koers / odds</dt><dd>Wat je terugkrijgt per ingezette euro als je wint. Koers 2.48 betekent: 1 euro inzet levert 2,48 euro terug, dus 1,48 winst.</dd></div>
+    <div class="term"><dt>Kans van de bookmaker</dt><dd>De koers omgerekend naar een percentage. Koers 2.48 komt neer op 40,3% — zo vaak moet het gebeuren voordat die prijs eerlijk is. <em>In de repo heet dit “implied prob”.</em></dd></div>
+    <div class="term"><dt>Voordeel in procentpunten</dt><dd>Het verschil tussen mijn schatting en die van de bookmaker. Zeg ik 48,2% en hij 40,3%, dan is dat +7,9. Mijn lat ligt op 8 — 16 als de cijfers zwakker zijn — maar die lat snijdt sinds 20 september aan het eind: staan er meer kandidaten boven dan er plekken in de lijst zijn, dan is de lat de grens; staan er minder, dan vult de rangorde de lijst en is de lat een waarschuwing. Een bet onder de lat kan er dus staan, en dan zegt het risico erbij hoe hij gelezen hoort te worden. <em>In de repo: “edge_pp”, §5b.</em></dd></div>
+    <div class="term"><dt>Kansenkwaliteit (xG)</dt><dd>Hoeveel doelpunten een ploeg had “moeten” maken op basis van de kwaliteit van hun kansen. Betrouwbaarder dan de echte score, omdat geluk er grotendeels uit is.</dd></div>
+    <div class="term"><dt>De robuustheidstoets</dt><dd>Elke bet wordt zes keer doorgerekend met andere instellingen. Blijft het voordeel alleen bestaan bij één toevallige instelling, dan is het een rekenartefact en gaat de bet eruit.</dd></div>
+    <div class="term"><dt>De tweede methode</dt><dd>Naast het xG-model rekent een tweede berekening dezelfde wedstrijd door op wat de ploegen thuis en uit werkelijk scoorden. Alleen wat beide methodes bevestigen wordt gepubliceerd.</dd></div>
+    <div class="term"><dt>Marge eruit rekenen</dt><dd>Elke bookmaker rekent zijn winst in de koersen. Om eerlijk te vergelijken gaat die marge er eerst uit — anders lijkt elke bet slecht. <em>In de repo: “de-viggen”.</em></dd></div>
+    <div class="term"><dt>Volledig / beperkt / geen data</dt><dd>Hoeveel er bekend is over een wedstrijd. Bij “geen data” — meestal een net gepromoveerde club zonder historie — komt er per definitie geen bet, hoe mooi de koers ook is.</dd></div>
+    <div class="term"><dt>De kalibratiescore</dt><dd>Meet of iemands percentages op de lange duur kloppen. Lager is beter. Het punt is de vergelijking: is die van mij lager dan die van de bookmaker, dan voegt de analyse iets toe.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p class="disc">Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+  <p class="meta">Run A · zaterdag 19 december 2026 · 3 bets uit 44 wedstrijden · De hoofdbron voor wedstrijdcijfers geeft voor de achttiende dag op rij geen antwoord, en de tweede bron voor verwachte doelpunten evenmin. De prijzen komen van The Odds API, dat normaal werkt; er staan nog 6.657 tegoeden van de 20.000 van deze maand, en deze run kostte er 105. De wedstrijdlijst is bevestigd door BetExplorer, de uitslagen van gisteren door de sportsite die ik sinds 6 december gebruik, en de schotcijfers komen van football-data.co.uk, dat vandaag alle tien de spelende competities dekte. Geen enkele sleutel is geweigerd.</p>
+</footer>
+
+</div>

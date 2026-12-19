@@ -155,6 +155,17 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # de bron werkelijk niet dekt, terwijl Segunda División juist wél schoten heeft.
     "sporting gijon": "sp gijon",
     "sp gijon": "sporting gijon",
+    # 19 dec 2026 (Run A): dezelfde stille faalvorm, nu via een VERBOGEN vorm van de stadsnaam.
+    # The Odds API schrijft "Hamburger SV", football-data.co.uk "Hamburg"; na _DROP blijft
+    # {hamburger} over tegen {hamburg}, en dat is in geen van beide richtingen een
+    # deelverzameling — "hamburger" is geen afkorting van "hamburg" maar een langere vorm ervan,
+    # dus `is_abbreviation` (voorvoegsel op woordniveau, kort -> lang) slaat niet aan in de
+    # richting waarin hij wordt aangeroepen. difflib komt op 0,933 en zou het hier dus wél
+    # redden; de regel staat er omdat de afhankelijkheid van één drempel precies is wat Sp Gijon
+    # hierboven liet mislukken. Zonder hem viel Elversberg - Hamburger SV uit de meetstand met
+    # "ploeg niet gevonden", terwijl de Bundesliga juist volledige schotendekking heeft.
+    "hamburger sv": "hamburg",
+    "hamburg": "hamburger sv",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen
