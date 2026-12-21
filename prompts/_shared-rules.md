@@ -4539,6 +4539,13 @@ wekelijkse cadans is dat risico groter en niet kleiner. Leg een vraag alleen voo
 ~30 afgewikkelde gevallen van §6d haalt **én** het teken standhoudt. "Niets te beslissen deze
 week" is een geldige en veelvoorkomende uitkomst.
 
+### Het leesbare rapport van Run D heeft een eigen vorm (21 dec 2026)
+
+Op verzoek van de gebruiker volgt Run D **niet** het dagrapport van §6c. Hij gebruikt
+`scripts/weekrapport.py`, met een eigen volgorde: resultaten van de week, aandachtspunten, wat
+interessant is, voortgang naar besluitpunten, week tegen week en een runkalender. Zie
+`prompts/run-d.md`, "Het weekrapport".
+
 ### Wat deze run meet en wat er eerder niet gemeten werd
 
 | | |

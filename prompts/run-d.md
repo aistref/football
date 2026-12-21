@@ -31,7 +31,10 @@ af, je haalt geen fixtures op en je koopt geen prijzen. Wat wél geldt:
 - **Stage -2 (§3)**, de branchecontrole, onverkort. Ook deze run kan op een eigen tak starten.
 - **Stage -1 (§3)**, het voortgangsbestand, met `RUN_ID = "d"`.
 - **§6a**, pushen naar `main`.
-- **§6c**, een leesbaar dagrapport, en **§7**, één notificatie.
+- **§7**, één notificatie.
+- **Niet §6c.** Run D heeft een eigen leesbaar weekrapport, zie "Het weekrapport" hieronder.
+  Gebruik `report.py` voor Run D niet, ook niet als de geplande taak nog "§6c" of
+  "scripts/report.py" noemt: dit besluit (21 dec 2026) is nieuwer.
 
 Run-specifieke waarden:
 
@@ -82,6 +85,49 @@ Vaste kopjes, in deze volgorde:
    bestaat: een reeks die vier weken dezelfde kant op kruipt, ziet er elke ochtend uit als ruis.
 7. **Besluiten voor de gebruiker** — of expliciet "geen". Zie de regel hieronder.
 8. Onderaan de disclaimer van §5, letterlijk.
+
+## Het weekrapport — eigen vorm, niet het dagrapport van A/B
+
+**Besluit van de gebruiker, 21 dec 2026:** *"Ik wil niet dezelfde kopjes maar juist een analyse met
+een eigen volgorde, structuur en opmaak. Ik wil direct af kunnen lezen wat de resultaten waren van
+de week, wat de aandachtspunten zijn en wat interessante zaken zijn om rekening mee te houden."*
+
+Het leesbare rapport komt daarom uit `scripts/weekrapport.py` en niet uit `report.py`. De
+volgorde ligt in het script vast: de week in één blik (kopzin en vier kerncijfers), resultaten
+(elke bet van de week), aandachtspunten, om rekening mee te houden, op weg naar een besluit
+(voortgangsbalken naar 30 en de verliesgrens), week tegen week, runkalender.
+
+De cijfers rekent het script zelf uit `data/`, ook die van vorige week; typ ze niet over. Jij
+schrijft alleen de lezing, in `runs/YYYY-MM-DD-run-d.prose.json`:
+
+```json
+{
+  "kop": "één zin met de belangrijkste uitkomst van de week, als bevinding",
+  "samenvatting": "twee à drie zinnen",
+  "besluit": null,
+  "aandacht":    [{"titel": "...", "tekst": "...", "wie": "jij | ik | bekend"}],
+  "interessant": [{"titel": "...", "tekst": "...", "lees": "signaal | ruis | te vroeg"}],
+  "artifact": "https://claude.ai/artifact/..."
+}
+```
+
+- `besluit` is `null`, behalve in de ene week waarin rem 3 een vraag toestaat: dan
+  `{"vraag": "...", "waarom": "..."}`.
+- `aandacht`: wat stuk is of opgelet moet worden, het belangrijkste eerst. `wie = "jij"` alleen
+  als de gebruiker echt iets moet doen.
+- `interessant`: waarnemingen. Het label zegt hoe zwaar ze wegen; alles onder ~30 is
+  `te vroeg` of `ruis`.
+- Gewone taal, korte zinnen, geen §-verwijzingen in de tekst (die horen in het runrapport).
+
+```bash
+python3 scripts/weekrapport.py selftest
+python3 scripts/weekrapport.py --end <zondag>     # runs/<maandag>-run-d.html en .dagrapport.md
+```
+
+Publiceer de HTML als Artifact. Zet de link in `prose.json` (`artifact`) en in het
+voortgangsbestand, en draai het script daarna nog één keer zodat de link op de pagina staat.
+Het technische runrapport (`runs/YYYY-MM-DD-run-d.md`, de kopjes hierboven) blijft zoals het
+is: dat is het controlespoor, het weekrapport is wat de gebruiker leest.
 
 ## De drie remmen
 
