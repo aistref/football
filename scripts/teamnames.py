@@ -166,6 +166,18 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # "ploeg niet gevonden", terwijl de Bundesliga juist volledige schotendekking heeft.
     "hamburger sv": "hamburg",
     "hamburg": "hamburger sv",
+    # 26 dec 2026 (Run A): dezelfde stille faalvorm, nu via een AFGEKORTE stadsnaam met
+    # koppelteken. ESPN schrijft "OH Leuven", football-data.co.uk "Oud-Heverlee Leuven"; na _DROP
+    # blijft {oh, leuven} over tegen {oud, heverlee, leuven}. Er is dus wél een gedeeld token
+    # ({leuven}), maar geen deelverzameling in een van beide richtingen, en difflib komt op 0,710
+    # tegen de grens van 0,75 in `meetstand.resolve`. "OH" is de initialenvorm van
+    # "Oud-Heverlee", en initialen van een KOPPELTEKENNAAM raakt `is_abbreviation` niet: die eist
+    # een voorvoegsel op woordniveau, en "oh" is geen voorvoegsel van "oud". Zonder deze regel
+    # viel OH Leuven - KVC Westerlo als enige van de negenentwintig duels van Tweede Kerstdag uit
+    # de meetstand met "ploeg niet gevonden", terwijl de Belgische competitie volledige
+    # schotendekking heeft.
+    "oh leuven": "oud heverlee leuven",
+    "oud heverlee leuven": "oh leuven",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen

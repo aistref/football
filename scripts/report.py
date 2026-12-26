@@ -1518,8 +1518,25 @@ def render(run_id: str, day: date, picks: list[dict], all_picks: list[dict],
         f'<p class="prose measure" style="margin-top:20px"><strong>{truncated} wedstrijden zijn '
         f'afgekapt</strong> omdat er per run maximaal {cap} diep bekeken kunnen worden.</p>')
 
-    return f'''<title>Run {run_id.upper()} — {nl_date(day)}</title>
+    # DOCTYPE en `claude:search` zijn op 26 dec 2026 bijgeschreven. De Artifact-server eist een
+    # document dat als HTML leest en vraagt om een korte beschrijving vlak na de <title>; tot die
+    # datum begon de pagina met <title> en had ze geen beschrijving, waardoor de Artifact in de
+    # galerij en in een linkvoorbeeld naamloos bleef. De tekst noemt alleen wat de pagina zelf ook
+    # toont — geen namen, geen bedragen, geen persoonsgegevens.
+    zoektekst = (f"Dagrapport van Run {run_id.upper()} over de voetbalwedstrijden van "
+                 f"{nl_date(day)}. Toont de gepubliceerde weddenschappen met hun koers en "
+                 f"onderbouwing, een dekkingstabel per competitie, wat net geen weddenschap werd, "
+                 f"en de lopende stand van het logboek. Een leesbaar dagrapport, geen advies.")
+    return f'''<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run {run_id.upper()} — {nl_date(day)}</title>
+<meta name="claude:search" content="{esc(zoektekst)}">
 <style>{CSS}</style>
+</head>
+<body>
 
 <div class="wrap">
 
@@ -1590,6 +1607,9 @@ def render(run_id: str, day: date, picks: list[dict], all_picks: list[dict],
 </footer>
 
 </div>
+
+</body>
+</html>
 '''
 
 
