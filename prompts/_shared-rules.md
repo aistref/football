@@ -1602,6 +1602,39 @@ ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
 9. **Opheffen doet alleen de gebruiker.** Komt Fotmob terug, ga dan **niet** stil terug naar
    publiceren: meld het en laat de meetstand staan tot er een besluit is.
 
+##### Punt 8 is op 27 december 2026 BEANTWOORD: de meting loopt door tot en met 31 december 2026
+
+**Stel de vraag van punt 8 niet opnieuw vóór 1 januari 2027.** Run A van 27 december stelde vast
+dat de reeks de ~30 van punt 8 had gehaald — **34 gemarkeerde rijen met een slotkoers, CLV −1,9%
+(t = −1,80), slotkoers verslagen in 32,4%** — en dat is het bevestigingsgeval: de backtest van
+6 december voorspelde voor deze methode een CLV rond −1,4%. Drie uitwegen zijn voorgelegd (laten
+lopen, stoppen ten gunste van prijsjacht, of de lat van 12,0 naar 16,0). De gebruiker, op
+27 december:
+
+> *"Laat de meting nog maar lopen tot einde jaar"*
+
+Wat daarmee vastligt:
+
+1. **Niets verandert aan de opzet.** `meetstand.LAT_PP` blijft 12,0, `MAX_METEN_PER_RUN` blijft 3,
+   en punt 1 t/m 7 hierboven gelden onverkort. Run A en B blijven elke dag doorrekenen, schaduwen
+   en markeren, en publiceren uit dit spoor niets.
+2. **De meting heeft nu een einddatum: 31 december 2026.** Dat is nieuw — tot 27 december liep ze
+   "tot de gebruiker haar opheft" en nu loopt ze tot een datum. De eerstvolgende run **op of na
+   1 januari 2027** legt de vraag opnieuw voor, met de stand van dat moment, en wacht daarop. Dat
+   is dezelfde constructie als `sides.LAPSES_ON` op 25 september 2026: een datum in plaats van een
+   open vraag, zodat niemand hem elke dag opnieuw stelt en niemand hem vergeet.
+3. **Een run heft de meetstand op 1 januari NIET zelf op.** Punt 9 blijft staan en gaat vóór: ook
+   als de reeks dan dieper in het rood staat, blijft de meetstand draaien tot er een besluit is.
+   Een datum is een aanleiding om de vraag te stellen, geen automatisme — dezelfde terughoudendheid
+   die §1e voor poort 8 voorschrijft.
+4. **Noem de stand gewoon in het runrapport** onder "Stand van het logboek", zoals elke andere
+   reeks, en schrijf er tot 31 december bij dat de vraag beantwoord is en wanneer hij terugkomt.
+   Zet hem tot die datum **niet** in `todo` van het dagrapport: een genomen besluit is geen
+   openstaande vraag (dezelfde regel als bij `API_FOOTBALL_KEY` in §3 en bij poort 8 in §1e).
+5. **Wat er op 1 januari verder verandert en wat de vraag makkelijker maakt:** het maandtegoed van
+   The Odds API gaat dan terug naar 20.000, dus de keuze tussen de twee sporen is op dat moment
+   geen creditkeuze. Ze gaat over waar de aandacht heen moet.
+
 #### Prijsjacht — tweede spoor van de meetstand, sinds 16 dec 2026 het hoofdexperiment
 
 **Besluit van de gebruiker, 16 dec 2026** (*"Bouw je dan ook de vertaler?"*), na de eerste meting:
