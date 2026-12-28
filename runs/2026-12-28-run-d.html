@@ -1,0 +1,113 @@
+<title>Run D week 21–27 december</title>
+<meta name="claude:search" content="Wekelijks controlerapport van een voetbalbetsysteem. Toont in één blik de resultaten van de week, de aandachtspunten, waarnemingen om rekening mee te houden, de voortgang naar besluitpunten en een runkalender. Groene kopband met kerncijfers, daaronder kaarten, voortgangsbalken en tabellen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1512);--ink:light-dark(#0d1f1b,#e8f1ee);
+--mute:light-dark(#53645f,#9db1ab);--line:light-dark(#dfe6e3,#22332e);--soft:light-dark(#f3f7f5,#12201c);
+--hero:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#2f7d4f,#8fd6a6);--warn:light-dark(#a86a00,#f0bd5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+.hero{background:var(--hero);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.wk{color:var(--lime);font-size:15px;margin:0 0 10px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.08;max-width:22ch}
+.hero p.sam{font-size:17px;max-width:68ch;color:#d9ece6;margin:16px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:32px;border-top:1px solid #2c6b60}
+.kpi div{padding:16px 16px 4px 0}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 "Inter Tight",Inter,sans-serif}
+.kpi span{font-size:14px;color:#c4ddd6}
+.kpi .bad b{color:var(--coral)}.kpi .good b{color:var(--lime)}
+@media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.alt{background:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.won{color:var(--ok);font-weight:600}.lost{color:var(--coral);font-weight:600}
+.cards{display:grid;gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{font-size:18px;margin:6px 0 6px}
+.card p{margin:0;max-width:75ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px}
+.t-jij{background:var(--coral);color:#fff}.t-ik{background:var(--lime);color:#18332c}.t-bekend{background:var(--line);color:var(--ink)}
+.t-signaal{background:var(--hero);color:#fff}.t-ruis{background:var(--line);color:var(--ink)}.t-te{background:var(--lime);color:#18332c}
+.besluit{border:2px solid var(--coral);border-radius:10px;padding:18px;margin-bottom:18px}
+.geen{border-left:4px solid var(--ok);padding:6px 0 6px 14px;margin-bottom:22px}
+.bar{margin:0 0 20px}
+.bar .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.bar .tr{height:12px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--hero);border-radius:6px}
+:root[data-theme=dark] .bar .fill{background:#3fa48f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar .fill{background:#3fa48f}}
+.bar .fill.c{background:var(--coral)}
+.bar small{color:var(--mute);font-size:13px}
+.kal{display:grid;grid-template-columns:3.2em repeat(7,minmax(0,1fr));gap:6px;max-width:620px}
+.kal div{text-align:center;font-size:13px;padding:9px 0;border-radius:6px}
+.kal .h{color:var(--mute);padding:2px 0}.kal .r{text-align:left;font-weight:600}
+.kal .ok{background:var(--hero);color:#fff}.kal .mist{background:var(--coral);color:#fff}.kal .open{background:var(--warn);color:#fff}
+.kal .uit{background:var(--soft);color:var(--mute)}
+.pijl{color:var(--mute)}
+.voet{color:var(--mute);font-size:14px}
+.voet a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td.n{text-align:start}}
+</style>
+
+<header class="band hero"><div class="in">
+<p class="wk">Run D · weekcontrole · 21 – 27 december 2026</p>
+<h1>Prijsjacht won geld, maar verloor deze week van de slotkoers</h1>
+<p class="sam">Vijf prijsjachtbets, twee gewonnen, +3,10 eenheden. Vier van de vijf haalden de slotkoers niet, en de gemiddelde CLV zakte van +7,9% naar +4,4%. Op 25 december draaiden Run A en B niet. Er is deze week niets voor je om te beslissen.</p>
+<div class="kpi"><div class="bad"><b>12/14</b><span>A/B-runs gedraaid (2 gemist)</span></div><div class=""><b>+3,10u</b><span>5 bets, 2 gewonnen (+15,50 euro)</span></div><div class=""><b>+4,4%</b><span>CLV prijsjacht, 16 van 30</span></div><div class="good"><b>nee</b><span>besluit van jou nodig</span></div></div>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>Resultaten van de week</h2>
+<p class="lead">Elke bet die tussen 21 december en 27 december is gepubliceerd, met inzet 1 eenheid (€5). CLV is de koers tegen de Pinnacle-slotkoers; positief betekent dat de prijs goed was.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>dag</th><th>duel</th><th>selectie</th><th>koers</th><th>uitslag</th><th>eenheden</th><th>CLV</th></tr></thead><tbody><tr><td data-l="dag">26 december</td><td data-l="duel">Everton – Sunderland<br><small class=pijl>Premier League (ENG)</small></td><td data-l="selectie">2 (Sunderland wint)</td><td data-l="koers" class=n>4,80</td><td data-l="uitslag"><span class="won">gewonnen</span></td><td data-l="eenheden" class=n>+3,80</td><td data-l="CLV" class=n>−6,5%</td></tr><tr><td data-l="dag">26 december</td><td data-l="duel">Newcastle United – Manchester City<br><small class=pijl>Premier League (ENG)</small></td><td data-l="selectie">1 (Newcastle United wint)</td><td data-l="koers" class=n>4,00</td><td data-l="uitslag"><span class="lost">verloren</span></td><td data-l="eenheden" class=n>−1,00</td><td data-l="CLV" class=n>−1,5%</td></tr><tr><td data-l="dag">27 december</td><td data-l="duel">Modena – Palermo<br><small class=pijl>Serie B (ITA)</small></td><td data-l="selectie">X (gelijkspel)</td><td data-l="koers" class=n>3,30</td><td data-l="uitslag"><span class="won">gewonnen</span></td><td data-l="eenheden" class=n>+2,30</td><td data-l="CLV" class=n>−1,1%</td></tr><tr><td data-l="dag">27 december</td><td data-l="duel">Coventry City – Chelsea<br><small class=pijl>Premier League (ENG)</small></td><td data-l="selectie">1 (Coventry City wint)</td><td data-l="koers" class=n>5,20</td><td data-l="uitslag"><span class="lost">verloren</span></td><td data-l="eenheden" class=n>−1,00</td><td data-l="CLV" class=n>−11,8%</td></tr><tr><td data-l="dag">27 december</td><td data-l="duel">Sampdoria – Hellas Verona<br><small class=pijl>Serie B (ITA)</small></td><td data-l="selectie">X (gelijkspel)</td><td data-l="koers" class=n>3,15</td><td data-l="uitslag"><span class="lost">verloren</span></td><td data-l="eenheden" class=n>−1,00</td><td data-l="CLV" class=n>+4,4%</td></tr></tbody></table></div>
+<p>Meetstand (schaduw, geen geld): <b>11 rijen</b>, waarvan 9 gemarkeerd voor een slotkoers. 7 gewonnen, 3 verloren, 0 open.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Aandachtspunten</h2>
+<p class="lead">Wat stuk is of opgelet moet worden, en bij wie het ligt.</p>
+<p class="geen"><b>Geen besluit nodig deze week.</b> Geen reeks haalt de 30 met een standhoudend teken die nog niet is voorgelegd.</p>
+<div class="cards"><div class="card"><span class="tag t-jij">actie voor jou</span><h3>Run A en B draaiden niet op 25 december</h3><p>Het vierde gat deze maand: van de 50 geplande runs sinds 3 december ontbreken er 19. Dit gat kostte waarschijnlijk niets, want volgens de controle van 24 december speelde er op eerste kerstdag geen competitie uit de lijst. Maar beide runs hadden je geschreven dat een uitgebleven bericht betekent dat er iets mis is. De oorzaak staat nergens in de repo. Kijk in de geplande taken wat er die nacht gebeurde. Vanaf 26 december draait alles weer.</p></div><div class="card"><span class="tag t-ik">klus voor mij</span><h3>Bij 22 wedstrijden wordt de uitslag nooit ingevuld</h3><p>Van de 396 wedstrijden die sinds 7 december zijn doorgerekend, missen er 22 een uitslag in het kalibratielogboek. Run B weet dat aan de bron die eruit ligt. Dat klopt waarschijnlijk niet: in 21 van de 22 zit een ploeg waarvan nog geen enkele wedstrijd is ingevuld, zoals Inter, Sporting, Olympiakos en Athletic Bilbao. Dat wijst op namen die niet worden herkend. Er staan veel favorieten tussen, dus het kan een latere meting scheeftrekken. De bets en de CLV hebben er geen last van.</p></div><div class="card"><span class="tag t-ik">klus voor mij</span><h3>Vijf meldingen over ontbrekende links zijn vals alarm</h3><p>De links naar de dagrapporten van 21, 22 en 26 december zijn gewoon bewaard, alleen op een andere plek dan waar de controle kijkt. De runs moeten hem elke keer op dezelfde plek zetten, of de controle moet op beide plekken kijken.</p></div><div class="card"><span class="tag t-ik">klus voor mij</span><h3>Het weekscript telt prijsjacht nog steeds mee bij het oude model</h3><p>Dit stond hier vorige week ook. Van de 126 bets sinds 3 november zijn er nu 16 prijsjacht. De +9,3% over die reeks zegt dus niet dat het model beter is geworden: er kwam geen enkele modelbet bij.</p></div><div class="card"><span class="tag t-bekend">bekend, geen actie</span><h3>De vraag over de meetreeks is beantwoord tot 1 januari</h3><p>De reeks haalde deze week de 30. Je besloot op 27 december om hem tot het einde van het jaar te laten lopen. De eerste run op of na 1 januari legt de vraag opnieuw voor. Tot die tijd hoef je niets te doen.</p></div><div class="card"><span class="tag t-bekend">bekend, geen actie</span><h3>De herijking staat stil op 1 december</h3><p>Zolang de meetstand loopt, kan de herijking niet vooruit, omdat er maar één rekenmethode draait. De foutmelding hierover is bekend en maakt geen getal onjuist.</p></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Om rekening mee te houden</h2>
+<p class="lead">Waarnemingen uit de week. Het label zegt hoe zwaar je ze moet nemen.</p>
+<div class="cards"><div class="card"><span class="tag t-te">nog te vroeg</span><h3>De CLV van prijsjacht zakt richting de verwachting</h3><p>De eerste elf bets stonden op +7,9%, de vijf van deze week op −3,3%. Samen is dat +4,4% over 16. Zonder de twee uitschieters van 17 december blijft er +1,7% over, dicht bij de +2 à +3% die we verwachtten. Bij 30 bets volgt de toets of we doorgaan.</p></div><div class="card"><span class="tag t-ruis">ruis</span><h3>De winst van deze week komt uit één bet</h3><p>Sunderland won bij Everton tegen 4,80 en leverde +3,80 op. Zonder die bet was de week −0,70. Juist die prijs was achteraf niet goed: de slotkoers lag hoger. De totale stand is +5,40 eenheden (27 euro), en alle 16 bets waren uitslagen met een koers van 2,70 tot 5,50. Grote schommelingen horen daarbij.</p></div><div class="card"><span class="tag t-signaal">signaal</span><h3>De meetreeks won 7 van de 11, en de prijzen waren toch niet goed</h3><p>Op tweede kerstdag eindigden alle vijf de gemeten wedstrijden van Run A gelijk, en dat is precies wat een handicap op de zwakkere ploeg nodig heeft. Tegen de slotkoers stond de week op −1,0%, en de hele reeks staat op −1,9% over 34. Dat past bij de −1,4% uit de backtest. Kijk hier naar de CLV en niet naar de uitslagen.</p></div><div class="card"><span class="tag t-signaal">signaal</span><h3>De meetmethode schuift voor de tweede week op rij verder van de markt af</h3><p>Longshots krijgen nu 2,5 procentpunt meer kans dan de markt geeft (twee weken geleden 2,1) en favorieten 5,1 punt minder (4,4). De runs van 26 december vonden hetzelfde van een andere kant: de meetgrens kiest vooral wedstrijden waar de methode het sterkst met Pinnacle van mening verschilt. Dat helpt bij de vraag van januari.</p></div><div class="card"><span class="tag t-ruis">ruis</span><h3>De doelpuntenmeting staat stil, en dat is nu nagerekend</h3><p>Op de bewaarde uitslagen komt dezelfde uitkomst als bij Run B: 2602 wedstrijden tot 1 december, het model klopt gemiddeld, en de gespeelde Unders vielen te hoog uit. Er is niets nieuws bij gekomen zolang de meetstand loopt.</p></div></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Op weg naar een besluit</h2>
+<p class="lead">Onder de 30 afgewikkelde gevallen zegt een reeks niets (§6d). Zo ver is elke reeks.</p>
+<div class="bar"><div class="top"><span><b>Prijsjacht: stopregel</b></span><span>16 van 30</span></div><div class="tr"><div class="fill" style="width:53%"></div></div><small>CLV tot nu +4,4%. Bij 30 met een CLV onder 0: voorstel om te stoppen (regel 18).</small></div><div class="bar"><div class="top"><span><b>Meetreeks schoten-xG</b></span><span>34 van 30</span></div><div class="tr"><div class="fill" style="width:100%"></div></div><small>CLV tot nu −1,9%. Bij 30: één keer de vraag wat daarna (regel 8).</small></div><div class="bar"><div class="top"><span><b>Prijsjacht: verliesgrens</b></span><span>stand +5,40u, grens −50u</span></div><div class="tr"><div class="fill c" style="width:0%"></div></div><small>Nog 55,4 eenheden (277 euro) tot de grens. De balk vult zich bij verlies.</small></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Week tegen week</h2>
+<p class="lead">Dezelfde meters op de vorige zondag en nu, uitgerekend uit de logboeken.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>meter</th><th>t/m 20 december</th><th>t/m 27 december</th><th>lees</th></tr></thead><tbody><tr><td data-l="meter">A/B-runs gedraaid</td><td data-l="t/m 20 december" class=n>9 van 14</td><td data-l="t/m 27 december" class=n><b>12 van 14</b></td><td data-l="lees"><span class="pijl">elke gemiste run is niet in te halen</span></td></tr><tr><td data-l="meter">bets in de week</td><td data-l="t/m 20 december" class=n>11</td><td data-l="t/m 27 december" class=n><b>5</b></td><td data-l="lees"><span class="pijl"></span></td></tr><tr><td data-l="meter">resultaat bets in de week</td><td data-l="t/m 20 december" class=n>+2,30u</td><td data-l="t/m 27 december" class=n><b>+3,10u</b></td><td data-l="lees"><span class="pijl">rendement over één week is ruis (rem 1)</span></td></tr><tr><td data-l="meter">prijsjacht, stand totaal</td><td data-l="t/m 20 december" class=n>+2,30u</td><td data-l="t/m 27 december" class=n><b>+5,40u</b></td><td data-l="lees"><span class="pijl">verliesgrens −50u</span></td></tr><tr><td data-l="meter">CLV prijsjacht (bets)</td><td data-l="t/m 20 december" class=n>+7,9% (n = 11)</td><td data-l="t/m 27 december" class=n><b>+4,4% (n = 16)</b></td><td data-l="lees"><span class="pijl">lezen vanaf 30</span></td></tr><tr><td data-l="meter">CLV meetreeks schoten-xG</td><td data-l="t/m 20 december" class=n>−2,2% (n = 25)</td><td data-l="t/m 27 december" class=n><b>−1,9% (n = 34)</b></td><td data-l="lees"><span class="pijl">lezen vanaf 30; backtest ≈ −1,4%</span></td></tr><tr><td data-l="meter">CLV prijsjacht-schaduw</td><td data-l="t/m 20 december" class=n>−6,0% (n = 6)</td><td data-l="t/m 27 december" class=n><b>−6,0% (n = 6)</b></td><td data-l="lees"><span class="pijl">signalen die geen bet werden</span></td></tr><tr><td data-l="meter">kalibratie-uitkomsten totaal</td><td data-l="t/m 20 december" class=n>10.974</td><td data-l="t/m 27 december" class=n><b>11.193</b></td><td data-l="lees"><span class="pijl">+219 deze week, normaal ~780</span></td></tr><tr><td data-l="meter">integriteit: fouten / let op</td><td data-l="t/m 20 december" class=n>6 / 0</td><td data-l="t/m 27 december" class=n><b>3 / 5</b></td><td data-l="lees"><span class="pijl">uit meta.py</span></td></tr></tbody></table></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>Runkalender</h2>
+<p class="lead">Welke dagelijkse run op welke dag een afgesloten voortgangsbestand heeft. Run C draait op verzoek en telt niet als gat (besluit 7 nov 2026).</p>
+<div class="kal"><div class="h"></div><div class="h">ma 21</div><div class="h">di 22</div><div class="h">wo 23</div><div class="h">do 24</div><div class="h">vr 25</div><div class="h">za 26</div><div class="h">zo 27</div><div class="r">A</div><div class="ok" title="Run A 2026-12-21">✓</div><div class="ok" title="Run A 2026-12-22">✓</div><div class="ok" title="Run A 2026-12-23">✓</div><div class="ok" title="Run A 2026-12-24">✓</div><div class="mist" title="Run A 2026-12-25">mist</div><div class="ok" title="Run A 2026-12-26">✓</div><div class="ok" title="Run A 2026-12-27">✓</div><div class="r">B</div><div class="ok" title="Run B 2026-12-21">✓</div><div class="ok" title="Run B 2026-12-22">✓</div><div class="ok" title="Run B 2026-12-23">✓</div><div class="ok" title="Run B 2026-12-24">✓</div><div class="mist" title="Run B 2026-12-25">mist</div><div class="ok" title="Run B 2026-12-26">✓</div><div class="ok" title="Run B 2026-12-27">✓</div></div>
+</div></section>
+
+<footer class="band"><div class="in voet">
+<p><b>Wat is nagekeken.</b> Alle branches tegen main (inhoud per record), de integriteitscontrole van <code>meta.py</code>, de slotkoersen per strategie en per spoor. Run D is read-only: hij verandert geen pick, logboekregel, parameter of drempel.</p>
+<p>Meldingen van meta.py:</p><ul><li>FOUT — 2026-12-25 Run A: geen voortgangsbestand — de run is niet gedraaid of heeft niets vastgelegd</li><li>FOUT — 2026-12-25 Run B: geen voortgangsbestand — de run is niet gedraaid of heeft niets vastgelegd</li><li>FOUT — herijking is gefit t/m 2026-12-01 terwijl de laatste rundag 2026-12-26 is — `calibration.py settle` is blijven liggen (§6b-5c: dit heeft in september elf dagen stil schade gedaan)</li><li>LET OP — 2026-12-21 Run B: dagrapport is gerenderd maar de Artifact-link is niet in run-state vastgelegd — later niet meer terug te vinden welke pagina is verstuurd</li><li>LET OP — 2026-12-22 Run A: dagrapport is gerenderd maar de Artifact-link is niet in run-state vastgelegd — later niet meer terug te vinden welke pagina is verstuurd</li><li>LET OP — 2026-12-22 Run B: dagrapport is gerenderd maar de Artifact-link is niet in run-state vastgelegd — later niet meer terug te vinden welke pagina is verstuurd</li><li>LET OP — 2026-12-26 Run A: dagrapport is gerenderd maar de Artifact-link is niet in run-state vastgelegd — later niet meer terug te vinden welke pagina is verstuurd</li><li>LET OP — 2026-12-26 Run B: dagrapport is gerenderd maar de Artifact-link is niet in run-state vastgelegd — later niet meer terug te vinden welke pagina is verstuurd</li></ul>
+<p>Het technische runrapport met alle uitvoer letterlijk: <code>runs/2026-12-28-run-d.md</code>. Deze pagina: <a href="https://claude.ai/artifact/MVZXtQabWdYiv8H6c1aF1u">https://claude.ai/artifact/MVZXtQabWdYiv8H6c1aF1u</a>.</p>
+<p>Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
+</div></footer>
