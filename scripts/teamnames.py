@@ -178,6 +178,18 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # schotendekking heeft.
     "oh leuven": "oud heverlee leuven",
     "oud heverlee leuven": "oh leuven",
+    # 29 dec 2026 (Run A): dezelfde stille faalvorm, nu via een AFGEKORTE clubnaam plus een
+    # ANDERE stadsnaam. ESPN schrijft "Sporting CP", football-data.co.uk "Sp Lisbon"; na _DROP
+    # blijft {sporting, cp} over tegen {sp, lisbon}. Geen gedeeld token, geen deelverzameling,
+    # `is_abbreviation` slaat in geen van beide richtingen aan ("sp" is wel een voorvoegsel van
+    # "sporting", maar "cp" is er geen van "lisbon"), en difflib komt op 0,400 tegen de grens
+    # van 0,75 in `meetstand.resolve`. Zonder deze regel viel Benfica - Sporting CP als enige
+    # van de zeventien duels van deze dag uit de meetstand met "ploeg niet gevonden" — en dat is
+    # de Portugese klassieker, in een competitie die bij football-data.co.uk volledige
+    # schotendekking heeft. Let op dat "Sp Braga" in diezelfde tabel wel gewoon oplost: daar is
+    # {braga} een gedeeld token met de daglijstnaam en hier is er geen enkele.
+    "sporting cp": "sp lisbon",
+    "sp lisbon": "sporting cp",
     # 5 sep 2026: drie gevallen op één dag, alle drie dezelfde soort. De daglijst kort de
     # clubnaam zo af dat er na _DROP geen enkel token overblijft dat de tabelnaam ook heeft:
     # "Man City" houdt {man} over tegen {manchester}, "Nottm Forest" {nottm, forest} tegen
