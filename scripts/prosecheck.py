@@ -663,9 +663,88 @@ def _selftest() -> int:
     return 1 if fouten else 0
 
 
+# ------------------------------------------------------------------ het rapport vanaf 2027 (§6h)
+
+NIEUW_BINDS_FROM = "2027-01-01"
+#: plafonds in woorden; analyse, prijs, todo en bevindingen gelden PER stuk.
+NIEUW_NORM = {"inleiding": 110, "analyse": 220, "prijs": 30, "netniet": 45, "todo": 50,
+              "bevindingen": 60, "dekking": 70, "stand": 60}
+NIEUW_VERBODEN = {
+    "'koers' (schrijf 'odd')": r"\b(slot)?koers(en)?\b",
+    "aankondiging": r"dat moet (hier )?(als )?eerst|(hier )?moet ik (eerlijk|geven|zeggen|toegeven)|"
+                    r"hoort (hier|vooraan)|(moet|dient) als eerste? (worden )?(benoemd|genoemd)|laat ik beginnen|"
+                    r"het hoort hier te staan|lees (dit|dat) (erbij|ernaast)",
+    "nadruk-afsluiter": r"en dat is (precies|de kern|het punt|geen toeval|de hele)|dat is geen (toeval|detail)|dat is de kern",
+    "jargon": r"\b(edge|procentpunt(en)?|CLV|lambda|shrink|Brier|kalibratie|herijking|poort \d|meetstand|schaduwrij(en)?|"
+              r"slotkoers|selection_score|drempel)\b",
+    "gedachtestreep": r"—|\s–\s",
+}
+
+
+def check_nieuw(prose: dict) -> list[str]:
+    """Meldingen over het prosebestand van het vereenvoudigde rapport. Leeg is goed."""
+    fout, stukken = [], []
+    for veld in ("inleiding", "dekking", "stand"):
+        if not prose.get(veld):
+            fout.append(f"{veld}: ontbreekt")
+    for veld, plafond in NIEUW_NORM.items():
+        v = prose.get(veld)
+        if not v:
+            continue
+        if isinstance(v, dict):
+            delen = [(f"{veld} {k[-40:]}", str(x)) for k, x in v.items() if not k.startswith("_")]
+        elif isinstance(v, list):
+            delen = [(f"{veld} {i}", " ".join(str(x.get(k) or "") for k in ("titel", "tekst", "title", "action", "detail")))
+                     for i, x in enumerate(v, 1)]
+        else:
+            delen = [(veld, str(v))]
+        for naam, tekst in delen:
+            stukken.append((naam, tekst))
+            n = len(tekst.replace("#", " ").split())
+            if n > plafond:
+                fout.append(f"{naam}: {n} woorden, maximaal {plafond}")
+            if veld == "analyse":
+                k = len(re.findall(r"^##+ ", tekst, flags=re.M))
+                if not 2 <= k <= 4:
+                    fout.append(f"{naam}: {k} kopjes, het moeten er 2 tot 4 zijn")
+                if n < 100:
+                    fout.append(f"{naam}: {n} woorden, minimaal 100")
+    if len(prose.get("bevindingen") or []) > 3:
+        fout.append("bevindingen: maximaal 3")
+    for naam, tekst in stukken:
+        for wat, patroon in NIEUW_VERBODEN.items():
+            m = re.search(patroon, tekst, flags=re.I)
+            if m:
+                fout.append(f"{naam}: {wat}: '{m.group(0)}'")
+    return fout
+
+
+def _check_nieuw_bestand(pad: Path) -> int:
+    fout = check_nieuw(json.loads(pad.read_text(encoding="utf-8")))
+    print(f"STIJLCONTROLE (rapport vanaf 2027, §6h): {pad.name}")
+    print("\n".join(f"  - {f}" for f in fout) if fout else "  alles binnen de norm")
+    return 1 if fout else 0
+
+
+def _selftest_nieuw() -> int:
+    goed = {"inleiding": "Drie bets vandaag.", "dekking": "Alles bekeken.", "stand": "Rustige dag.",
+            "analyse": {"x": "## Een\n\n" + "woord " * 60 + "\n\n## Twee\n\n" + "woord " * 60}}
+    checks = {
+        "goede tekst is schoon": check_nieuw(goed) == [],
+        "koers wordt gezien": any("odd" in f for f in check_nieuw({**goed, "stand": "De koers zakte."})),
+        "aankondiging wordt gezien": any("aankondiging" in f for f in check_nieuw({**goed, "stand": "Dat moet hier eerst."})),
+        "te lang wordt gezien": any("maximaal 110" in f for f in check_nieuw({**goed, "inleiding": "a " * 120})),
+        "uitslag 2-1 is geen gedachtestreep": check_nieuw({**goed, "stand": "Het werd 2-1 en 0–0."}) == [],
+        "ontbrekend veld wordt gezien": any("ontbreekt" in f for f in check_nieuw({})),
+    }
+    for k, ok in checks.items():
+        print(("ok   " if ok else "FOUT ") + k)
+    return 0 if all(checks.values()) else 1
+
+
 def main() -> int:
     if "selftest" in sys.argv:
-        return _selftest()
+        return _selftest() | _selftest_nieuw()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--date", required=True, help="rundag, YYYY-MM-DD")
     ap.add_argument("--run", required=True, choices=list("abc"))
@@ -675,6 +754,8 @@ def main() -> int:
     if not pad.exists():
         print(f"niet gevonden: {pad}", file=sys.stderr)
         return 2
+    if a.date >= NIEUW_BINDS_FROM:
+        return _check_nieuw_bestand(pad)
     return check_bestand(pad)
 
 

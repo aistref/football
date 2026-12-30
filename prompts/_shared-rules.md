@@ -1635,6 +1635,15 @@ Wat daarmee vastligt:
    The Odds API gaat dan terug naar 20.000, dus de keuze tussen de twee sporen is op dat moment
    geen creditkeuze. Ze gaat over waar de aandacht heen moet.
 
+##### Vanaf 1 januari 2027 staan de meetrijen als "analysebets op papier" in het dagrapport
+
+**Besluit van de gebruiker, 30 december 2026** (§6h): het rapport toont voortaan twee soorten bets,
+op analyse en op prijs. De meting loopt daarvoor door na 31 december, met dezelfde lat, hetzelfde
+aantal en zonder inzet. De vraag of er geld op de analysebets komt, is op 30 december in gesprek
+aan de gebruiker voorgelegd. Staat hier nog geen antwoord, dan zet de eerste run op of na 1 januari
+de vraag **één keer** in de actielijst (`owner = "besluit"`), met de stand van dat moment. Daarna
+niet opnieuw. Dit vervangt de vraag uit punt 2 hierboven.
+
 #### Prijsjacht — tweede spoor van de meetstand, sinds 16 dec 2026 het hoofdexperiment
 
 **Besluit van de gebruiker, 16 dec 2026** (*"Bouw je dan ook de vertaler?"*), na de eerste meting:
@@ -3820,7 +3829,66 @@ Deze meting blijft daarnaast elke run afgedrukt (6b-5g) en in het runrapport sta
 rem zijn werk niet en is de oorzaak aan de beurt. Noem bij een gepubliceerde Under in het
 dagrapport dat deze kant meetbaar scheef staat; dat is geen slag om de arm maar de stand van zaken.
 
+### 6h. Het vereenvoudigde dagrapport — bindt vanaf 1 januari 2027 (besluit van de gebruiker, 30 dec 2026)
+
+**Deze paragraaf gaat vóór alles wat §5 en §6c over het LEESBARE dagrapport zeggen**: opbouw,
+lengtes, kopjes, woordkeus en de veldnamen in `prose.json`. Wat blijft gelden: het technische
+runrapport (§5, §6b), de Artifact plus `--markdown` (§6c punt 3 en 4), een `owner` en `action` bij
+elk actiepunt, en de notificatie (§7). Oude dagrapporten render je niet opnieuw.
+
+De gebruiker, na `runs/2026-12-30-overzicht-a-tm-c.html`: *"ik vind de manier hoe je dit rapport
+hebt geschreven súper helder. Ik wil dat je dat doortrekt naar de runs (alleen koers wel odd
+blijven noemen voor mij)."* Hij vroeg om een vereenvoudigd rapport met een vaste volgorde, en
+voorbeschouwingen *"meer als een soort journalist"*.
+
+**Het voorbeeld:** `runs/voorbeelden/2026-12-30-nieuw-dagrapport.html` met het prosebestand ernaast.
+Lees dat prosebestand vóór je schrijft; toon en lengte zijn de maat.
+
+**Volgorde, vast in `scripts/dagrapport.py`.** `report.py` schakelt er op datum vanzelf naartoe,
+dus het commando blijft `python3 scripts/report.py --run <x> --date <datum> --markdown`.
+
+| Sectie | Wat de run schrijft (`prose.json`) | Maximaal |
+|---|---|---|
+| Inleiding met kerncijfers | `inleiding`: samenvatting van het hele rapport | 110 woorden |
+| Bets op basis van analyse | `analyse[id]`: voorbeschouwing met 2 tot 4 `##`-kopjes | 100–220 per bet |
+| Bets op basis van prijs (0 tot 3) | `prijs[id]`: één of twee zinnen | 30 per bet |
+| Topselecties uit beide | niets, komt uit de data | |
+| Net niet, alleen analyse | `netniet`: één of twee zinnen | 45 |
+| Actielijst | `todo`: `title`, `owner`, `action`, `detail` | 50 per punt |
+| Belangrijkste bevindingen | `bevindingen`: hooguit 3 × `titel` en `tekst` | 60 per stuk |
+| Wat is bekeken | `dekking`: wat er niet kon en waarom | 70 |
+| De eerlijke stand | `stand`: hoe de vorige dag afliep | 60 |
+
+"De belangrijkste bevinding" en "Ook uit deze run" zijn dus samengevoegd. De `id` bij `analyse` is
+de pick-id of de id van de gemarkeerde rij in `data/shadow.jsonl`; bij `prijs` de pick-id.
+
+**Hoe je schrijft.**
+
+1. **Als een sportjournalist.** Korte, feitelijke zinnen over de ploegen: uitslagen, thuis en uit,
+   reeksen, rust, blessures bij naam als die er zijn. Leg daarna uit wanneer de bet wint en wat er
+   tegen pleit. Een cijfer dat de bet tegenspreekt gaat nooit weg om ruimte te winnen.
+2. **Kondig niets aan.** Verboden zijn onder meer *"dat moet hier eerst"*, *"moet ik geven"*,
+   *"dat moet als eerste benoemd worden"*, *"dat hoort hier te staan"* en *"en dat is precies
+   waarom"*. Schrijf het feit op en ga door.
+3. **"Odd", nooit "koers"**, ook in de notificatie. Slotkoers wordt "slotodd".
+4. **Geen jargon en geen gedachtestrepen.** Geen edge, procentpunt, CLV, drempel, meetstand of poort.
+5. **Elk feit is nagekeken** in een bron van deze run. Ligt Fotmob eruit, dan geeft
+   `scripts/footballdata.py` uitslagen en schoten. Wat ontbreekt noem je één keer, in `dekking`.
+6. **Kopjes gaan over déze wedstrijd**, niet *"Teamnieuws"* of *"Statistiek"*.
+
+**Controle:** `python3 scripts/prosecheck.py --date <datum> --run <x>` meet vanaf 1 januari deze
+normen. Herschrijf tot hij schoon is en kijk daarna zelf of het lekker leest.
+
+**Wat is een analysebet?** De gemarkeerde rijen (`meten: true`) van het analysespoor, dus hooguit
+`MAX_METEN_PER_RUN` per run, plus eventuele gepubliceerde modelpicks. Een
+meetrij krijgt in het rapport vanzelf het label "op papier"; alleen een regel uit `picks.jsonl` is een
+bet met geld. Of analysebets geld krijgen, beslist alleen de gebruiker (§3, regel 9). Podcasttips speelt hij zelf; vraag
+er niet naar en log ze niet.
+
 ### 6c. Het leesbare dagrapport — verplicht, elke run
+
+> **Vanaf 1 januari 2027 bepaalt §6h hoe het dagrapport eruitziet en hoe je schrijft.** Hieronder
+> blijft gelden wat over publiceren, Markdown, `owner`/`action` en storingen gaat; de rest is historie.
 
 Het markdown-runrapport hierboven is voor de repo: methode, metingen, bronstatus. De gebruiker
 leest dat niet, en had daar gelijk in — het opent met bronstatus, gebruikt `edge_pp`, "de-viggen"

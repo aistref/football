@@ -122,3 +122,9 @@ Run-specifieke waarden:
   `[08:00 NL, 08:00 NL + 1 dag)`. Zie `_shared-rules.md` Stage 1, inclusief de eenmalige
   `include_carry_over=True` bij de overstap. Let daarbij op `RunMatch.playable`: een duel dat al is
   afgetrapt hoort in het rapport als `GEEN BET` met de aftraptijd als reden, nooit als bet.
+
+## Het leesbare dagrapport vanaf 1 januari 2027
+
+Volg `_shared-rules.md` **§6h** voor opbouw, toon en veldnamen, ook als de geplande taak nog "§6c"
+noemt. Bekijk vóór het schrijven `runs/voorbeelden/2026-12-30-nieuw-dagrapport.prose.json`. Schrijf
+"odd" en nooit "koers".

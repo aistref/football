@@ -417,3 +417,9 @@ uit één kalenderjaar.
   kwalificatie-play-offs en alle knock-outrondes van AFCON, Gold Cup, Asian Cup, EK en Copa
   América kennen verlenging en strafschoppen. Wikkel af op de stand na 90 minuten inclusief
   blessuretijd, nooit op `status.scoreStr`.
+
+## Het leesbare dagrapport vanaf 1 januari 2027
+
+Volg `_shared-rules.md` **§6h** voor opbouw, toon en veldnamen, ook als de geplande taak nog "§6c"
+noemt. Bekijk vóór het schrijven `runs/voorbeelden/2026-12-30-nieuw-dagrapport.prose.json`. Schrijf
+"odd" en nooit "koers".

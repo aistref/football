@@ -123,3 +123,9 @@ duel in het hele inzetvenster van Run A een FA Cup-duel dat op `NONE` uitkwam.
   er clubs tegenover elkaar die het model allebei kent, dus het probleem is daar veel kleiner.)*
   Bij gelijke datakwaliteit gaat een competitiewedstrijd nog steeds vóór een lage-divisie
   bekerwedstrijd.
+
+## Het leesbare dagrapport vanaf 1 januari 2027
+
+Volg `_shared-rules.md` **§6h** voor opbouw, toon en veldnamen, ook als de geplande taak nog "§6c"
+noemt. Bekijk vóór het schrijven `runs/voorbeelden/2026-12-30-nieuw-dagrapport.prose.json`. Schrijf
+"odd" en nooit "koers".

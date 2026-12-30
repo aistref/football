@@ -284,16 +284,16 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
         "<tr>" + _td("dag", E(datum(date.fromisoformat(p["run_date"]))))
         + _td("duel", E(f"{p.get('home', '')} – {p.get('away', '')}") + f"<br><small class=pijl>{E(p.get('competition', ''))}</small>")
         + _td("selectie", E(p.get("selection", "")))
-        + _td("koers", nl(p.get("odds"), 2), True)
+        + _td("odd", nl(p.get("odds"), 2), True)
         + _td("uitslag", _uitslag(p))
         + _td("eenheden", nl(meta.units(p), 2, True) if p.get("result") in meta.BESLIST else "—", True)
         + _td("CLV", nl((p.get("closing") or {}).get("clv"), 1, True, True) if "clv" in (p.get("closing") or {}) else "—", True)
         + "</tr>" for p in nu["bets"])
     bets_html = (f'<div class="scroll"><table class="stack"><thead><tr><th>dag</th><th>duel</th><th>selectie</th>'
-                 f'<th>koers</th><th>uitslag</th><th>eenheden</th><th>CLV</th></tr></thead><tbody>{rijen}</tbody></table></div>'
+                 f'<th>odd</th><th>uitslag</th><th>eenheden</th><th>CLV</th></tr></thead><tbody>{rijen}</tbody></table></div>'
                  if nu["bets"] else "<p>Geen bets deze week.</p>")
     meetstand = (f"<p>Meetstand (schaduw, geen geld): <b>{nu['sh_week']} rijen</b>, waarvan {nu['sh_gemarkeerd']} "
-                 f"gemarkeerd voor een slotkoers. {nu['sh_won']} gewonnen, {nu['sh_lost']} verloren, {nu['sh_open']} open.</p>")
+                 f"gemarkeerd voor een slotodd. {nu['sh_won']} gewonnen, {nu['sh_lost']} verloren, {nu['sh_open']} open.</p>")
 
     # aandacht
     wie_lbl = {"jij": "actie voor jou", "ik": "klus voor mij", "bekend": "bekend, geen actie"}
@@ -362,7 +362,7 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
 
 <section class="band"><div class="in">
 <h2>Resultaten van de week</h2>
-<p class="lead">Elke bet die tussen {E(datum(b))} en {E(datum(e))} is gepubliceerd, met inzet 1 eenheid (€{nl(EENHEID_EUR, 0)}). CLV is de koers tegen de Pinnacle-slotkoers; positief betekent dat de prijs goed was.</p>
+<p class="lead">Elke bet die tussen {E(datum(b))} en {E(datum(e))} is gepubliceerd, met inzet 1 eenheid (€{nl(EENHEID_EUR, 0)}). CLV vergelijkt onze odd met de slotodd van Pinnacle; positief betekent dat onze odd goed was.</p>
 {bets_html}
 {meetstand}
 </div></section>
@@ -399,7 +399,7 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
 </div></section>
 
 <footer class="band"><div class="in voet">
-<p><b>Wat is nagekeken.</b> Alle branches tegen main (inhoud per record), de integriteitscontrole van <code>meta.py</code>, de slotkoersen per strategie en per spoor. Run D is read-only: hij verandert geen pick, logboekregel, parameter of drempel.</p>
+<p><b>Wat is nagekeken.</b> Alle branches tegen main (inhoud per record), de integriteitscontrole van <code>meta.py</code>, de slotodds per strategie en per spoor. Run D is read-only: hij verandert geen pick, logboekregel, parameter of drempel.</p>
 {f"<p>Meldingen van meta.py:</p><ul>{meld}</ul>" if meld else ""}
 <p>Het technische runrapport met alle uitvoer letterlijk: <code>runs/{gemaakt.isoformat()}-run-d.md</code>.{f' Deze pagina: <a href="{E(art)}">{E(art)}</a>.' if art else ""}</p>
 <p>Beslissingsondersteuning, geen winnend systeem. Na de bookmakermarge is de verwachtingswaarde negatief.</p>
@@ -419,7 +419,7 @@ def markdown(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
          f"| {nl(nu['pj_clv'], 1, True, True) if nu['pj_clv_n'] else '—'} ({nu['pj_clv_n']} van {DREMPEL}) | {'ja' if besluit else 'nee'} |",
          "", "## Resultaten van de week", ""]
     if nu["bets"]:
-        L += ["| dag | duel | selectie | koers | uitslag | eenheden | CLV |", "|---|---|---|---:|---|---:|---:|"]
+        L += ["| dag | duel | selectie | odd | uitslag | eenheden | CLV |", "|---|---|---|---:|---|---:|---:|"]
         for p in nu["bets"]:
             c = p.get("closing") or {}
             L.append(f"| {datum(date.fromisoformat(p['run_date']))} | {p.get('home')} – {p.get('away')} | {p.get('selection')} "

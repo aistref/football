@@ -2126,6 +2126,9 @@ def main() -> int:
     parser.add_argument("--markdown", action="store_true",
                         help="schrijf ook runs/<datum>-run-<id>.dagrapport.md, omgezet uit "
                              "dezelfde HTML, voor weergave op github.com (zie to_markdown)")
+    parser.add_argument("--nieuw", action="store_true",
+                        help="de opmaak van 2027 op een oudere dag; alleen voor een proef, met -o en --prose")
+    parser.add_argument("--prose", help="ander prosebestand dan runs/<datum>-run-<id>.prose.json")
     args = parser.parse_args()
 
     run_id = args.run.lower()
@@ -2145,7 +2148,7 @@ def main() -> int:
              if p.get("run", "").lower() == run_id and p.get("run_date") == day.isoformat()
              and p.get("result") != "void"]
 
-    prose_path = RUNS_DIR / f"{day.isoformat()}-run-{run_id}.prose.json"
+    prose_path = Path(args.prose) if args.prose else RUNS_DIR / f"{day.isoformat()}-run-{run_id}.prose.json"
     if prose_path.exists():
         prose = json.loads(prose_path.read_text())
     else:
@@ -2153,14 +2156,18 @@ def main() -> int:
         print(f"Let op: geen {prose_path.name} — de pagina komt zonder de verhalende stukken.")
 
     out = Path(args.output) if args.output else RUNS_DIR / f"{day.isoformat()}-run-{run_id}.html"
-    page = render(run_id, day, picks, all_picks, state, prose)
+    # Vanaf 1 jan 2027 het vereenvoudigde rapport (besluit van de gebruiker, 30 dec 2026; §6h).
+    import dagrapport
+    nieuw = day >= dagrapport.BINDS_FROM or args.nieuw
+    page = (dagrapport if nieuw else sys.modules[__name__]).render(run_id, day, picks, all_picks, state, prose)
     out.write_text(page)
     print(f"{out} geschreven — {len(picks)} bet(s), "
           f"{len(state.get('competitions', {}))} competities.")
     if args.markdown:
         md = out.with_suffix("").with_suffix(".dagrapport.md") \
             if out.suffix == ".html" else Path(str(out) + ".dagrapport.md")
-        md = RUNS_DIR / f"{day.isoformat()}-run-{run_id}.dagrapport.md"
+        if not args.output:
+            md = RUNS_DIR / f"{day.isoformat()}-run-{run_id}.dagrapport.md"
         md.write_text(to_markdown(page, bron=out.name))
         print(f"{md} geschreven — zelfde inhoud, omgezet uit de HTML (§6c: niet overtypen).")
     print("Publiceer hem daarna als Artifact en zet de link in de notificatie.")
