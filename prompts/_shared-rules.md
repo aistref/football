@@ -1556,7 +1556,7 @@ Zijn woorden: *"B en C parallel"*, *"doe maar 1 en 2 en zodat ik het haal binnen
 door, leggen wat de lat haalt vast in de schaduw, en laten van de sterkste selecties de slotkoers
 ophalen. Zo groeit er elke dag een CLV-reeks zonder dat er geld op staat.
 
-1. **Niets in `picks.jsonl`.** Ook niet als een selectie alle andere poorten haalt. Het dagrapport
+1. **Niets in `picks.jsonl`** (tot en met 31 december 2026; daarna zie "Vanaf 1 januari 2027" hieronder). Ook niet als een selectie alle andere poorten haalt. Het dagrapport
    zegt bovenaan "Meetstand — geen bets" en verwijst naar deze paragraaf.
 2. **Kansen.** `scripts/meetstand.py`:
    - `xg_proxy_probs(comp, thuis, uit, dag)` **selecteert**. Dat is de schoten-xG-methode,
@@ -1639,10 +1639,27 @@ Wat daarmee vastligt:
 
 **Besluit van de gebruiker, 30 december 2026** (§6h): het rapport toont voortaan twee soorten bets,
 op analyse en op prijs. De meting loopt daarvoor door na 31 december, met dezelfde lat, hetzelfde
-aantal en zonder inzet. De vraag of er geld op de analysebets komt, is op 30 december in gesprek
-aan de gebruiker voorgelegd. Staat hier nog geen antwoord, dan zet de eerste run op of na 1 januari
-de vraag **één keer** in de actielijst (`owner = "besluit"`), met de stand van dat moment. Daarna
-niet opnieuw. Dit vervangt de vraag uit punt 2 hierboven.
+aantal, en **met geld**. De gebruiker, dezelfde dag: *"Vanaf 1 januari ook geld op de analysebets en
+hou in de eerlijke stand separaat bij. Maar verander de inzet naar 1 euro."* Dit beantwoordt de vraag
+uit punt 2 hierboven; stel hem op 1 januari dus **niet** opnieuw.
+
+Dit gaat vóór regel 1 van de meetstand, maar alleen voor de gemarkeerde rijen:
+
+```python
+meetstand.mark_top(rijen)                                   # de beste 3 per run
+picks, schaduw = meetstand.to_picks(rijen, captured_at=NU_ISO, bron_van=BOEK_VAN_RIJ)
+# picks   -> scripts/ledger.py add  (strategie = "analyse", gekeurd op de lat van 12,0 pp)
+# schaduw -> data/shadow.jsonl      (failed_gate = "meetstand", zoals altijd)
+```
+
+- Een selectie staat nooit in allebei de bestanden. Afwikkelen en de slotkoers gaan zoals bij elke
+  pick, dus via `closing.py capture` zonder `--shadow`.
+- **Inzet €1 per bet, voor analyse én prijs** (`prijsjacht.eenheid_euro`). Bets uit 2026 houden in
+  het logboek hun €5. Hooguit 3 + 3 bets per run, dus €12 per dag over Run A en B.
+- Mag dezelfde wedstrijd in beide lijsten staan? Ja. Het rapport zegt dat er dan bij.
+- Zet in `data/run-state/` bij de wedstrijd `bet: true` en het `pick_id`, en houd `calibration` bij.
+- Bij 30 afgewikkelde analysebets met een slotkoers legt Run D stand en CLV één keer voor.
+- De poorten 5 en 7 blijven niet meetbaar zolang Fotmob dicht is. Dat staat in `dekking`.
 
 #### Prijsjacht — tweede spoor van de meetstand, sinds 16 dec 2026 het hoofdexperiment
 
@@ -1692,7 +1709,8 @@ vóór regel 1 en 12 van de meetstand, maar **alleen voor prijsjacht**. Schoten-
 
     De overige signalen gaan als schaduw met `meten: true` door (regel 10). Een duel dat een bet
     wordt, komt niet óók als schaduwrij in het logboek.
-15. **Vaste inzet: 1 eenheid per bet = €5.** Besluit van de gebruiker, 16 dec 2026: testbudget €500,
+15. **Vaste inzet: 1 eenheid per bet = €1 vanaf 1 januari 2027** (besluit van de gebruiker, 30 dec
+    2026); de verliesgrens van −50 eenheden is dan −€50. Tot en met 31 december gold 1 eenheid = €5. Besluit van de gebruiker, 16 dec 2026: testbudget €500,
     eenheid 1%. Toon in het dagrapport en de notificatie bij elke bet "inzet €5", en de lopende stand
     in eenheden én euro (1 eenheid = €5). De verliesgrens van regel 18 is dus −50 eenheden = −€250. Maximaal 6 bets per dag over Run A en B. Geen hogere inzet
     bij een groter signaal.
@@ -3879,10 +3897,10 @@ de pick-id of de id van de gemarkeerde rij in `data/shadow.jsonl`; bij `prijs` d
 **Controle:** `python3 scripts/prosecheck.py --date <datum> --run <x>` meet vanaf 1 januari deze
 normen. Herschrijf tot hij schoon is en kijk daarna zelf of het lekker leest.
 
-**Wat is een analysebet?** De gemarkeerde rijen (`meten: true`) van het analysespoor, dus hooguit
-`MAX_METEN_PER_RUN` per run, plus eventuele gepubliceerde modelpicks. Een
-meetrij krijgt in het rapport vanzelf het label "op papier"; alleen een regel uit `picks.jsonl` is een
-bet met geld. Of analysebets geld krijgen, beslist alleen de gebruiker (§3, regel 9). Podcasttips speelt hij zelf; vraag
+**Wat is een analysebet?** Een pick met `strategie = "analyse"` uit `meetstand.to_picks` (§3), hooguit
+3 per run, met €1 inzet sinds 1 januari 2027. In "De eerlijke stand" staan analysebets, prijsbets, de
+papieren reeks van december en het oude model elk op een eigen regel. Een meetrij die toch als
+schaduw is weggeschreven krijgt vanzelf het label "op papier". Podcasttips speelt hij zelf; vraag
 er niet naar en log ze niet.
 
 ### 6c. Het leesbare dagrapport — verplicht, elke run

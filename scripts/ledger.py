@@ -126,6 +126,8 @@ def validate_pick(pick: dict, schema: dict, where: str) -> list[str]:
 
 
 PRIJSJACHT_MIN_EV = 0.02
+ANALYSE_VANAF = "2027-01-01"
+ANALYSE_LAT_PP = 12.0       # gelijk aan meetstand.LAT_PP; de zelftest daar bewaakt dat
 
 
 def _prijsjacht_checks(pick: dict, where: str) -> list[str]:
@@ -183,6 +185,14 @@ def semantic_checks(pick: dict, where: str) -> list[str]:
 
     if isinstance(odds, (int, float)) and not (1.30 <= odds <= 6.00):
         errors.append(f"{where}: odds {odds} buiten de band 1.30-6.00")
+
+    # Analysebets (besluit van de gebruiker, 30 dec 2026): pas vanaf 1 jan 2027 en met één
+    # methode, dus op de hogere lat van de meetstand (§3) in plaats van die van hierboven.
+    if pick.get("strategie") == "analyse":
+        if str(pick.get("run_date")) < ANALYSE_VANAF:
+            errors.append(f"{where}: analysebet van vóór {ANALYSE_VANAF}; die staan op papier in shadow.jsonl")
+        if isinstance(edge_val, (int, float)) and edge_val < ANALYSE_LAT_PP:
+            errors.append(f"{where}: analysebet met edge {edge_val} pp onder {ANALYSE_LAT_PP} pp")
 
     return errors
 

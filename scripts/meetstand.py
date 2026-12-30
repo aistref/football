@@ -296,6 +296,38 @@ def mark_top(rows: list[dict], n: int = MAX_METEN_PER_RUN) -> list[dict]:
     return out
 
 
+GELD_VANAF = date(2027, 1, 1)   # besluit van de gebruiker, 30 dec 2026: €1 per analysebet
+
+
+def to_picks(rows: list[dict], *, captured_at: str, bron_van=None) -> tuple[list[dict], list[dict]]:
+    """Splits de rijen van één run in (picks met inzet, rijen voor het schaduwlogboek).
+
+    Draai dit NA `mark_top`. Vanaf `GELD_VANAF` worden de gemarkeerde rijen echte bets
+    (`strategie = "analyse"`) en gaan alleen de andere naar `data/shadow.jsonl`; een selectie staat
+    dus nooit in allebei. Vóór die datum komt alles ongewijzigd terug als schaduw.
+    `bron_van(rij)` geeft de bookmaker van de beste odd, bijvoorbeeld "Pinnacle".
+    """
+    picks, rest = [], []
+    for r in rows:
+        if not r.get("meten") or r.get("methode") != "schoten_xg" or date.fromisoformat(r["date"]) < GELD_VANAF:
+            rest.append(r)
+            continue
+        boek = bron_van(r) if bron_van else ""
+        picks.append({
+            "id": r["id"].replace("shadow-", "", 1).replace("-meet-", "-analyse-"),
+            "run": r["run"], "run_date": r["date"], "kickoff": r["kickoff"], "competition": r["competition"],
+            "home": r["home"], "away": r["away"], "market": r["market_base"], "selection": r["selection"],
+            "odds": r["odds"], "odds_source": f"The Odds API ({boek})" if boek else "The Odds API (bookmaker niet herleidbaar)",
+            "odds_captured_at": captured_at, "implied_prob": r["implied_prob"], "my_prob": r["my_prob"],
+            "edge_pp": r["edge_pp"], "data_tier": r["data_tier"], "confidence": "Low",
+            "prob_sources": ["Schoten op doel van football-data.co.uk, omgerekend naar verwachte doelpunten (meetstand.xg_proxy_probs)"],
+            "shortlisted": True, "result": "pending", "settled_at": None, "strategie": "analyse",
+            "notes": "Analysebet met inzet van 1 eenheid (€1)."
+                     + (f" Tweede berekening (splits): {r['edge_split']:+.1f} pp." if r.get("edge_split") is not None else ""),
+        })
+    return picks, rest
+
+
 def _selftest() -> int:
     fails = 0
     p, why = split_probs("La Liga (ESP)", "Sevilla", "Malaga", date(2026, 12, 7))
@@ -335,6 +367,23 @@ def _selftest() -> int:
                        odds=2.0 + i / 10, my_prob=0.62, data_tier="FULL") for i in range(8)]
     top = mark_top(rows, 5)
     fails += len(top) != 5 or sum(r["meten"] for r in rows) != 5
+    # Geld vanaf 1 jan 2027: gemarkeerd wordt een pick, de rest blijft schaduw, nooit allebei.
+    try:
+        from . import ledger
+    except ImportError:
+        import ledger       # type: ignore[no-redef]
+    import json
+    nieuw = [shadow_row(day=date(2027, 1, 1), run="A", competition="X", home=f"H{i}", away=f"A{i}",
+                        kickoff="2027-01-01T20:00Z", market_base="1X2", selection="1 (H wint)", odds=2.0 + i / 10,
+                        my_prob=0.70, data_tier="LIGHT", p_split=0.6) for i in range(5)]
+    mark_top(nieuw)
+    pk, rest = to_picks(nieuw, captured_at="2027-01-01T02:10:00Z", bron_van=lambda r: "Pinnacle")
+    schema = json.loads((ledger.ROOT / "schema" / "pick.schema.json").read_text())
+    keur = [f for q in pk for f in ledger.validate_pick(q, schema, q["id"]) + ledger.semantic_checks(q, q["id"])]
+    oud, oudrest = to_picks(rows, captured_at="x")
+    goed = len(pk) == 3 and len(rest) == 2 and not keur and not oud and len(oudrest) == 8 and ledger.ANALYSE_LAT_PP == LAT_PP
+    fails += not goed
+    print(f"analysebets met geld: {'goed' if goed else keur or 'FOUT'}")
     print(f"selftest: {'goed' if not fails else f'{fails} fout(en)'}")
     return 1 if fails else 0
 

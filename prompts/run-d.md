@@ -162,6 +162,9 @@ als de reeks de ~30 afgewikkelde gevallen van §6d haalt **en** het teken standh
   `closing.py stats` per strategie: `prijsjacht` apart van `model`. Toets regel 18: bij 30
   afgewikkelde prijsjachtpicks met slotkoers en een gemiddelde CLV onder 0 is er één besluitpunt
   (stoppen). Meld ook de lopende stand in eenheden tegen de verliesgrens van −50.
+- **Analysebets met geld sinds 1 jan 2027** (`strategie = "analyse"`, §3). Lees ze apart van
+  prijsjacht en van het oude model. Bij 30 met een slotkoers: stand en CLV één keer voorleggen.
+  Inzet is vanaf die datum €1 per bet; schrijf in de leesbare tekst "odd" en "slotodd".
 - **Meetstand sinds 7 dec 2026** (§3 "Meetstand"). Run A en B publiceren niets; de reeks staat in
   `shadow.jsonl` onder `failed_gate = "meetstand"`, met een slotkoers op de rijen met `meten: true`.
   Lees `closing.py stats --shadow` naast de verwachting uit de backtest (CLV rond −1,4%) en meld

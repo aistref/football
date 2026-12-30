@@ -51,7 +51,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
 DREMPEL = 30            # §6d
 VERLIESGRENS = -50.0    # §3 Meetstand regel 18, in eenheden
-EENHEID_EUR = 5.0       # regel 15
+from prijsjacht import eenheid_euro  # noqa: E402  (€5 in 2026, €1 vanaf 2027)
+EUR_NU = eenheid_euro("2027-01-01")
 
 MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
            "september", "oktober", "november", "december"]
@@ -123,6 +124,9 @@ def meet(eind: date, *, states=None, picks=None, shadow=None, kalib=None) -> dic
     beslist = [p for p in week_bets if p.get("result") in meta.BESLIST]
     week_u = sum(meta.units(p) for p in beslist)
     pj_tot = [p for p in picks if p.get("strategie") == "prijsjacht" and tot_eind(p.get("run_date"))]
+    an_tot = [p for p in picks if p.get("strategie") == "analyse" and tot_eind(p.get("run_date"))]
+    an_klaar = [p for p in an_tot if p.get("result") in meta.BESLIST]
+    an_clv = _clv(an_tot)
     pj_stand = sum(meta.units(p) for p in pj_tot if p.get("result") in meta.BESLIST)
     pj_clv = _clv(pj_tot)
     week_clv = _clv(week_bets)
@@ -141,6 +145,8 @@ def meet(eind: date, *, states=None, picks=None, shadow=None, kalib=None) -> dic
         "c_actief": c_actief,
         "bets": sorted(week_bets, key=lambda p: (p.get("kickoff") or "", p.get("id"))),
         "bets_beslist": len(beslist), "bets_gewonnen": sum(1 for p in beslist if p["result"] == "won"),
+        "week_eur": sum(meta.units(p) * eenheid_euro(p["run_date"]) for p in beslist),
+        "an_n": len(an_klaar), "an_stand": sum(map(meta.units, an_klaar)), "an_clv": _gem(an_clv), "an_clv_n": len(an_clv),
         "week_units": week_u, "week_clv": _gem(week_clv), "week_clv_n": len(week_clv),
         "pj_n": len([p for p in pj_tot if p.get("result") in meta.BESLIST]),
         "pj_stand": pj_stand, "pj_clv": _gem(pj_clv), "pj_clv_n": len(pj_clv),
@@ -254,6 +260,9 @@ def _vergelijk_rijen(nu: dict, vw: dict) -> list[tuple[str, str, str, str]]:
          f"verliesgrens {nl(VERLIESGRENS, 0, True)}u"),
         ("CLV prijsjacht (bets)", clv(vw, "pj_clv", "pj_clv_n"), clv(nu, "pj_clv", "pj_clv_n"),
          f"lezen vanaf {DREMPEL}"),
+        ("analysebets, stand totaal", nl(vw["an_stand"], 2, True) + "u", nl(nu["an_stand"], 2, True) + "u",
+         f"{nu['an_n']} beslist, met geld sinds 1 januari 2027"),
+        ("CLV analysebets", clv(vw, "an_clv", "an_clv_n"), clv(nu, "an_clv", "an_clv_n"), f"lezen vanaf {DREMPEL}"),
         ("CLV meetreeks schoten-xG", clv(vw, "sxg_clv", "sxg_n"), clv(nu, "sxg_clv", "sxg_n"),
          f"lezen vanaf {DREMPEL}; backtest ≈ −1,4%"),
         ("CLV prijsjacht-schaduw", clv(vw, "pjs_clv", "pjs_n"), clv(nu, "pjs_clv", "pjs_n"), "signalen die geen bet werden"),
@@ -274,7 +283,7 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
         _kpi(f"{nu['gedraaid']}/{nu['gepland']}", f"A/B-runs gedraaid ({gemist} gemist)" if gemist else "A/B-runs gedraaid",
              "bad" if gemist else "good"),
         _kpi(f"{nl(nu['week_units'], 2, True)}u",
-             f"{len(nu['bets'])} bets, {nu['bets_gewonnen']} gewonnen ({nl(nu['week_units'] * EENHEID_EUR, 2, True)} euro)"),
+             f"{len(nu['bets'])} bets, {nu['bets_gewonnen']} gewonnen ({nl(nu['week_eur'], 2, True)} euro)"),
         _kpi(clv_w, f"CLV prijsjacht, {nu['pj_clv_n']} van {DREMPEL}"),
         _kpi("ja" if besluit else "nee", "besluit van jou nodig", "bad" if besluit else "good"),
     ])
@@ -318,9 +327,11 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
              f"CLV tot nu {clv_w}. Bij {DREMPEL} met een CLV onder 0: voorstel om te stoppen (regel 18)."),
         _bar("Meetreeks schoten-xG", f"{nu['sxg_n']} van {DREMPEL}", nu["sxg_n"] / DREMPEL,
              f"CLV tot nu {nl(nu['sxg_clv'], 1, True, True) if nu['sxg_n'] else '—'}. Bij {DREMPEL}: één keer de vraag wat daarna (regel 8)."),
+        _bar("Analysebets met geld", f"{nu['an_clv_n']} van {DREMPEL}", nu["an_clv_n"] / DREMPEL,
+             f"Stand {nl(nu['an_stand'], 2, True)}u, CLV {nl(nu['an_clv'], 1, True, True) if nu['an_clv_n'] else '—'}. Bij {DREMPEL}: stand en CLV één keer voorleggen."),
         _bar("Prijsjacht: verliesgrens", f"stand {nl(nu['pj_stand'], 2, True)}u, grens {nl(VERLIESGRENS, 0, True)}u",
              max(0.0, -nu["pj_stand"]) / -VERLIESGRENS,
-             f"Nog {nl(marge, 1)} eenheden ({nl(marge * EENHEID_EUR, 0)} euro) tot de grens. De balk vult zich bij verlies.",
+             f"Nog {nl(marge, 1)} eenheden ({nl(marge * EUR_NU, 0)} euro) tot de grens. De balk vult zich bij verlies.",
              coral=True),
     ])
 
@@ -362,7 +373,7 @@ def render(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
 
 <section class="band"><div class="in">
 <h2>Resultaten van de week</h2>
-<p class="lead">Elke bet die tussen {E(datum(b))} en {E(datum(e))} is gepubliceerd, met inzet 1 eenheid (€{nl(EENHEID_EUR, 0)}). CLV vergelijkt onze odd met de slotodd van Pinnacle; positief betekent dat onze odd goed was.</p>
+<p class="lead">Elke bet die tussen {E(datum(b))} en {E(datum(e))} is gepubliceerd, met inzet 1 eenheid (€{nl(eenheid_euro(e), 0)}). CLV vergelijkt onze odd met de slotodd van Pinnacle; positief betekent dat onze odd goed was.</p>
 {bets_html}
 {meetstand}
 </div></section>
@@ -440,6 +451,7 @@ def markdown(nu: dict, vw: dict, prose: dict, gemaakt: date) -> str:
     L += ["", "## Op weg naar een besluit", "",
           f"- Prijsjacht stopregel: {nu['pj_clv_n']} van {DREMPEL}",
           f"- Meetreeks schoten-xG: {nu['sxg_n']} van {DREMPEL}",
+          f"- Analysebets met geld: {nu['an_clv_n']} van {DREMPEL}, stand {nl(nu['an_stand'], 2, True)}u",
           f"- Prijsjacht verliesgrens: stand {nl(nu['pj_stand'], 2, True)}u, grens {nl(VERLIESGRENS, 0, True)}u",
           "", "## Week tegen week", "",
           f"| meter | t/m {datum(vw['eind'])} | t/m {datum(nu['eind'])} | lees |", "|---|---:|---:|---|"]

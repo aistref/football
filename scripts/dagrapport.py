@@ -39,7 +39,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import meta  # noqa: E402
 
 BINDS_FROM = date(2027, 1, 1)
-EENHEID_EUR = 5
+EENHEID_EUR = 1          # besluit van de gebruiker, 30 dec 2026; bets uit 2026 worden hiernaar omgerekend
+ANALYSE_GELD_VANAF = "2027-01-01"
 MAX_NETNIET = 5
 SHADOW = Path(__file__).resolve().parent.parent / "data" / "shadow.jsonl"
 
@@ -91,6 +92,11 @@ def soort(item: dict) -> str:
 
 def is_prijs(p: dict) -> bool:
     return p.get("strategie") == "prijsjacht"
+
+
+def is_analyse(p: dict) -> bool:
+    """Een bet uit picks.jsonl die op analyse is gekozen, vanaf de dag dat daar geld op staat."""
+    return not is_prijs(p) and not op_papier(p) and str(p.get("run_date")) >= ANALYSE_GELD_VANAF
 
 
 def op_papier(p: dict) -> bool:
@@ -241,6 +247,9 @@ def sectie_analyse(analyse, prose, state) -> str:
     if any(map(op_papier, analyse)):
         uit.append('<p class="let">' + ('Deze bets staan' if all(map(op_papier, analyse)) else 'De bets met het label “op papier” staan') + ' <b>op papier</b>. We houden ze bij om te zien of de analyse werkt. '
                    'Er staat geen geld op.</p>')
+    if not all(map(op_papier, analyse)):
+        uit.append(f'<p>Inzet: <b>€{EENHEID_EUR} per bet</b>. De genoemde odd is de hoogste die we vonden. Kijk wat jouw '
+                   'bookmaker geeft en sla de bet over als die odd duidelijk lager is.</p>')
     for p in analyse:
         v = verhaal.get(p["id"]) or ""
         if isinstance(v, dict):
@@ -350,15 +359,20 @@ def sectie_stand(alle, shadow, day, prose) -> str:
     pj = [p for p in alle if is_prijs(p)]
     papier = [r for r in shadow if r.get("methode") == "schoten_xg" and r.get("meten")]
     rijen = []
-    for naam, rs in (("Prijsbets, sinds 17 december 2026", pj), ("Analyse op papier, sinds 7 december 2026", papier),
-                     ("Oude rekenmodel, augustus t/m 2 december 2026", [p for p in alle if not is_prijs(p)])):
+    for naam, rs in (("Prijsbets, sinds 17 december 2026", pj),
+                     ("Analysebets, sinds 1 januari 2027", [p for p in alle if is_analyse(p)]),
+                     ("Analyse op papier, 7 t/m 31 december 2026", papier),
+                     ("Oude rekenmodel, augustus t/m 2 december 2026",
+                      [p for p in alle if not is_prijs(p) and not is_analyse(p)])):
         k = klaar(rs)
         if not k:
+            if naam.startswith("Analysebets"):
+                rijen.append([naam, "0", "0", "–", "–"])
             continue
         u = sum(map(meta.units, k))
         c = _clv(rs)
         rijen.append([naam, str(len(k)), str(sum(r["result"] == "won" for r in k)),
-                      f'<span class="{"plus" if u > 0 else "min"}">{"+" if u > 0 else "−"}€{num(abs(u) * EENHEID_EUR, 0)}</span>',
+                      f'<span class="{"plus" if u > 0 else "min"}">{"+" if u > 0 else "−"}€{num(abs(u) * EENHEID_EUR, 2)}</span>',
                       f"{pct(sum(c) / len(c), 1, True)} ({len(c)})" if c else "–"])
     gisteren = [(r["label"], r["score"], r["result"]) for r in _r().auto_settled(alle, day)]
     for r in papier:
@@ -371,9 +385,9 @@ def sectie_stand(alle, shadow, day, prose) -> str:
         uit += "<h3>Sinds de vorige run afgerekend</h3>" + tabel(
             ["bet", "uitslag*", "resultaat*"], [[esc(a), esc(b), woord.get(c, esc(c))] for a, b, c in gisteren])
     return uit + "<h3>Totaal tot nu toe</h3>" + tabel(
-        ["", "bets*", "gewonnen*", "bij €5 per bet*", "tegen slotodd*"], rijen) + (
+        ["", "bets*", "gewonnen*", f"bij €{EENHEID_EUR} per bet*", "tegen slotodd*"], rijen) + (
         '<p class="klein">De slotodd is de laatste odd voor de aftrap. Boven nul betekent dat onze odd gemiddeld beter was; '
-        'tussen haakjes staat het aantal metingen. Onder de 30 zegt dat cijfer nog niets.</p>')
+        'tussen haakjes staat het aantal metingen. Onder de 30 zegt dat cijfer nog niets. Bets uit december zijn omgerekend; daar stond toen €5 op.</p>')
 
 
 CSS = """
@@ -475,6 +489,9 @@ def _selftest() -> int:
         "oude veldnamen werken": "oud verhaal" in render("a", d, [], [], state, {"verdict": "oud verhaal"}, [sh]),
         "komma bij lijnen": "C +0,75" in vol,
         "echte modelbet is niet op papier": "op papier" not in sectie_top([{**pick, "strategie": None}], [], 2),
+        "geldbets apart in de stand": "Analysebets, sinds 1 januari 2027 | 1 | 1 | +€0,90" in _r().to_markdown(sectie_stand(
+            [pick, {**pick, "id": "q", "strategie": "analyse", "odds": 1.9, "result": "won"}], [sh], d, {})),
+        "inzet is 1 euro": "€1 per bet" in vol and "€5</td>" not in vol,
         "markdown houdt de secties": all(v in _r().to_markdown(vol) for v in volg),
     }
     for k, ok in checks.items():

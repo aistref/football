@@ -293,7 +293,7 @@ def integriteit(states: dict, picks: list[dict], shadow: list[dict],
     for p in week_picks:
         # Prijsjachtbets (sinds 17 dec 2026) hebben geen modelblokken: er is geen eigen voorspelling,
         # dus ook geen voorbeschouwing, marktvorm of context om te eisen (§3 Meetstand, regel 14).
-        if p.get("strategie") == "prijsjacht":
+        if p.get("strategie") in ("prijsjacht", "analyse"):   # analyse: Fotmob-blokken bestaan niet (§3)
             continue
         st = states.get((p.get("run_date"), str(p.get("run", "")).lower()))
         if not st:
@@ -389,6 +389,20 @@ def band(x: float | None, grenzen: tuple, labels: tuple) -> str:
 
 
 PUSH_MARKTEN = ("Asian Handicap", "Draw No Bet", "Double Chance")
+
+
+def alleen_model(picks: list[dict]) -> list[dict]:
+    """Het oude model. Prijsjacht (17 dec 2026) en analysebets (1 jan 2027) zijn andere populaties."""
+    return [p for p in picks if p.get("strategie", "model") == "model"]
+
+
+def per_strategie(picks: list[dict]) -> list[str]:
+    uit = ["  per strategie (de uitsplitsingen hieronder gaan alleen over `model`)"]
+    for s in ("model", "analyse", "prijsjacht"):
+        rows = [p for p in picks if p.get("strategie", "model") == s]
+        if rows:
+            uit.append(f"    {s:26s} {fmt_roi(roi_stats(rows))}")
+    return uit + [""]
 
 
 def analyse_bets(picks: list[dict]) -> list[str]:
@@ -598,11 +612,11 @@ def week_rapport(v_eind: date) -> int:
     print(f"  {len(fouten)} fout(en), "
           f"{sum(1 for m in meldingen if m[0] == 'LET OP')} punt(en) om te bekijken.")
 
-    for regel in analyse_bets(picks):
+    for regel in per_strategie(picks) + analyse_bets(alleen_model(picks)):
         print(regel)
     for regel in analyse_poorten(shadow, kand):
         print(regel)
-    for regel in analyse_breekpunten(picks, v_eind):
+    for regel in analyse_breekpunten(alleen_model(picks), v_eind):
         print(regel)
 
     print()
@@ -731,7 +745,7 @@ def main() -> int:
                                         eind - timedelta(days=7 * a.weeks - 1), eind):
             print(f"[{ernst:6s}] {tekst}")
     elif a.actie in ("bets", "markten"):
-        print("\n".join(analyse_bets(picks)))
+        print("\n".join(per_strategie(picks) + analyse_bets(alleen_model(picks))))
     elif a.actie == "poorten":
         print("\n".join(analyse_poorten(shadow, kandidaten(states))))
     return 0
