@@ -166,7 +166,7 @@ def netniet(state: dict, analyse: list[dict]) -> list[dict]:
         nm = m.get("near_miss")
         if isinstance(nm, dict) and nm.get("odds"):
             e = nm.get("edge_pp", nm.get("edge_xg"))
-            sel, odd, gate = nm.get("market") or nm.get("selection"), nm["odds"], nm.get("failed_gate")
+            sel, odd, gate = nm.get("selection") or nm.get("market"), nm["odds"], nm.get("failed_gate")
         else:
             k = [c for c in m.get("all_candidates") or []
                  if (c.get("edge_pp") or 0) > 0 and 1.3 <= (c.get("odds") or 0) <= 6]
