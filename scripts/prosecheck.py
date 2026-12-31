@@ -492,6 +492,19 @@ def check_bestand(pad: Path) -> int:
         # `calibration.py settle` (§6b-5c), het Serie B-id (`run-b.md`) en `settled_note` (§6c).
         # De zelftest ving het niet: die voedt de tekst rechtstreeks aan `meet()` en komt nooit
         # langs deze lus.
+        #
+        # `no_bets_note` IS GEEN BET-BLOK, EN DAAROP LIEP DIT SCRIPT STUK (31 dec 2026, Run A).
+        # `render_bets` leest die sleutel uit ditzelfde `bets`-object (§6c, ingevoerd 2 dec 2026
+        # om de onware zin "geen enkele wedstrijd haalde alle drempels" te kunnen vervangen op
+        # een dag waarop er niets te rekenen viel), en de waarde is een STRING en geen dict met
+        # `preview`/`why`. Deze lus riep er `.get()` op en gaf `AttributeError: 'str' object has
+        # no attribute 'get'`. Dat raakte nooit een dag mét bets en ook geen dag vóór 12 dec,
+        # want toen stond er bij nul voorbeschouwingen nog een `return 0` vóór deze lus — het is
+        # precies de combinatie van de uitbreiding van 2 dec met die van 12 dec. §6b-5j eist deze
+        # uitvoer élke run, ook bij nul bets, dus een afsluitcode 1 op een lege dag is hier niet
+        # "geen meting" maar een kapot hulpmiddel. Sla daarom alles over wat geen blok is.
+        if not isinstance(blok, dict):
+            continue
         tekst = (blok or {}).get("preview") or (blok or {}).get("why")
         if not tekst:
             continue
