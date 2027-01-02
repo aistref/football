@@ -51,6 +51,14 @@ _DROP = {"fc", "fk", "afc", "cf", "sc", "ac", "as", "sv", "vfl", "vfb", "tsv", "
 
 ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     "hamkam": "hamarkameratene",
+    # 2 jan 2027 (Run A): de ESPN-daglijst schrijft "Stade Rennais", football-data.co.uk schrijft
+    # "Rennes". Na `_DROP` blijft {stade, rennais} tegen {rennes} over — geen enkel token overlapt,
+    # dus `is_abbreviation` wijst het af en `meetstand.resolve` gaf None. Het faalde hier niet
+    # stil (de regel stond als "ploeg niet gevonden" in de uitvoer), maar het kostte wél het enige
+    # duel van 2 januari dat zonder kans door de analyse kwam: Troyes – Stade Rennais viel daardoor
+    # buiten de meting. Sinds de meetstand draait de daglijst op ESPN in plaats van Fotmob, dus dit
+    # is een tweede reeks weergavenamen die deze tabel moet dekken.
+    "stade rennais": "rennes",
     # 30 sep 2026 (Run B): woordVOLGORDE, niet een afkorting of een andere taal. Fotmob schrijft
     # "Red Bull New York", The Odds API "New York Red Bulls" — na _DROP blijft {red, bull, new,
     # york} tegen {new, york, red, bulls} over, en dat is in geen van beide richtingen een
