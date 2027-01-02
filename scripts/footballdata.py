@@ -385,6 +385,95 @@ def season_table(matches: list[Match]) -> dict[str, TeamSeason]:
     return table
 
 
+@dataclass
+class StandingRow:
+    """Eén regel uit de berekende stand. `positie` telt vanaf 1."""
+    positie: int
+    team: str
+    gespeeld: int
+    gewonnen: int
+    gelijk: int
+    verloren: int
+    voor: int
+    tegen: int
+    saldo: int
+    punten: int
+
+    def zin(self, *, van: int | None = None) -> str:
+        """De regel in gewone taal, zoals §6h hem in een voorbeschouwing wil zien."""
+        plek = f"{self.positie}e van {van}" if van else f"{self.positie}e"
+        return (f"{plek} met {self.punten} punten uit {self.gespeeld} duels "
+                f"({self.gewonnen}-{self.gelijk}-{self.verloren}, {self.voor}:{self.tegen})")
+
+
+def standings(matches: list[Match]) -> list[StandingRow]:
+    """De stand, berekend uit de uitslagen in het bestand. Drie punten voor een zege.
+
+    **Toegevoegd 2 jan 2027, op verzoek van de gebruiker**: de voorbeschouwing van §6h moet
+    voortaan noemen waar beide ploegen in de stand staan, en Fotmob — dat de officiële stand
+    gewoon meelevert — geeft sinds 2 december HTTP 403. Deze functie rekent hem daarom uit de
+    uitslagen uit, wat geen extra verzoek en geen credit kost: `season_matches` heeft het bestand
+    toch al opgehaald.
+
+    **Lees de positie als "ongeveer waar de ploeg staat", niet als de officiële stand**, en schrijf
+    dat voorbehoud op zodra het ertoe doet. Drie dingen die deze berekening NIET weet:
+
+    1. **Puntenaftrek.** Een tuchtzaak of een licentiekwestie staat niet in een uitslagenbestand.
+       Dit is de enige van de drie die een ploeg meer dan één plek kan verschuiven.
+    2. **De tiebreak van de competitie zelf.** Hier staat saldo vóór doelpunten voor, en dat is de
+       regel in Engeland en Duitsland. Spanje en Italië rangschikken bij gelijk aantal punten eerst
+       op het ONDERLINGE resultaat, dus twee ploegen met hetzelfde aantal punten kunnen daar in de
+       officiële stand andersom staan. `gelijk_op_punten` hieronder maakt dat zichtbaar.
+    3. **Een uitgestelde wedstrijd.** Die telt hier niet mee, precies zoals in de officiële stand,
+       maar `gespeeld` verschilt dan per ploeg — noem dat aantal dus altijd bij de positie.
+
+    Een ploeg die nog geen duel speelde komt niet in de lijst voor; dat is hetzelfde gedrag als
+    `season_table`.
+    """
+    agg: dict[str, dict] = {}
+    for m in matches:
+        for naam in (m.home, m.away):
+            agg.setdefault(naam, {"gespeeld": 0, "gewonnen": 0, "gelijk": 0, "verloren": 0,
+                                  "voor": 0, "tegen": 0})
+        h, a = agg[m.home], agg[m.away]
+        h["gespeeld"] += 1; a["gespeeld"] += 1
+        h["voor"] += m.hg; h["tegen"] += m.ag
+        a["voor"] += m.ag; a["tegen"] += m.hg
+        if m.hg > m.ag:
+            h["gewonnen"] += 1; a["verloren"] += 1
+        elif m.hg < m.ag:
+            a["gewonnen"] += 1; h["verloren"] += 1
+        else:
+            h["gelijk"] += 1; a["gelijk"] += 1
+    rijen = []
+    for naam, d in agg.items():
+        punten = 3 * d["gewonnen"] + d["gelijk"]
+        rijen.append((punten, d["voor"] - d["tegen"], d["voor"], naam, d))
+    rijen.sort(key=lambda t: (-t[0], -t[1], -t[2], t[3]))
+    return [StandingRow(positie=i, team=naam, punten=punten, saldo=saldo,
+                        gespeeld=d["gespeeld"], gewonnen=d["gewonnen"], gelijk=d["gelijk"],
+                        verloren=d["verloren"], voor=d["voor"], tegen=d["tegen"])
+            for i, (punten, saldo, _voor, naam, d) in enumerate(rijen, 1)]
+
+
+def standing_of(rows: list[StandingRow], team: str) -> StandingRow | None:
+    """De regel van één ploeg, of None als hij nog niet speelde."""
+    return next((r for r in rows if r.team == team), None)
+
+
+def gelijk_op_punten(rows: list[StandingRow], team: str) -> list[str]:
+    """De andere ploegen met exact evenveel punten als `team`.
+
+    Staat hier iets in, dan kan de officiële stand in Spanje en Italië een andere volgorde geven
+    dan punt 2 van `standings` berekent — zeg in de voorbeschouwing dan "rond de zesde plek" in
+    plaats van "zesde".
+    """
+    mij = standing_of(rows, team)
+    if mij is None:
+        return []
+    return [r.team for r in rows if r.punten == mij.punten and r.team != team]
+
+
 def league_goals_per_match(table: dict[str, TeamSeason]) -> float:
     """Gemiddeld aantal doelpunten dat één ploeg per wedstrijd maakt in deze competitie."""
     played = sum(t.played for t in table.values())
@@ -665,6 +754,26 @@ if __name__ == "__main__":
     down_a, _, _ = POOLED_GAP["down"]
     print(f"gepoolde factoren: op x{up_a:.3f}, neer x{down_a:.3f}, 1/neer = {1/down_a:.3f}")
     assert abs(up_a - 1 / down_a) < 0.05, "op en neer zijn geen omgekeerden — meting verdacht"
+
+    # De stand (§6h, 2 jan 2027): berekend uit dezelfde uitslagen, dus zonder extra verzoek.
+    st = standings(e1)
+    print(f"E1 2025/26 stand: {len(st)} ploegen, kampioen {st[0].team} ({st[0].punten} punten), "
+          f"laatste {st[-1].team} ({st[-1].punten})")
+    assert len(st) == len(table), "stand en season_table horen dezelfde ploegen te tellen"
+    assert [r.positie for r in st] == list(range(1, len(st) + 1)), "posities niet aaneengesloten"
+    assert st[0].punten >= st[-1].punten, "stand staat niet op punten gesorteerd"
+    for r in st:
+        assert r.gewonnen + r.gelijk + r.verloren == r.gespeeld, f"W/G/V telt niet op bij {r.team}"
+        assert r.punten == 3 * r.gewonnen + r.gelijk, f"punten kloppen niet bij {r.team}"
+        assert r.saldo == r.voor - r.tegen, f"saldo klopt niet bij {r.team}"
+    assert sum(r.voor for r in st) == sum(r.tegen for r in st), "doelpunten voor en tegen lopen uiteen"
+    assert sum(r.gespeeld for r in st) == 2 * len(e1), "gespeelde duels tellen niet op"
+    top = standing_of(st, st[0].team)
+    assert top is not None and top.positie == 1
+    assert standing_of(st, "Ploeg Die Niet Bestaat") is None
+    assert "1e van" in top.zin(van=len(st)), "zin() noemt de positie niet"
+    # `gelijk_op_punten` hoort de ploeg zelf nooit terug te geven.
+    assert st[0].team not in gelijk_op_punten(st, st[0].team)
 
     pooled = gap_for("N1", "N2", "down")   # niet gemeten paar -> gepoold
     assert pooled.n == 240 and "gepoold" in pooled.direction

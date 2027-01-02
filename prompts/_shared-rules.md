@@ -3893,9 +3893,67 @@ de pick-id of de id van de gemarkeerde rij in `data/shadow.jsonl`; bij `prijs` d
 5. **Elk feit is nagekeken** in een bron van deze run. Ligt Fotmob eruit, dan geeft
    `scripts/footballdata.py` uitslagen en schoten. Wat ontbreekt noem je één keer, in `dekking`.
 6. **Kopjes gaan over déze wedstrijd**, niet *"Teamnieuws"* of *"Statistiek"*.
+7. **Noem bij beide ploegen waar ze in de stand staan** (besluit van de gebruiker, 2 jan 2027).
+   Zie hieronder; dit geldt voor elke voorbeschouwing van een analysebet.
+
+#### Waar de ploegen in de stand staan (besluit van de gebruiker, 2 januari 2027)
+
+De gebruiker, na het rapport van 2 januari: *"Ook graag in de analyse beschrijving noteren waar de
+ploegen staan in de stand voortaan."*
+
+**Elke voorbeschouwing onder "Bets op basis van analyse" noemt van beide ploegen de positie**, met
+het aantal punten en het aantal gespeelde duels erbij. Niet als losse regel maar in de lopende
+tekst, waar de ploeg voor het eerst ter sprake komt — het is een feit over de ploeg, net als een
+reeks of een uitslag.
+
+```python
+from scripts import footballdata as fd, meetstand
+rijen = fd.standings(meetstand.season_matches(comp, DAY))
+r     = fd.standing_of(rijen, fd_naam)          # None als de ploeg nog niet speelde
+r.zin(van=len(rijen))                           # "4e van 20 met 33 punten uit 18 duels (9-6-3, 29:19)"
+fd.gelijk_op_punten(rijen, fd_naam)             # de ploegen met exact evenveel punten
+```
+
+**Waarom dit een eigen paragraaf krijgt en niet één woord in regel 1.** Fotmob levert de officiële
+stand gewoon mee en staat sinds 2 december op 403, dus de stand wordt **uitgerekend** uit de
+uitslagen die `meetstand.season_matches` toch al ophaalt. Dat kost geen verzoek en geen credit,
+maar het is niet hetzelfde getal als de stand op de site van de competitie. Drie dingen die de
+berekening niet weet, en wat je ermee doet:
+
+1. **Puntenaftrek.** Een tuchtzaak of licentiekwestie staat in geen enkel uitslagenbestand. Dit is
+   de enige van de drie die een ploeg meer dan één plek kan verschuiven. Komt Fotmob terug, neem
+   dan de officiële stand en laat deze berekening vallen.
+2. **De tiebreak van de competitie zelf.** `standings` zet saldo vóór doelpunten voor, en dat is de
+   regel in Engeland en Duitsland. **Spanje en Italië rangschikken bij gelijk aantal punten eerst
+   op het onderlinge resultaat.** Geeft `gelijk_op_punten` daar een naam terug, schrijf dan "rond
+   de tiende plek" in plaats van "tiende" — dat is één woord en het voorkomt een getal dat de
+   gebruiker naast de officiële stand kan leggen en fout bevindt.
+3. **Een uitgestelde wedstrijd.** Die telt hier niet mee, net als in de officiële stand, maar
+   `gespeeld` verschilt dan per ploeg. **Noem daarom altijd het aantal gespeelde duels bij de
+   positie**, anders leest "tiende met 21 punten" als een ploeg die een duel minder speelde
+   gelijkwaardig aan een ploeg die er evenveel heeft.
+
+**Leg het blok vast in `data/run-state/` onder `stand`, per doorgerekende wedstrijd en voor beide
+ploegen** — positie, aantal ploegen, punten, gespeeld, W/G/V, voor/tegen, saldo, de kant-en-klare
+zin en `gelijk_op_punten`, plus de bron en het voorbehoud hierboven. Dus ook bij een wedstrijd die
+géén bet werd: dat kost niets, want de stand is per competitie één berekening, en het is de enige
+manier om achteraf na te gaan welke positie in een voorbeschouwing stond.
+
+**Eén ding dat dit NADRUKKELIJK niet is: invoer voor de kansschatting.** De positie gaat niet in
+`my_prob`, niet in een poort en niet in `selection_score`. Punten zijn een andere grootheid dan
+verwachte doelpunten, en er bestaat geen meting in deze repo die zegt hoeveel een plek waard is;
+zo'n getal verzinnen is precies wat §2 en §4 verbieden — dezelfde reden dat de telling van §4
+("Hoe vaak ging deze markt eerder op?") ernaast staat en niet erin. Ze voedt de **lezing**.
+
+`python3 scripts/footballdata.py` dekt de berekening af: posities aaneengesloten, punten en saldo
+consistent per regel, doelpunten voor en tegen die over de hele stand gelijk optellen, gespeelde
+duels die op tweemaal het aantal wedstrijden uitkomen, en `gelijk_op_punten` die de ploeg zelf niet
+teruggeeft.
 
 **Controle:** `python3 scripts/prosecheck.py --date <datum> --run <x>` meet vanaf 1 januari deze
-normen. Herschrijf tot hij schoon is en kijk daarna zelf of het lekker leest.
+normen. Herschrijf tot hij schoon is en kijk daarna zelf of het lekker leest. De positie-eis meet
+hij **niet** — een stand herkennen in lopende tekst kan hij niet, dus dat blijft werk van de run
+zelf, net als bij de `why`-tekst van §6c.
 
 **Wat is een analysebet?** Een pick met `strategie = "analyse"` uit `meetstand.to_picks` (§3), hooguit
 3 per run, met €1 inzet sinds 1 januari 2027. In "De eerlijke stand" staan analysebets, prijsbets, de
