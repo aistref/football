@@ -163,6 +163,21 @@ ALIASES = {  # daglijstnaam -> tabelnaam, alleen waar geen enkele token overlapt
     # de bron werkelijk niet dekt, terwijl Segunda División juist wél schoten heeft.
     "sporting gijon": "sp gijon",
     "sp gijon": "sporting gijon",
+    # 2 jan 2027 (Run B): de RESERVETEAMS van de Segunda Division. ESPN schrijft
+    # "Real Sociedad II" en "Celta Vigo II", football-data.co.uk schrijft "Sociedad B" en
+    # "Celta B". Twee schrijfwijzen voor hetzelfde tweede elftal: het Romeinse cijfer tegen de
+    # letter B, en bij Real Sociedad valt "real" er bovendien af. Na _DROP blijft
+    # {real, sociedad, ii} tegen {sociedad, b} over — wel een gedeeld token, maar geen
+    # deelverzameling in beide richtingen, en difflib komt op 0,692 tegen de grens van 0,75 in
+    # `meetstand.resolve`. Bij Celta is het 0,600. Zonder deze regels viel Eibar - Real Sociedad II
+    # uit de meting met de reden "ploeg niet gevonden" — niet te onderscheiden van een competitie
+    # die de bron werkelijk niet dekt, terwijl Segunda Division juist wel schoten heeft.
+    # Celta B staat erbij omdat dat dezelfde vorm is en dit seizoen in dezelfde competitie speelt;
+    # hij is niet pas gerepareerd zodra hij een duel kost.
+    "real sociedad ii": "sociedad b",
+    "sociedad b": "real sociedad ii",
+    "celta vigo ii": "celta b",
+    "celta b": "celta vigo ii",
     # 19 dec 2026 (Run A): dezelfde stille faalvorm, nu via een VERBOGEN vorm van de stadsnaam.
     # The Odds API schrijft "Hamburger SV", football-data.co.uk "Hamburg"; na _DROP blijft
     # {hamburger} over tegen {hamburg}, en dat is in geen van beide richtingen een
